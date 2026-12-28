@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import { MAKING_RANGE_AR } from '../lib/siteFacts.js';
+import Price from '../components/Price.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -10,7 +13,7 @@ import AdBanner from '../components/AdBanner.astro';
 const faqData = [
   {
     question: "كم تبلغ مصنعية الذهب عيار 21 في السعودية؟",
-    answer: "تتراوح مصنعية جرام الذهب عيار 21 في السعودية عادة بين 15 إلى 45 ريالاً. يعتمد هذا الاختلاف على دقة التصميم، ونوع الماركة (محلية أو عالمية)، وسياسة التسعير الخاصة بكل متجر."
+    answer: `تتراوح مصنعية جرام الذهب عيار 21 في السعودية عادة بين ${MAKING_RANGE_AR}. يعتمد هذا الاختلاف على دقة التصميم، ونوع الماركة (محلية أو عالمية)، وسياسة التسعير الخاصة بكل متجر.`
   },
   {
     question: "أيهما أفضل للاستثمار: الجنيه عيار 21 أم سبيكة 24؟",
@@ -22,13 +25,13 @@ const faqData = [
   }
 ];
 
-// Fallback static data specifically for 21K
-const rates21k = [
-  { weight: '1 جرام عيار 21', buySAR: '276.10', sellSAR: '273.20' },
-  { weight: '5 جرام عيار 21', buySAR: '1,380.50', sellSAR: '1,366.00' },
-  { weight: '10 جرام عيار 21', buySAR: '2,761.00', sellSAR: '2,732.00' },
-  { weight: 'تولة عيار 21 (11.66 جرام)', buySAR: '3,219.32', sellSAR: '3,185.51' },
-  { weight: 'جنيه ذهب سعودي (8 جرام)', buySAR: '2,208.80', sellSAR: '2,185.60' }
+// Rows are rendered from the build-time price snapshot and refreshed in place by live-prices.js.
+const rows21k = [
+  { label: '1 جرام عيار 21', buy: ['21K.gram_buy', 1], sell: ['21K.gram_sell', 1] },
+  { label: '5 جرام عيار 21', buy: ['21K.gram_buy', 5], sell: ['21K.gram_sell', 5] },
+  { label: '10 جرام عيار 21', buy: ['21K.gram_buy', 10], sell: ['21K.gram_sell', 10] },
+  { label: 'تولة عيار 21 (11.66 جرام)', buy: ['21K.gram_buy', 11.66], sell: ['21K.gram_sell', 11.66] },
+  { label: 'جنيه ذهب سعودي (8 جرام)', buy: ['units.pound_21k_sar', 1], sell: ['21K.gram_sell', 8], hl: true }
 ];
 ---
 
@@ -36,13 +39,15 @@ const rates21k = [
   title="سعر الذهب عيار 21 اليوم في السعودية | تحديث مباشر"
   description="تابع سعر جرام الذهب عيار 21 اليوم في السعودية بيع وشراء. جدول محدث لحظياً لأسعار الذهب عيار 21 للمشغولات والجنيهات الذهبية بدون مصنعية."
   faq={faqData}
+  breadcrumb="سعر الذهب عيار 21"
+  pricesInHtml
 >
   <Breadcrumb currentPage="سعر الذهب عيار 21" />
 
   <div class="max-w-7xl mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
       
-      <LiveTimeBadge text="تحديث فوري 🇸🇦 لعيار 21:" />
+      <LiveTimeBadge text="آخر تحديث لأسعار عيار 21:" />
 
       <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
         سعر الذهب عيار 21 اليوم في السعودية بيع وشراء
@@ -56,7 +61,7 @@ const rates21k = [
       <!-- Source Citation (E-E-A-T) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>بيانات مستمدة برمجياً من الشاشة العالمية (Spot Market) وخوارزميات ZATCA.</span>
+        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
       </p>
     </header>
 
@@ -76,20 +81,20 @@ const rates21k = [
             <span class="text-xs font-semibold text-amber-900 bg-amber-100 px-2 py-1 rounded shadow-sm">العملة: ريال سعودي</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-right border-collapse min-w-[500px]">
+            <table class="w-full text-right border-collapse">
               <thead>
                 <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
-                  <th class="py-3 px-4 whitespace-nowrap">الوزن والصنف</th>
-                  <th class="py-3 px-4 whitespace-nowrap">سعر الشراء (جديد خام)</th>
-                  <th class="py-3 px-4 whitespace-nowrap">سعر البيع (مستعمل)</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">الوزن والصنف</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">سعر الشراء (جديد خام)</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">سعر البيع (مستعمل)</th>
                 </tr>
               </thead>
               <tbody id="rates21k-table-body" class="divide-y divide-gray-200 text-sm">
-                {rates21k.map((row) => (
-                  <tr class="hover:bg-amber-50/40 transition-colors">
-                    <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">{row.weight}</td>
-                    <td class="py-3.5 px-4 text-emerald-700 font-semibold whitespace-nowrap">{row.buySAR} ر.س</td>
-                    <td class="py-3.5 px-4 text-gray-800 font-semibold whitespace-nowrap">{row.sellSAR} ر.س</td>
+                {rows21k.map((row) => (
+                  <tr class:list={['hover:bg-amber-50/40 transition-colors', row.hl && 'bg-amber-50/30']}>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.label}</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k={row.buy[0]} m={row.buy[1]} /> ر.س</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={row.sell[0]} m={row.sell[1]} /> ر.س</td>
                   </tr>
                 ))}
               </tbody>
@@ -102,12 +107,6 @@ const rates21k = [
 
         <AdBanner />
 
-        <!-- Image Placeholder for SEO -->
-        <div class="w-full h-48 md:h-64 bg-gray-100 rounded-lg mb-4 border border-gray-200 flex items-center justify-center text-gray-400 text-sm overflow-hidden relative">
-           <!-- المستقبلي: أضف صورة حقيقية هنا لطقم عيار 21 أو ختم 875 -->
-           <img src="/images/saudi-21k-gold.jpg" alt="ذهب عيار 21 في السعودية وختم 875" class="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.style.display='none'" />
-           <span class="z-10">[مساحة لصورة توضيحية لذهب عيار 21 أو ختم 875]</span>
-        </div>
 
         <!-- AEO SEO Content Block (Ali Abdaal Style) -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
@@ -161,14 +160,17 @@ const rates21k = [
                 </tr>
                 <tr>
                   <td class="py-3 px-4 font-semibold">الضريبة</td>
-                  <td class="py-3 px-4 font-bold bg-amber-50">على المصنعية فقط</td>
+                  <td class="py-3 px-4 font-bold bg-amber-50">15% على إجمالي الفاتورة</td>
                   <td class="py-3 px-4">معفى (نقاء 99%)</td>
-                  <td class="py-3 px-4">على المصنعية فقط</td>
+                  <td class="py-3 px-4">15% على إجمالي الفاتورة</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
+
+        <RelatedLinks current="/21-karat/" />
+
 
         <!-- Specific FAQ for 21 Karat -->
         <section class="mb-8">
@@ -199,7 +201,7 @@ const rates21k = [
           <!-- CTA to live rates -->
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
              <h3 class="font-bold text-gray-900 mb-3 text-lg">⚖️ هل بلغ ذهبك النصاب؟</h3>
-             <a href="/zakat-calculator" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
                استخدم حاسبة الزكاة مجاناً
              </a>
           </div>
@@ -211,56 +213,4 @@ const rates21k = [
 
     </div>
   </div>
-
-  <script>
-  async function fetchLive21KRates() {
-    try {
-      const response = await fetch('https://saudi-gold-api.2019ag138.workers.dev');
-      const data = await response.json();
-      
-      // Note: Time badge is now handled by the LiveTimeBadge component automatically.
-
-      // Hydrate 21K Specific Table
-      const tbody = document.getElementById('rates21k-table-body');
-      if (tbody && data.rates && data.rates["21K"]) {
-        const buy21k = parseFloat(data.rates["21K"].gram_buy);
-        const sell21k = parseFloat(data.rates["21K"].gram_sell);
-        const pound = parseFloat(data.units.pound_21k_sar);
-
-        tbody.innerHTML = `
-          <tr class="hover:bg-amber-50/40 transition-colors">
-            <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">1 جرام عيار 21</td>
-            <td class="py-3.5 px-4 text-emerald-700 font-semibold whitespace-nowrap">${buy21k.toFixed(2)} ر.س</td>
-            <td class="py-3.5 px-4 text-gray-800 font-semibold whitespace-nowrap">${sell21k.toFixed(2)} ر.س</td>
-          </tr>
-          <tr class="hover:bg-amber-50/40 transition-colors">
-            <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">5 جرام عيار 21</td>
-            <td class="py-3.5 px-4 text-emerald-700 font-semibold whitespace-nowrap">${(buy21k * 5).toFixed(2)} ر.س</td>
-            <td class="py-3.5 px-4 text-gray-800 font-semibold whitespace-nowrap">${(sell21k * 5).toFixed(2)} ر.س</td>
-          </tr>
-          <tr class="hover:bg-amber-50/40 transition-colors">
-            <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">10 جرام عيار 21</td>
-            <td class="py-3.5 px-4 text-emerald-700 font-semibold whitespace-nowrap">${(buy21k * 10).toFixed(2)} ر.س</td>
-            <td class="py-3.5 px-4 text-gray-800 font-semibold whitespace-nowrap">${(sell21k * 10).toFixed(2)} ر.س</td>
-          </tr>
-          <tr class="hover:bg-amber-50/40 transition-colors">
-            <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">تولة عيار 21 (11.66 جرام)</td>
-            <td class="py-3.5 px-4 text-emerald-700 font-semibold whitespace-nowrap">${(buy21k * 11.66).toFixed(2)} ر.س</td>
-            <td class="py-3.5 px-4 text-gray-800 font-semibold whitespace-nowrap">${(sell21k * 11.66).toFixed(2)} ر.س</td>
-          </tr>
-          <tr class="hover:bg-amber-50/40 transition-colors bg-amber-50/30">
-            <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">جنيه ذهب سعودي (8 جرام)</td>
-            <td class="py-3.5 px-4 text-emerald-700 font-bold whitespace-nowrap">${pound.toFixed(2)} ر.س</td>
-            <td class="py-3.5 px-4 text-gray-800 font-bold whitespace-nowrap">${(sell21k * 8).toFixed(2)} ر.س</td>
-          </tr>
-        `;
-      }
-    } catch (error) {
-      console.error('Error fetching live gold rates:', error);
-    }
-  }
-
-  // Execute immediately
-  fetchLive21KRates();
-  </script>
 </Layout>

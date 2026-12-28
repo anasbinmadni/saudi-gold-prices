@@ -1,9 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import Price from '../components/Price.astro';
+import { getSnapshot } from '../lib/snapshot.js';
+import { readPrice } from '../lib/prices.js';
+const snap = await getSnapshot();
+const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
 import AdBanner from '../components/AdBanner.astro';
+import LiveTimeBadge from '../components/LiveTimeBadge.astro';
 
 // AEO-Optimized FAQ Data (Will be passed to Layout for JSON-LD Schema)
 const faqData = [
@@ -26,12 +33,16 @@ const faqData = [
   title="حاسبة زكاة الذهب المباشرة | نصاب الزكاة اليوم في السعودية"
   description="احسب زكاة ذهبك بدقة وفقاً للأسعار اللحظية للذهب في السعودية. حاسبة زكاة الذهب لعيار 21 و 24 و 18 مع شرح النصاب الشرعي وطريقة الحساب."
   faq={faqData}
+  breadcrumb="حاسبة زكاة الذهب"
+  pricesInHtml
 >
   <Breadcrumb currentPage="حاسبة زكاة الذهب" />
 
   <div class="max-w-7xl mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
       
+      <LiveTimeBadge text="وقت سعر الذهب المستخدم في الحساب:" />
+
       <!-- Custom Live Badge specifically for Zakat Calculator -->
       <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold mb-4 shadow-sm">
         <span class="relative flex h-2.5 w-2.5">
@@ -39,7 +50,7 @@ const faqData = [
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
         </span>
         <span>السعر اللحظي لعيار 24 المستخدم في الحساب:</span>
-        <span id="live-24k-badge" class="bg-white px-2 py-0.5 rounded text-amber-900 shadow-sm border border-amber-100 whitespace-nowrap" dir="ltr">جاري التحديث...</span>
+        <span class="bg-white px-2 py-0.5 rounded text-amber-900 shadow-sm border border-amber-100 whitespace-nowrap"><Price k="24K.gram_buy" /> ر.س / جرام</span>
       </div>
 
       <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
@@ -54,7 +65,7 @@ const faqData = [
       <!-- Source Citation (E-E-A-T) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>تعتمد هذه الحاسبة على الأسعار اللحظية (Spot Price) المتصلة برمجياً بالأسواق العالمية لضمان أقصى درجات الدقة.</span>
+        <span>تعتمد هذه الحاسبة على سعر جرام عيار 24 الاسترشادي المحسوب تلقائياً من سعر أونصة الذهب العالمي (3.75 ريال لكل دولار).</span>
       </p>
     </header>
 
@@ -121,7 +132,7 @@ const faqData = [
 
             <!-- Results Section -->
             <div class="mt-8 pt-8 border-t border-gray-100">
-              <div id="zakat-result-container" class="rounded-xl p-6 bg-gray-50 border border-gray-200 text-center transition-all duration-300">
+              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} class="rounded-xl p-6 bg-gray-50 border border-gray-200 text-center transition-all duration-300">
                 <p class="text-gray-500 text-sm font-medium mb-1">حالة النصاب</p>
                 <h3 id="nisab-status" class="text-xl font-bold text-gray-800 mb-4">أدخل الأوزان لمعرفة النتيجة</h3>
                 
@@ -144,12 +155,6 @@ const faqData = [
 
         <AdBanner />
 
-        <!-- Image Placeholder for SEO -->
-        <div class="w-full h-48 md:h-64 bg-gray-100 rounded-lg mb-4 border border-gray-200 flex items-center justify-center text-gray-400 text-sm overflow-hidden relative">
-           <!-- المستقبلي: أضف صورة حقيقية هنا تتعلق بزكاة المال أو ميزان ذهب -->
-           <img src="/images/saudi-zakat-gold.jpg" alt="حساب زكاة الذهب والنصاب الشرعي" class="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.style.display='none'" />
-           <span class="z-10">[مساحة لصورة توضيحية لزكاة المال أو الميزان]</span>
-        </div>
 
         <!-- AEO Thick Content: Rules of Zakat -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
@@ -188,6 +193,9 @@ const faqData = [
             </div>
           </div>
         </section>
+
+        <RelatedLinks current="/zakat-calculator/" />
+
 
         <!-- FAQ Section for Zakat (Rendered from array) -->
         <section class="mb-8">
@@ -232,8 +240,8 @@ const faqData = [
   </div>
 
   <script>
-    // Variables to store live rates
-    let currentRate24K = 0;
+    // 24K gram price: build-time snapshot first, replaced by live data (gold:prices event).
+    let currentRate24K = parseFloat(document.getElementById('zakat-result-container')?.dataset.rate24 || '') || 0;
     const NISAB_GRAMS = 85;
 
     // Elements
@@ -246,24 +254,13 @@ const faqData = [
     const containerEl = document.getElementById('zakat-result-container');
     const totalValueEl = document.getElementById('total-value');
     const zakatDueEl = document.getElementById('zakat-due');
-    const liveBadgeEl = document.getElementById('live-24k-badge');
 
-    // Fetch Live Price for calculation
-    async function initCalculator() {
-      try {
-        const response = await fetch('https://saudi-gold-api.2019ag138.workers.dev');
-        const data = await response.json();
-        
-        if (data.rates && data.rates["24K"]) {
-          currentRate24K = parseFloat(data.rates["24K"].gram_buy);
-          liveBadgeEl.textContent = `${currentRate24K} ر.س / جرام`;
-          calculateZakat(); // Run calculation if inputs already have values
-        }
-      } catch (error) {
-        console.error('Error fetching live gold rates for calculator:', error);
-        liveBadgeEl.textContent = "خطأ في الاتصال";
-      }
+    // Live price arrives from src/scripts/live-prices.js (single fetch per page).
+    function useLiveRate(data) {
+      const live = parseFloat(data?.rates?.['24K']?.gram_buy);
+      if (live > 0) { currentRate24K = live; calculateZakat(); }
     }
+    window.addEventListener('gold:prices', (e) => useLiveRate(e.detail));
 
     // Mathematical Calculation Logic
     function calculateZakat() {
@@ -321,6 +318,6 @@ const faqData = [
     });
 
     // Run on load
-    initCalculator();
+    if (window.goldData) useLiveRate(window.goldData); else calculateZakat();
   </script>
 </Layout>

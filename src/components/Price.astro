@@ -1,0 +1,16 @@
+---
+// One price cell. Rendered at build time from the snapshot (or "—" if none),
+// then refreshed in place by src/scripts/live-prices.js via data-p / data-m.
+import { priceText } from '../lib/prices.js';
+import { getSnapshot } from '../lib/snapshot.js';
+
+interface Props {
+  k: string;        // e.g. '21K.gram_buy', 'units.ounce_sar', 'spot_usd_oz'
+  m?: number;       // multiplier (weight in grams, 0.5 for half pound, ...)
+  class?: string;
+}
+const { k, m = 1, class: className } = Astro.props;
+const snap = await getSnapshot();
+const text = snap ? priceText(snap.data, k, m) : null;
+---
+<span class:list={['tabular-nums', className]} data-p={k} data-m={m !== 1 ? String(m) : undefined} dir="ltr">{text ?? '—'}</span>

@@ -1,40 +1,29 @@
 ---
-// src/components/LiveTimeBadge.astro
+// Price freshness line. In the static HTML it shows the real time of the build-time
+// price snapshot (never the reader's clock). live-prices.js replaces it with the time
+// of the browser's own fetch, or reveals the status note if that fetch fails.
+import { getSnapshot } from '../lib/snapshot.js';
+import { formatRiyadh } from '../lib/prices.js';
+
 export interface Props {
   text?: string;
 }
-const { text = "تحديث فوري 🇸🇦 بتوقيت الرياض:" } = Astro.props;
+const { text = 'آخر تحديث للأسعار:' } = Astro.props;
+const snap = await getSnapshot();
 ---
 
-<div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-semibold mb-4 shadow-sm">
-  <span class="relative flex h-2.5 w-2.5">
-    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-  </span>
-  <span>{text}</span>
-  <span class="live-timestamp bg-white px-2 py-0.5 rounded text-emerald-900 shadow-sm border border-emerald-100 whitespace-nowrap" dir="ltr">
-    جاري التحديث...
-  </span>
+<div class="mb-4 min-h-[2rem]">
+  <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-semibold shadow-sm">
+    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" aria-hidden="true"></span>
+    <span>{text}</span>
+    {snap ? (
+      <time data-gold-time datetime={snap.fetchedAt.toISOString()} class="bg-white px-2 py-0.5 rounded text-emerald-900 shadow-sm border border-emerald-100 whitespace-nowrap">{formatRiyadh(snap.fetchedAt)}</time>
+    ) : (
+      <time data-gold-time class="bg-white px-2 py-0.5 rounded text-emerald-900 shadow-sm border border-emerald-100 whitespace-nowrap">—</time>
+    )}
+    <span>بتوقيت الرياض</span>
+  </div>
+  <p data-gold-status hidden={snap ? true : undefined} class="text-xs text-amber-800 mt-2">
+    {snap ? '' : 'الأسعار تُحمَّل مباشرة عند فتح الصفحة.'}
+  </p>
 </div>
-
-<script>
-  function updateSaudiTime() {
-    // Claude SEO Recommendation: Full Date + Time format
-    const saudiTime = new Date().toLocaleString('ar-SA', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric',
-      hour: '2-digit', 
-      minute: '2-digit', 
-      timeZone: 'Asia/Riyadh' 
-    });
-    
-    const timeElements = document.querySelectorAll('.live-timestamp');
-    timeElements.forEach(el => {
-      el.textContent = saudiTime;
-    });
-  }
-  
-  // Run on load
-  updateSaudiTime();
-</script>

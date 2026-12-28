@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import { MAKING_RANGE_AR } from '../lib/siteFacts.js';
 import GoldCalculator from '../components/GoldCalculator.astro';
 import GoldRatesTable from '../components/GoldRatesTable.astro';
 import BullionPoundsTable from '../components/BullionPoundsTable.astro';
@@ -17,7 +19,7 @@ const faqData = [
   },
   {
     question: "هل توجد ضريبة على بيع الذهب المستعمل في السعودية؟",
-    answer: "لا، بيع المستهلك لذهبه المستعمل لمحلات الصاغة لا يخضع لأي ضريبة قيمة مضافة. الضريبة البالغة 15% تُطبق فقط على أجور الصياغة (المصنعية) عند شراء المشغولات الجديدة."
+    answer: "لا، بيع المستهلك لذهبه المستعمل لمحلات الصاغة لا يخضع لأي ضريبة قيمة مضافة. أما عند شراء المشغولات الجديدة فتُطبق ضريبة القيمة المضافة 15% على إجمالي الفاتورة (قيمة الذهب + المصنعية)."
   },
   {
     question: "ما هو أفضل عيار لحفظ المال والاستثمار؟",
@@ -25,15 +27,17 @@ const faqData = [
   },
   {
     question: "لماذا يختلف سعر الذهب بين محل وآخر؟",
-    answer: "سعر الذهب الخام العالمي ثابت في جميع المحلات. الاختلاف يكمن فقط في قيمة 'المصنعية' (أجرة التاجر) التي تتراوح عادة بين 15 إلى 55 ريالاً للجرام حسب التصميم، بالإضافة لضريبة المصنعية."
+    answer: `سعر الذهب الخام العالمي ثابت في جميع المحلات. الاختلاف يكمن فقط في قيمة 'المصنعية' (أجرة التاجر) التي تتراوح عادة بين ${MAKING_RANGE_AR} حسب التصميم والمحل، ثم تُضاف ضريبة القيمة المضافة 15% على إجمالي الفاتورة.`
   }
 ];
 ---
 
 <Layout 
-  title="سعر الذهب اليوم في السعودية بيع وشراء عيار 21 و 24 | تحديث مباشر"
-  description="تابع أسعار الذهب اليوم في السعودية بيع وشراء لجميع الأعيرة (عيار 21، عيار 24، عيار 18)، مع أسعار السبائك والجنيه الذهب وحساب المصنعية وضريبة القيمة المضافة."
+  title="أسعار الذهب اليوم في السعودية | سعر جرام الذهب عيار 21 و24 بالريال"
+  description="سعر الذهب اليوم في السعودية بالريال: سعر جرام الذهب عيار 24 و22 و21 و18 بيع وشراء، مع أسعار السبائك والجنيه الذهب والأونصة، ووقت آخر تحديث بتوقيت الرياض."
   faq={faqData}
+  breadcrumb="أسعار الذهب مباشر في السعودية"
+  pricesInHtml
 >
   <Breadcrumb currentPage="أسعار الذهب مباشر في السعودية" />
 
@@ -47,13 +51,13 @@ const faqData = [
       </h1>
       
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، محدث لحظياً لأسواق الذهب في <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">الرياض، جدة، والدمام</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">سعر الشراء بالمصنعية والضريبة</span>.
+        جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">سعر الشراء بالمصنعية والضريبة</span>.
       </p>
       
       <!-- Source Citation (E-E-A-T & Authority) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>بيانات مستمدة برمجياً من واجهات البورصة العالمية (Global Spot Market APIs) ومطابقة للوائح ZATCA.</span>
+        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
       </p>
     </header>
 
@@ -72,44 +76,60 @@ const faqData = [
 
         <GoldCalculator />
 
+        <RelatedLinks current="/" heading="تفاصيل أسعار الذهب حسب العيار والنوع" />
+
         <!-- TradingView Historical Gold Chart (UX & Engagement Boost) -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mt-8 p-1">
           <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
             <span class="text-xl">📈</span>
             <h2 class="font-bold text-gray-800">الرسم البياني المباشر لتاريخ أسعار الذهب (أونصة/دولار)</h2>
           </div>
-          <div class="tradingview-widget-container w-full min-h-[400px] overflow-hidden">
-            <div id="tradingview_gold" style="height: calc(100% - 32px); width: 100%;"></div>
-            <script type="text/javascript" src="https://s3.tradingview.com/tv.js" is:inline defer></script>
-            <script type="text/javascript" is:inline>
-              new TradingView.widget({
-                "autosize": true,
-                "symbol": "OANDA:XAUUSD",
-                "interval": "D",
-                "timezone": "Asia/Riyadh",
-                "theme": "light",
-                "style": "2",
-                "locale": "ar_AE",
-                "enable_publishing": false,
-                "hide_top_toolbar": true,
-                "hide_legend": true,
-                "save_image": false,
-                "container_id": "tradingview_gold"
-              });
-            </script>
+          <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
+            <div id="tradingview_gold" class="w-full h-full"></div>
           </div>
+          <script is:inline>
+            // tv.js is a heavy third-party script: fetch it only when the chart is about to
+            // be seen, then create the widget after it has loaded (the old inline call ran
+            // before the deferred tv.js and threw 'TradingView is not defined').
+            (function () {
+              var box = document.getElementById('tradingview_gold');
+              if (!box) return;
+              function load() {
+                var s = document.createElement('script');
+                s.src = 'https://s3.tradingview.com/tv.js';
+                s.async = true;
+                s.onload = function () {
+                  if (!window.TradingView) return;
+                  new TradingView.widget({
+                    "autosize": true,
+                    "symbol": "OANDA:XAUUSD",
+                    "interval": "D",
+                    "timezone": "Asia/Riyadh",
+                    "theme": "light",
+                    "style": "2",
+                    "locale": "ar_AE",
+                    "enable_publishing": false,
+                    "hide_top_toolbar": true,
+                    "hide_legend": true,
+                    "save_image": false,
+                    "container_id": "tradingview_gold"
+                  });
+                };
+                document.head.appendChild(s);
+              }
+              if (!('IntersectionObserver' in window)) { load(); return; }
+              var io = new IntersectionObserver(function (entries) {
+                if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+              }, { rootMargin: '300px' });
+              io.observe(box);
+            })();
+          </script>
         </section>
 
-        <!-- Thick SEO Content: Buyer's Guide with Image Placeholders -->
+        <!-- Buyer's Guide -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
           <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-gold-500 pr-3">دليل مشتري الذهب في السوق السعودي</h2>
           
-          <!-- Image Placeholder for SEO -->
-          <div class="w-full h-48 md:h-64 bg-gray-100 rounded-lg mb-8 border border-gray-200 flex items-center justify-center text-gray-400 text-sm overflow-hidden relative">
-             <!-- المستقبلي: أضف صورة حقيقية هنا للسبائك وختم العيارات -->
-             <img src="/images/saudi-gold-guide.jpg" alt="أنواع عيارات الذهب في السعودية والسبائك" class="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.style.display='none'" />
-             <span class="z-10">[مساحة لصورة توضيحية لعيارات الذهب والسبائك]</span>
-          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
@@ -142,7 +162,7 @@ const faqData = [
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               تُحسب التكلفة الإجمالية لشراء الذهب الجديد عبر المعادلة: 
-              <strong class="text-amber-900 bg-amber-50 px-3 py-2 rounded-lg block mt-3 mb-3 border border-amber-100 text-center shadow-sm">إجمالي السعر = (الوزن × سعر الجرام) + (الوزن × المصنعية) + 15% ضريبة</strong> 
+              <strong class="text-amber-900 bg-amber-50 px-3 py-2 rounded-lg block mt-3 mb-3 border border-amber-100 text-center shadow-sm">إجمالي السعر = [(الوزن × سعر الجرام) + (الوزن × المصنعية)] + 15% ضريبة على الإجمالي</strong> 
               السبائك الاستثمارية ذات النقاء 99% <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">معفاة نظاماً</span> من ضريبة القيمة المضافة.
             </p>
           </article>
@@ -184,7 +204,7 @@ const faqData = [
         <div class="sticky top-24">
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
              <h3 class="font-bold text-gray-900 mb-3 text-lg">⚖️ هل بلغ ذهبك النصاب؟</h3>
-             <a href="/zakat-calculator" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
                استخدم حاسبة الزكاة مجاناً
              </a>
           </div>
