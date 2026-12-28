@@ -1,6 +1,6 @@
 ---
 ---
-<header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+<header class="bg-white border-b border-gray-200 md:sticky top-0 z-50 shadow-sm">
   <div class="max-w-7xl mx-auto px-4">
     <div class="flex justify-between items-center h-16">
       <div class="flex items-center gap-2">
@@ -12,17 +12,22 @@
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex gap-6">
         <a href="/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">الرئيسية</a>
-        <a href="/bullion" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">السبائك والجنيهات</a>
-        <a href="/used-gold" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">سعر بيع المستعمل</a>
-        <a href="/21-karat" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">عيار 21</a>
-        <a href="/zakat-calculator" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">حاسبة الزكاة</a>
+        <a href="/bullion/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">السبائك والجنيهات</a>
+        <a href="/used-gold/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">سعر بيع المستعمل</a>
+        <a href="/21-karat/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">عيار 21</a>
+        <a href="/zakat-calculator/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">حاسبة الزكاة</a>
       </nav>
-      <!-- Mobile Menu Button (Optional integration later) -->
-      <button class="md:hidden text-gray-500 hover:text-gold-600" aria-label="قائمة التنقل">
-        <svg class="w-6 h-6 text-amber-500 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-</svg>
-      </button>
     </div>
   </div>
+  <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
+  <nav class="md:hidden border-t border-gray-100 overflow-x-auto" aria-label="أقسام الموقع">
+    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-semibold text-gray-700">
+      <li><a href="/21-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 21</a></li>
+      <li><a href="/bullion/" class="inline-flex items-center min-h-[44px] px-3">السبائك والجنيه</a></li>
+      <li><a href="/used-gold/" class="inline-flex items-center min-h-[44px] px-3">بيع المستعمل</a></li>
+      <li><a href="/zakat-calculator/" class="inline-flex items-center min-h-[44px] px-3">حاسبة الزكاة</a></li>
+      <li><a href="/22-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 22</a></li>
+      <li><a href="/18-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 18</a></li>
+    </ul>
+  </nav>
 </header>

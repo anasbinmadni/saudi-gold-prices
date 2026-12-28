@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import Price from '../components/Price.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -22,12 +24,14 @@ const faqData = [
   }
 ];
 
-// Fallback static data for Used Gold (Scrap)
+// Rows are rendered from the build-time price snapshot and refreshed in place by live-prices.js.
+// What the customer RECEIVES when selling is the lower quote (gram_sell); gram_buy is the
+// higher, buyer-pays figure (e.g. 24K 436.36 buy vs 432.02 sell on 2026-12-28).
 const usedGoldRates = [
-  { carat: 'عيار 24 (سبائك صافية)', priceSAR: '315.50', note: 'أعلى قيمة استرداد' },
-  { carat: 'عيار 22 (ذهب خليجي)', priceSAR: '289.20', note: 'تُخصم المصنعية فقط' },
-  { carat: 'عيار 21 (حلي وجنيهات)', priceSAR: '276.10', note: 'الأكثر مبيعاً بالأسواق' },
-  { carat: 'عيار 18 (مجوهرات بفصوص)', priceSAR: '236.60', note: 'يُخصم وزن الفصوص والزيركون' }
+  { carat: 'عيار 24 (سبائك صافية)', k: '24K.gram_sell', note: 'أعلى قيمة استرداد' },
+  { carat: 'عيار 22 (ذهب خليجي)', k: '22K.gram_sell', note: 'تُخصم المصنعية فقط' },
+  { carat: 'عيار 21 (حلي وجنيهات)', k: '21K.gram_sell', note: 'الأكثر مبيعاً بالأسواق' },
+  { carat: 'عيار 18 (مجوهرات بفصوص)', k: '18K.gram_sell', note: 'يُخصم وزن الفصوص والزيركون' }
 ];
 ---
 
@@ -35,13 +39,15 @@ const usedGoldRates = [
   title="سعر بيع الذهب المستعمل اليوم في السعودية | كسر الذهب"
   description="تعرف على أسعار بيع الذهب المستعمل (الكسر) لمحلات الصاغة في السعودية اليوم. جدول محدث لحظياً لعيار 21 و 18 و 24 مع نصائح لتجنب الخسارة عند البيع."
   faq={faqData}
+  breadcrumb="سعر بيع الذهب المستعمل"
+  pricesInHtml
 >
   <Breadcrumb currentPage="سعر بيع الذهب المستعمل" />
 
   <div class="max-w-7xl mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
       
-      <LiveTimeBadge text="تحديث فوري 🇸🇦 لسعر الكسر:" />
+      <LiveTimeBadge text="آخر تحديث لأسعار الذهب المستعمل:" />
 
       <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
         سعر بيع الذهب المستعمل (الكسر) لمحلات الصاغة
@@ -55,7 +61,7 @@ const usedGoldRates = [
       <!-- Source Citation (E-E-A-T) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>بيانات أسعار الاسترداد تعتمد حصرياً على الشاشة العالمية (Global Spot Price).</span>
+        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
       </p>
     </header>
 
@@ -75,20 +81,20 @@ const usedGoldRates = [
             <span class="text-xs font-semibold text-amber-900 bg-amber-100 px-2 py-1 rounded shadow-sm">العملة: ريال سعودي</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-right border-collapse min-w-[500px]">
+            <table class="w-full text-right border-collapse">
               <thead>
                 <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
-                  <th class="py-3 px-4 whitespace-nowrap">العيار</th>
-                  <th class="py-3 px-4 whitespace-nowrap">السعر الذي يقبضه الزبون (لجرام الصافي)</th>
-                  <th class="py-3 px-4 whitespace-nowrap">ملاحظات عند البيع</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">العيار</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">السعر الذي يقبضه الزبون (لجرام الصافي)</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom">ملاحظات عند البيع</th>
                 </tr>
               </thead>
               <tbody id="used-gold-table-body" class="divide-y divide-gray-200 text-sm">
                 {usedGoldRates.map((row) => (
                   <tr class="hover:bg-amber-50/40 transition-colors">
-                    <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">{row.carat}</td>
-                    <td class="py-3.5 px-4 text-emerald-700 font-bold whitespace-nowrap text-base">{row.priceSAR} ر.س</td>
-                    <td class="py-3.5 px-4 text-gray-600 font-medium whitespace-nowrap">{row.note}</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.carat}</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-bold whitespace-nowrap text-base"><Price k={row.k} /> ر.س</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-600 font-medium">{row.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -101,12 +107,6 @@ const usedGoldRates = [
 
         <AdBanner />
 
-        <!-- Image Placeholder for SEO -->
-        <div class="w-full h-48 md:h-64 bg-gray-100 rounded-lg mb-4 border border-gray-200 flex items-center justify-center text-gray-400 text-sm overflow-hidden relative">
-           <!-- المستقبلي: أضف صورة حقيقية هنا لميزان الذهب وقطع ذهب مستعملة -->
-           <img src="/images/saudi-scrap-gold-scale.jpg" alt="وزن وبيع الذهب المستعمل والكسر في محلات السعودية" class="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.style.display='none'" />
-           <span class="z-10">[مساحة لصورة توضيحية لميزان الذهب أو كسر الذهب]</span>
-        </div>
 
         <!-- AEO SEO Content Block (Ali Abdaal Style) -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
@@ -143,6 +143,9 @@ const usedGoldRates = [
           </ol>
         </section>
 
+        <RelatedLinks current="/used-gold/" />
+
+
         <!-- Specific FAQ for Used Gold -->
         <section class="mb-8">
           <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">أسئلة وإجابات حول بيع الذهب المستعمل</h2>
@@ -172,7 +175,7 @@ const usedGoldRates = [
           <!-- CTA to Zakat -->
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
              <h3 class="font-bold text-gray-900 mb-3 text-lg">🧾 قبل البيع</h3>
-             <a href="/zakat-calculator" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
                تأكد من إخراج زكاة ذهبك
              </a>
           </div>
@@ -184,56 +187,4 @@ const usedGoldRates = [
 
     </div>
   </div>
-
-  <script>
-  async function fetchLiveUsedGoldRates() {
-    try {
-      const response = await fetch('https://saudi-gold-api.2019ag138.workers.dev');
-      const data = await response.json();
-      
-      // Note: Time badge is now handled by the LiveTimeBadge component automatically.
-
-      // Hydrate Used Gold Specific Table (We use 'gram_buy' which is the price shop buys AT)
-      const tbody = document.getElementById('used-gold-table-body');
-      if (tbody && data.rates) {
-        // Map notes specifically for each carat
-        const notes = {
-          "24K": "أعلى قيمة استرداد",
-          "22K": "تُخصم المصنعية فقط",
-          "21K": "الأكثر مبيعاً بالأسواق",
-          "18K": "يُخصم وزن الفصوص والزيركون"
-        };
-        
-        const labels = {
-          "24K": "عيار 24 (سبائك صافية)",
-          "22K": "عيار 22 (ذهب خليجي)",
-          "21K": "عيار 21 (حلي وجنيهات)",
-          "18K": "عيار 18 (مجوهرات بفصوص)"
-        };
-
-        // Filter and map only the main carats
-        const rowsHTML = ["24K", "22K", "21K", "18K"].map(caratKey => {
-          if (data.rates[caratKey]) {
-            const price = parseFloat(data.rates[caratKey].gram_buy);
-            return `
-              <tr class="hover:bg-amber-50/40 transition-colors">
-                <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">${labels[caratKey]}</td>
-                <td class="py-3.5 px-4 text-emerald-700 font-bold whitespace-nowrap text-base">${price.toFixed(2)} ر.س</td>
-                <td class="py-3.5 px-4 text-gray-600 font-medium whitespace-nowrap">${notes[caratKey]}</td>
-              </tr>
-            `;
-          }
-          return '';
-        }).join('');
-        
-        tbody.innerHTML = rowsHTML;
-      }
-    } catch (error) {
-      console.error('Error fetching live used gold rates:', error);
-    }
-  }
-
-  // Execute immediately
-  fetchLiveUsedGoldRates();
-  </script>
 </Layout>

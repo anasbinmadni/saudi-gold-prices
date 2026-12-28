@@ -1,0 +1,15 @@
+# Cloudflare Pages redirects (https://developers.cloudflare.com/pages/configuration/redirects/)
+# @astrojs/sitemap writes /sitemap-index.xml; send the conventional URL there.
+/sitemap.xml  /sitemap-index.xml  301
+
+# One URL form: trailing slash (matches canonical + sitemap)
+/18-karat  /18-karat/  301
+/21-karat  /21-karat/  301
+/22-karat  /22-karat/  301
+/about  /about/  301
+/bullion  /bullion/  301
+/contact  /contact/  301
+/disclaimer  /disclaimer/  301
+/privacy-policy  /privacy-policy/  301
+/used-gold  /used-gold/  301
+/zakat-calculator  /zakat-calculator/  301

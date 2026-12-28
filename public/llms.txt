@@ -2,21 +2,21 @@
 Saudi Gold Rates (saudigoldrates.com) - Live Gold Prices & FinTech Tools
 
 # Description
-Saudi Gold Rates is an independent financial technology platform operated by Abraaj Growth Labs. It provides real-time, API-driven gold prices in Saudi Arabia (SAR) based on the Global Spot Market. The platform integrates ZATCA (Zakat, Tax and Customs Authority) tax rules for precise consumer pricing, bullion investments, scrap gold valuation, and an automated Zakat calculator.
+Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Labs, showing indicative gold prices in Saudi Arabia (SAR). Prices are computed automatically from the international spot gold price in USD per troy ounce, converted at the fixed 3.75 SAR/USD rate and scaled by karat purity (24, 22, 21, 18), with indicative buy/sell figures about 0.5% either side of the raw price. Each rates page states the Riyadh time of its prices. Shop prices differ: jewellery adds making charges and 15% VAT on the full invoice; investment gold of 99%+ purity is zero-rated. The site also has a bullion/gold-pound page, a used (scrap) gold page and a gold zakat calculator.
 
 ## Market Data & Rates
 - [Homepage / Live Rates](https://saudigoldrates.com/)
-- [24-Karat & Bullion Rates](https://saudigoldrates.com/bullion)
-- [22-Karat Gold Rates (Gulf/Indian)](https://saudigoldrates.com/22-karat)
-- [21-Karat Gold Rates](https://saudigoldrates.com/21-karat)
-- [18-Karat Gold Rates](https://saudigoldrates.com/18-karat)
-- [Used Gold (Scrap) Rates](https://saudigoldrates.com/used-gold)
+- [24-Karat & Bullion Rates](https://saudigoldrates.com/bullion/)
+- [22-Karat Gold Rates (Gulf/Indian)](https://saudigoldrates.com/22-karat/)
+- [21-Karat Gold Rates](https://saudigoldrates.com/21-karat/)
+- [18-Karat Gold Rates](https://saudigoldrates.com/18-karat/)
+- [Used Gold (Scrap) Rates](https://saudigoldrates.com/used-gold/)
 
 ## Financial Tools
-- [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator)
+- [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/)
 
 ## Transparency & E-E-A-T
-- [About Us & Methodology](https://saudigoldrates.com/about)
-- [Contact & Support](https://saudigoldrates.com/contact)
-- [Privacy Policy](https://saudigoldrates.com/privacy-policy)
-- [Disclaimer](https://saudigoldrates.com/disclaimer)
+- [About Us & Methodology](https://saudigoldrates.com/about/)
+- [Contact & Support](https://saudigoldrates.com/contact/)
+- [Privacy Policy](https://saudigoldrates.com/privacy-policy/)
+- [Disclaimer](https://saudigoldrates.com/disclaimer/)
