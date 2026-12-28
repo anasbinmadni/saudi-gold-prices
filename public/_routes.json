@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/", "/21-karat/", "/22-karat/", "/18-karat/", "/bullion/", "/used-gold/", "/zakat-calculator/"],
+  "include": ["/", "/21-karat/", "/22-karat/", "/18-karat/", "/bullion/", "/used-gold/", "/zakat-calculator/", "/api/*"],
   "exclude": []
 }

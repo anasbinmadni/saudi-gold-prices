@@ -4,9 +4,14 @@
 // do not run JS still read today's prices between builds.
 // Fail-safe: any error, non-HTML response or bad API payload -> the static page is
 // returned untouched (which already carries the honestly-labelled build snapshot).
-// Scope is limited to the HTML routes by public/_routes.json, so static assets,
-// _redirects and the 404 page are not affected.
-import { GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh } from '../src/lib/prices.js';
+// Scope is limited to the HTML routes (+ /api/*) by public/_routes.json, so static
+// assets, _redirects and the 404 page are not affected.
+// Optional KV binding GOLD_HISTORY (Pages project setting): records the daily price
+// and fills the homepage today-vs-yesterday block. Without it, nothing changes.
+import {
+  GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey,
+} from '../src/lib/prices.js';
+import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
 
 export async function onRequest(context) {
   const response = await context.next();
@@ -24,7 +29,15 @@ export async function onRequest(context) {
     const stamp = formatRiyadh(now);
     const rate24 = readPrice(data, '24K.gram_buy');
 
-    return new HTMLRewriter()
+    // Daily record + today-vs-yesterday (only when the KV namespace is bound).
+    const kv = context.env?.[DAILY_BINDING];
+    let chg = null;
+    if (kv) {
+      context.waitUntil(recordDay(kv, data, now));
+      if (new URL(request.url).pathname === '/') chg = changeView(data, await readYesterday(kv, now));
+    }
+
+    let rw = new HTMLRewriter()
       .on('[data-p]', {
         element(el) {
           const m = el.getAttribute('data-m');
@@ -38,6 +51,17 @@ export async function onRequest(context) {
           el.setAttribute('datetime', now.toISOString());
         },
       })
+      .on('time[data-gold-day]', {
+        element(el) {
+          el.setInnerContent(formatRiyadhDay(now));
+          el.setAttribute('datetime', riyadhDateKey(now));
+        },
+      })
+      .on('[data-gold-clock]', {
+        element(el) {
+          el.setInnerContent(formatRiyadhTime(now));
+        },
+      })
       .on('[data-gold-status]', {
         element(el) {
           el.setInnerContent('');
@@ -48,8 +72,26 @@ export async function onRequest(context) {
         element(el) {
           if (rate24 !== null) el.setAttribute('data-rate24', String(rate24));
         },
-      })
-      .transform(response);
+      });
+    if (chg) {
+      const row = (attr, pick) => ({
+        element(el) {
+          const r = chg.rows[el.getAttribute(attr)];
+          if (r) pick(el, r);
+        },
+      });
+      rw = rw
+        .on('[data-chg-block]', { element(el) { el.setAttribute('data-state', 'ok'); } })
+        .on('[data-chg-row]', row('data-chg-row', (el, r) => el.setAttribute('data-dir', r.dir)))
+        .on('[data-chg-abs]', row('data-chg-abs', (el, r) => el.setInnerContent(r.abs)))
+        .on('[data-chg-pct]', row('data-chg-pct', (el, r) => el.setInnerContent(r.pct)))
+        .on('[data-chg-yday]', row('data-chg-yday', (el, r) => el.setInnerContent(r.yday)))
+        .on('[data-chg-ydate]', { element(el) { el.setInnerContent(chg.ydateText); } })
+        .on('[data-chg-yclock]', { element(el) { el.setInnerContent(chg.yclock); } })
+        .on('[data-chg-note]', { element(el) { el.removeAttribute('hidden'); } })
+        .on('[data-chg-status]', { element(el) { el.setAttribute('hidden', ''); } });
+    }
+    return rw.transform(response);
   } catch (err) {
     console.error('gold middleware: serving static page', err);
     return response;

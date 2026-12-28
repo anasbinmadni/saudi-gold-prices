@@ -2,22 +2,19 @@
 // src/components/BullionPoundsTable.astro
 // Values come from the build-time snapshot and are refreshed in place by live-prices.js.
 import Price from './Price.astro';
+// Homepage teaser only: three common items. The full bar/pound table lives on
+// /bullion/ (owner page for the bullion cluster), so the homepage does not compete with it.
 const bullions = [
   { item: 'جنيه الذهب السعودي (8 جرام عيار 21)', k: 'units.pound_21k_sar', m: 1, tax: 'ضريبة 15% (عيار 21)' },
-  { item: 'نصف جنيه ذهب (4 جرام عيار 21)', k: 'units.pound_21k_sar', m: 0.5, tax: 'ضريبة 15% (عيار 21)' },
-  { item: 'سبيكة ذهب 1 جرام (عيار 24)', k: '24K.gram_buy', m: 1, tax: 'معفى (نقاء 99%)' },
-  { item: 'سبيكة ذهب 5 جرام (عيار 24)', k: '24K.gram_buy', m: 5, tax: 'معفى (نقاء 99%)' },
   { item: 'سبيكة ذهب 10 جرام (عيار 24)', k: '24K.gram_buy', m: 10, tax: 'معفى (نقاء 99%)' },
-  { item: 'سبيكة ذهب 50 جرام (عيار 24)', k: '24K.gram_buy', m: 50, tax: 'معفى (نقاء 99%)' },
   { item: 'سبيكة ذهب 100 جرام (عيار 24)', k: '24K.gram_buy', m: 100, tax: 'معفى (نقاء 99%)' },
-  { item: 'كيلو ذهب (1000 جرام عيار 24)', k: 'units.kilo_sar', m: 1, tax: 'معفى (نقاء 99%)' }
 ];
 ---
 
 <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
   <div class="px-4 md:px-6 py-4 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-center gap-2">
     <h2 class="font-bold text-base md:text-lg text-gray-800 flex items-center gap-2">
-      <span>🪙</span> أسعار سبائك الذهب والجنيهات الاستثمارية
+      <span>🪙</span> لمحة: سعر الجنيه الذهب والسبائك اليوم
     </h2>
     <span class="text-xs text-emerald-800 font-bold bg-emerald-100 px-2 py-1 rounded shadow-sm border border-emerald-200">السبائك عيار 24 معفاة من الضريبة</span>
   </div>
@@ -42,6 +39,7 @@ const bullions = [
     </table>
   </div>
   <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs md:text-sm border-t border-gray-100">
-    <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">جميع أسعار سبائك الذهب والجنيه الذهب في السعودية ←</a>
+    سبائك 1 و5 و50 جرام والأونصة والكيلو:
+    <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً ←</a>
   </div>
 </section>

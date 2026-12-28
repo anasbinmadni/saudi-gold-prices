@@ -1,0 +1,26 @@
+---
+// One citable Arabic sentence that answers "سعر الذهب اليوم" directly, in the static HTML.
+// Build: values/date/time from the build-time snapshot ("—" if there was none).
+// Edge (functions/_middleware.js) and browser (live-prices.js) rewrite the same elements
+// in place: [data-p] prices, <time data-gold-day> date, [data-gold-clock] time.
+// Every number is tabular and the clock box has a fixed minimum width -> no layout shift.
+import Price from './Price.astro';
+import { getSnapshot } from '../lib/snapshot.js';
+import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
+
+const snap = await getSnapshot();
+const day = snap ? formatRiyadhDay(snap.fetchedAt) : '—';
+const dayKey = snap ? riyadhDateKey(snap.fetchedAt) : undefined;
+const clock = snap ? formatRiyadhTime(snap.fetchedAt) : '—';
+---
+
+<p id="instant-answer" class="text-base md:text-lg text-gray-900 leading-relaxed mb-3 font-semibold">
+  سعر الذهب اليوم في السعودية
+  <time data-gold-day datetime={dayKey} class="whitespace-nowrap">{day}</time>:
+  جرام عيار 21 <strong class="text-emerald-800 whitespace-nowrap"><Price k="21K.gram_buy" /> ريال</strong>،
+  وجرام عيار 24 <strong class="text-emerald-800 whitespace-nowrap"><Price k="24K.gram_buy" /> ريال</strong>،
+  والأونصة <strong class="whitespace-nowrap"><Price k="units.ounce_sar" /> ريال</strong>
+  (<span class="whitespace-nowrap"><Price k="spot_usd_oz" /> دولار</span>)،
+  حسب آخر تحديث الساعة <span data-gold-clock class="inline-block min-w-[3.25rem] tabular-nums">{clock}</span> بتوقيت الرياض.
+  <span class="block text-xs md:text-sm font-normal text-gray-600 mt-1">أسعار شراء الجرام من المحل قبل المصنعية وضريبة القيمة المضافة.</span>
+</p>

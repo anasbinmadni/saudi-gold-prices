@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
-import { MAKING_RANGE_AR } from '../lib/siteFacts.js';
+import { MAKING_RANGE_AR, PRICE_SOURCE_HOST, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
+import { NISAB_PURE_G, ZAKAT_RATE, nisabGramsText } from '../lib/zakat.js';
 import GoldCalculator from '../components/GoldCalculator.astro';
 import GoldRatesTable from '../components/GoldRatesTable.astro';
 import BullionPoundsTable from '../components/BullionPoundsTable.astro';
@@ -10,6 +11,11 @@ import BullionPoundsTable from '../components/BullionPoundsTable.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import LiveTimeBadge from '../components/LiveTimeBadge.astro';
 import AdBanner from '../components/AdBanner.astro';
+import InstantAnswer from '../components/InstantAnswer.astro';
+import SourceLine from '../components/SourceLine.astro';
+import ChangeBlock from '../components/ChangeBlock.astro';
+import AnswerBlocks from '../components/AnswerBlocks.astro';
+import StickyPriceBar from '../components/StickyPriceBar.astro';
 
 // AEO-Optimized FAQ Data (Will be passed to Layout for JSON-LD Schema)
 const faqData = [
@@ -28,6 +34,14 @@ const faqData = [
   {
     question: "لماذا يختلف سعر الذهب بين محل وآخر؟",
     answer: `سعر الذهب الخام العالمي ثابت في جميع المحلات. الاختلاف يكمن فقط في قيمة 'المصنعية' (أجرة التاجر) التي تتراوح عادة بين ${MAKING_RANGE_AR} حسب التصميم والمحل، ثم تُضاف ضريبة القيمة المضافة 15% على إجمالي الفاتورة.`
+  },
+  {
+    question: "كيف يُحسب سعر جرام الذهب بالريال السعودي؟",
+    answer: `سعر جرام الذهب = سعر الأونصة العالمي بالدولار × ${USD_SAR_PEG} (سعر صرف الريال الثابت) ÷ ${TROY_OUNCE_G} (جرامات الأونصة) × نقاء العيار (عيار 21 = 21 ÷ 24 = 87.5%، عيار 18 = 75%). سعرا الشراء والبيع المعروضان هامش تقديري نحو 0.5% حول هذا السعر الخام.`
+  },
+  {
+    question: "كم مرة تُحدَّث أسعار الذهب في هذا الموقع؟",
+    answer: `يُقرأ سعر أونصة الذهب الفوري من ${PRICE_SOURCE_HOST} كل ${PRICE_REFRESH_MIN} دقيقة، وتُحدَّث الأسعار في الصفحة عند فتحها، مع ذكر وقت آخر تحديث بتوقيت الرياض بجانب الأسعار.`
   }
 ];
 ---
@@ -49,16 +63,14 @@ const faqData = [
       <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
         أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك
       </h1>
+
+      <InstantAnswer />
       
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
         جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">سعر الشراء بالمصنعية والضريبة</span>.
       </p>
       
-      <!-- Source Citation (E-E-A-T & Authority) -->
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
-      </p>
+      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -66,11 +78,15 @@ const faqData = [
       <!-- MAIN CONTENT (8 Columns) -->
       <main class="lg:col-span-8 space-y-10">
         
+        <!-- Price answer first: today vs yesterday, then the karat table (ad slot below them) -->
+        <ChangeBlock />
+        <GoldRatesTable />
+
         <AdBanner />
 
-        <!-- Tables -->
-        <GoldRatesTable />
         <BullionPoundsTable />
+
+        <AnswerBlocks />
 
         <AdBanner />
 
@@ -172,7 +188,7 @@ const faqData = [
               <span>⚖️</span> نصاب زكاة الذهب
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
-              نصاب زكاة الذهب الشرعي هو <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">85 جراماً من عيار 24</span> (أو ما يعادل 97.14 جرام من عيار 21). إذا حال الحول، يُخرج ربع العشر (2.5%) من إجمالي قيمته السوقية.
+              نصاب زكاة الذهب هو <strong class="text-gray-900">{NISAB_PURE_G} جراماً من الذهب الخالص (عيار 24)</strong>، أي نحو <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span> من عيار 21 أو <span class="whitespace-nowrap">{nisabGramsText(18)} جرام</span> من عيار 18. إذا حال الحول، يُخرج ربع العشر ({ZAKAT_RATE * 100}%) من إجمالي قيمته السوقية. <a href="/zakat-calculator/" class="font-semibold text-gold-700 hover:underline">احسب زكاة ذهبك</a>
             </p>
           </article>
         </section>
@@ -215,4 +231,5 @@ const faqData = [
 
     </div>
   </div>
+  <StickyPriceBar />
 </Layout>
