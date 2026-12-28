@@ -9,6 +9,11 @@ const rows = [
   { carat: 'عيار 21 (الأكثر تداولاً)', key: '21K' },
   { carat: 'عيار 18 (مشغولات عصرية)', key: '18K' },
 ];
+// 14k is not in the Worker payload. Every karat the Worker returns is 24k x (karat/24)
+// (checked on the live payload: 21k/24k = 0.875, 22k = 0.9167, 18k = 0.75, same for
+// buy, sell and USD), so 14k uses the identical purity method: 24k x 14/24 (58.3%).
+const K14 = 14 / 24;
+
 ---
 
 <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -37,6 +42,12 @@ const rows = [
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 font-mono whitespace-nowrap" dir="ltr">$<Price k={`${row.key}.usd`} /></td>
           </tr>
         ))}
+        <tr class="hover:bg-amber-50/40 transition-colors">
+          <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">عيار 14 (نقاء 58.3%)</td>
+          <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k="24K.gram_buy" m={K14} /> ر.س</td>
+          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k="24K.gram_sell" m={K14} /> ر.س</td>
+          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 font-mono whitespace-nowrap" dir="ltr">$<Price k="24K.usd" m={K14} /></td>
+        </tr>
         <tr class="hover:bg-amber-50/40 transition-colors bg-gray-50">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">تولة الذهب (11.66 جرام)</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> ر.س</td>
@@ -53,6 +64,6 @@ const rows = [
     </table>
   </div>
   <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
-    * سعر الشراء هو سعر جرام الذهب الخام عند الشراء من المحل، ويضاف عليه <span class="font-semibold text-gray-700">مصنعية ({MAKING_RANGE_AR})</span> حسب التصميم ثم ضريبة القيمة المضافة 15% على الإجمالي. سعر البيع هو السعر الصافي التقريبي لبيع ذهبك المستعمل. السعران تقديريان محسوبان من سعر الأونصة العالمي، وقد يختلف سعر المحل الفعلي. تفاصيل أكثر: <a href="/21-karat/" class="font-semibold text-gold-700 hover:underline">سعر الذهب عيار 21 اليوم</a> · <a href="/used-gold/" class="font-semibold text-gold-700 hover:underline">سعر بيع الذهب المستعمل</a>.
+    * سعر الشراء هو سعر جرام الذهب الخام عند الشراء من المحل، ويضاف عليه <span class="font-semibold text-gray-700">مصنعية ({MAKING_RANGE_AR})</span> حسب التصميم ثم ضريبة القيمة المضافة 15% على الإجمالي. سعر البيع هو السعر الصافي التقريبي لبيع ذهبك المستعمل. السعران تقديريان محسوبان من سعر الأونصة العالمي، وقد يختلف سعر المحل الفعلي. عيار 14 محسوب بنفس طريقة النقاء (سعر عيار 24 × 14 ÷ 24). تفاصيل أكثر: <a href="/21-karat/" class="font-semibold text-gold-700 hover:underline">سعر الذهب عيار 21 اليوم</a> · <a href="/used-gold/" class="font-semibold text-gold-700 hover:underline">سعر بيع الذهب المستعمل</a>.
   </div>
 </section>

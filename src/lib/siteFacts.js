@@ -14,3 +14,22 @@ export const VAT_ON_FULL_INVOICE = true;
 export const MAKING_MIN = 15;
 export const MAKING_MAX = 50;
 export const MAKING_RANGE_AR = `${MAKING_MIN} – ${MAKING_MAX} ريال للجرام تقريباً`;
+
+// Price source facts (verified 2026-12-28 by Muse: the saudi-gold-api Worker reads
+// api.gold-api.com XAU, converts at the fixed 3.75 SAR/USD peg, cron every 15 min).
+// The Worker code is not in this repo; if the Worker changes, change these lines.
+export const PRICE_SOURCE_HOST = 'api.gold-api.com';
+export const PRICE_REFRESH_MIN = 15;
+export const USD_SAR_PEG = 3.75;
+export const TROY_OUNCE_G = 31.1035;
+
+// Zakat on gold — ONE basis for the calculator and every page text (src/lib/zakat.js).
+// Basis: nisab = 85 g of PURE gold (24k-equivalent); other karats count by purity
+// (karat / 24, the same purity method the price table uses). This is the value the
+// calculator and all page text already used; the follow-up audit read the calculator
+// as "87.50 g pure", but the shipped constant (repo and live JS) is 85.
+// PARKED FOR ANAS (ruling): 85 g is the common 20-mithqal conversion; some sources
+// use 87.48 g. If he rules otherwise, change NISAB_PURE_G only — calculator, page
+// text, per-karat equivalents and the boundary test all follow.
+export const NISAB_PURE_G = 85;
+export const ZAKAT_RATE = 0.025;

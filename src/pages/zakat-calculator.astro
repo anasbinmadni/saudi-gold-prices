@@ -9,8 +9,16 @@ const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
-import AdBanner from '../components/AdBanner.astro';
 import LiveTimeBadge from '../components/LiveTimeBadge.astro';
+import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../lib/zakat.js';
+
+// One basis everywhere (src/lib/siteFacts.js): nisab in pure gold, karats by purity.
+const NISAB = NISAB_PURE_G;
+const RATE_PCT = ZAKAT_RATE * 100;
+// Worked boundary example for the table note: 0.01 g under the 21k figure is short.
+const below21 = (nisabGramsFor(21) - 0.01).toFixed(2);
+const below21Pure = (parseFloat(below21) * purity(21)).toFixed(4);
+const nisabRows = ZAKAT_KARATS.map((k) => ({ k, pct: (purity(k) * 100).toFixed(1).replace(/\.0$/, ''), grams: nisabGramsText(k) }));
 
 // AEO-Optimized FAQ Data (Will be passed to Layout for JSON-LD Schema)
 const faqData = [
@@ -24,7 +32,7 @@ const faqData = [
   },
   {
     question: "كيف يتم حساب النصاب للأعيرة المختلفة (21 و 18)؟",
-    answer: "يتم ضرب وزن العيار في نسبة نقائه (مثلاً: عيار 21 × 0.875 وعيار 18 × 0.750) لتحويل الوزن الإجمالي إلى مكافئ عيار 24 النقي، ثم مقارنة المجموع بنصاب 85 جراماً."
+    answer: `يتم ضرب وزن العيار في نسبة نقائه (مثلاً: عيار 21 × 0.875 وعيار 18 × 0.750) لتحويل الوزن الإجمالي إلى مكافئ عيار 24 النقي، ثم مقارنة المجموع بنصاب ${NISAB} جراماً من الذهب الخالص. فيبلغ عيار 21 النصاب وحده عند ${nisabGramsText(21)} جرام، وعيار 18 عند ${nisabGramsText(18)} جرام.`
   }
 ];
 ---
@@ -37,114 +45,73 @@ const faqData = [
   pricesInHtml
 >
   <Breadcrumb currentPage="حاسبة زكاة الذهب" />
-
-  <div class="max-w-7xl mx-auto px-4 pb-16">
+  <div class="max-w-4xl mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
-      
+
       <LiveTimeBadge text="وقت سعر الذهب المستخدم في الحساب:" />
 
-      <!-- Custom Live Badge specifically for Zakat Calculator -->
-      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold mb-4 shadow-sm">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-        </span>
-        <span>السعر اللحظي لعيار 24 المستخدم في الحساب:</span>
-        <span class="bg-white px-2 py-0.5 rounded text-amber-900 shadow-sm border border-amber-100 whitespace-nowrap"><Price k="24K.gram_buy" /> ر.س / جرام</span>
-      </div>
-
       <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
-        ⚖️ حاسبة زكاة الذهب الذكية
+        حاسبة زكاة الذهب بالريال السعودي
       </h1>
-      
-      <!-- Ali Abdaal Style Highlights -->
-      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        أدخل أوزان الذهب التي تملكها في الحقول أدناه. ستقوم الحاسبة تلقائياً بتحويل جميع الأعيرة إلى <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">مكافئ عيار 24</span>، ومقارنتها مع النصاب الشرعي (<span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">85 جراماً</span>)، وحساب قيمة الزكاة الواجبة بالريال السعودي وفقاً للأسعار اللحظية.
+
+      <p class="text-gray-700 text-sm md:text-base leading-relaxed mb-3">
+        نصاب زكاة الذهب <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>، أي نحو
+        <strong class="text-gray-900 whitespace-nowrap">{nisabGramsText(21)} جرام من عيار 21</strong>.
+        قيمة النصاب اليوم:
+        <strong class="text-emerald-800 whitespace-nowrap"><Price k="24K.gram_buy" m={NISAB} /> ريال</strong>
+        (سعر جرام عيار 24 <span class="whitespace-nowrap"><Price k="24K.gram_buy" /> ريال</span> × {NISAB}).
+        إذا بلغ ذهبك النصاب وحال عليه الحول فالزكاة {RATE_PCT}% من قيمته.
       </p>
 
-      <!-- Source Citation (E-E-A-T) -->
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <span>تعتمد هذه الحاسبة على سعر جرام عيار 24 الاسترشادي المحسوب تلقائياً من سعر أونصة الذهب العالمي (3.75 ريال لكل دولار).</span>
+      <p class="text-xs text-gray-500 leading-relaxed">
+        تعتمد الحاسبة على سعر شراء جرام عيار 24 الاسترشادي المحسوب من سعر أونصة الذهب العالمي (3.75 ريال لكل دولار)، وتحوّل كل عيار إلى ذهب خالص بنسبة نقائه (العيار ÷ 24).
       </p>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      
-      <!-- MAIN CONTENT (8 Columns) -->
-      <main class="lg:col-span-8 space-y-10">
+    <div class="space-y-10">
 
         <!-- Calculator Widget -->
-        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden" aria-labelledby="zakat-calc-h">
           <div class="bg-gray-50 border-b border-gray-200 p-5 md:p-6 text-center">
-             <h2 class="text-lg md:text-xl font-bold text-gray-800">أدخل أوزان الذهب (بالجرام)</h2>
+             <h2 id="zakat-calc-h" class="text-lg md:text-xl font-bold text-gray-800">أدخل أوزان الذهب (بالجرام)</h2>
              <p class="text-xs text-gray-500 mt-1">اترك الحقل فارغاً إذا لم تكن تملك ذهباً من هذا العيار</p>
           </div>
-          
-          <div class="p-6 md:p-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
-              <!-- Input: 24K -->
-              <div>
-                <label for="weight24" class="block text-sm font-bold text-gray-700 mb-2">عيار 24 (سبائك ذهب خالص)</label>
-                <div class="relative">
-                  <input type="number" id="weight24" min="0" placeholder="0" class="block w-full rounded-lg border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr">
-                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span class="text-gray-400 text-sm font-medium">جرام</span>
+
+          <div class="p-5 md:p-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { k: 24, label: 'عيار 24 (سبائك ذهب خالص)' },
+                { k: 21, label: 'عيار 21 (حلي وجنيهات)' },
+                { k: 18, label: 'عيار 18 (مشغولات عصرية)' },
+                { k: 22, label: 'عيار 22 (ذهب خليجي/هندي)' },
+              ].map((f) => (
+                <div>
+                  <label for={`weight${f.k}`} class="block text-sm font-bold text-gray-700 mb-2">{f.label}</label>
+                  <div class="relative">
+                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 pl-4 pr-14 py-3 text-gray-900 tabular-nums focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr" />
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                      <span class="text-gray-400 text-sm font-medium">جرام</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <!-- Input: 21K -->
-              <div>
-                <label for="weight21" class="block text-sm font-bold text-gray-700 mb-2">عيار 21 (حلي وجنيهات)</label>
-                <div class="relative">
-                  <input type="number" id="weight21" min="0" placeholder="0" class="block w-full rounded-lg border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr">
-                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span class="text-gray-400 text-sm font-medium">جرام</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Input: 18K -->
-              <div>
-                <label for="weight18" class="block text-sm font-bold text-gray-700 mb-2">عيار 18 (مشغولات عصرية)</label>
-                <div class="relative">
-                  <input type="number" id="weight18" min="0" placeholder="0" class="block w-full rounded-lg border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr">
-                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span class="text-gray-400 text-sm font-medium">جرام</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Input: 22K -->
-              <div>
-                <label for="weight22" class="block text-sm font-bold text-gray-700 mb-2">عيار 22 (ذهب خليجي/هندي)</label>
-                <div class="relative">
-                  <input type="number" id="weight22" min="0" placeholder="0" class="block w-full rounded-lg border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr">
-                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span class="text-gray-400 text-sm font-medium">جرام</span>
-                  </div>
-                </div>
-              </div>
-
+              ))}
             </div>
 
             <!-- Results Section -->
             <div class="mt-8 pt-8 border-t border-gray-100">
-              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} class="rounded-xl p-6 bg-gray-50 border border-gray-200 text-center transition-all duration-300">
+              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} data-state="empty" class="rounded-xl p-5 md:p-6 bg-gray-50 border border-gray-200 text-center transition-colors duration-300" aria-live="polite">
                 <p class="text-gray-500 text-sm font-medium mb-1">حالة النصاب</p>
-                <h3 id="nisab-status" class="text-xl font-bold text-gray-800 mb-4">أدخل الأوزان لمعرفة النتيجة</h3>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <p id="nisab-status" class="text-lg md:text-xl font-bold text-gray-800 mb-1">أدخل الأوزان لمعرفة النتيجة</p>
+                <p class="text-xs text-gray-500">النصاب: {NISAB} جرام ذهب خالص · وزنك الخالص: <span id="pure-grams" class="tabular-nums font-semibold text-gray-700" dir="ltr">0.00</span> جرام</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
                   <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
                     <p class="text-xs text-gray-500 mb-1">القيمة الإجمالية للذهب (تقديرية)</p>
-                    <p id="total-value" class="text-xl font-bold text-gray-900" dir="ltr">0.00 <span class="text-sm font-normal text-gray-500">SAR</span></p>
+                    <p class="text-xl font-bold text-gray-900 tabular-nums"><span id="total-value" dir="ltr">0.00</span> <span class="text-sm font-normal text-gray-500">ريال</span></p>
                   </div>
-                  <div class="bg-white p-4 rounded-lg border border-emerald-100 shadow-sm relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
-                    <p class="text-xs text-gray-500 mb-1">قيمة الزكاة الواجبة (2.5%)</p>
-                    <p id="zakat-due" class="text-2xl font-extrabold text-emerald-600" dir="ltr">0.00 <span class="text-sm font-bold text-emerald-800">SAR</span></p>
+                  <div class="bg-white p-4 rounded-lg border border-emerald-100 shadow-sm">
+                    <p class="text-xs text-gray-500 mb-1">قيمة الزكاة الواجبة ({RATE_PCT}%)</p>
+                    <p class="text-2xl font-extrabold text-emerald-700 tabular-nums"><span id="zakat-due" dir="ltr">0.00</span> <span class="text-sm font-bold text-emerald-800">ريال</span></p>
                   </div>
                 </div>
               </div>
@@ -153,60 +120,80 @@ const faqData = [
           </div>
         </section>
 
-        <AdBanner />
-
+        <!-- Nisab by karat: one table, all figures from the same basis as the calculator -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" aria-labelledby="nisab-table-h">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200">
+            <h2 id="nisab-table-h" class="font-bold text-base md:text-lg text-gray-900">نصاب زكاة الذهب حسب العيار</h2>
+          </div>
+          <table class="w-full text-right border-collapse text-sm">
+            <thead>
+              <tr class="bg-gray-50 text-gray-600 text-xs font-semibold border-b border-gray-200">
+                <th scope="col" class="py-2.5 px-3 md:px-6">العيار</th>
+                <th scope="col" class="py-2.5 px-3 md:px-6">نسبة النقاء</th>
+                <th scope="col" class="py-2.5 px-3 md:px-6">أقل وزن يبلغ النصاب</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              {nisabRows.map((r) => (
+                <tr class={r.k === 21 ? 'bg-amber-50/60' : ''}>
+                  <th scope="row" class="py-3 px-3 md:px-6 font-bold text-gray-900">عيار {r.k}</th>
+                  <td class="py-3 px-3 md:px-6 text-gray-700 tabular-nums">{r.pct}%</td>
+                  <td class="py-3 px-3 md:px-6 font-semibold text-gray-900 tabular-nums whitespace-nowrap"><span dir="ltr">{r.grams}</span> جرام</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="px-4 md:px-6 py-3 bg-gray-50 border-t border-gray-100 text-xs text-gray-600 leading-relaxed">
+            الوزن = {NISAB} ÷ نسبة النقاء، مقرّباً إلى أعلى حتى يبلغ النصاب فعلاً (مثلاً {below21} جرام من عيار 21 = {below21Pure} جرام خالص، أقل من النصاب). الحاسبة أعلاه تستخدم الأساس نفسه، وتجمع الأعيرة المختلفة بعد تحويلها إلى ذهب خالص.
+          </p>
+        </section>
 
         <!-- AEO Thick Content: Rules of Zakat -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-emerald-500 pr-3">أحكام وشروط زكاة الذهب</h2>
-          
-          <div class="space-y-6">
-            <div>
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-gold-500 pr-3">أحكام وشروط زكاة الذهب</h2>
+
+          <ol class="space-y-6">
+            <li>
               <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
-                <span>1️⃣</span> بلوغ النصاب
+                <span class="step-num" aria-hidden="true">1</span> بلوغ النصاب
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">85 جراماً من الذهب الخالص (عيار 24)</span>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يجب حساب وزنه الصافي من الذهب الخالص أولاً. وتقوم هذه الحاسبة بهذه العملية الحسابية تلقائياً نيابة عنك لحمايتك من الأخطاء الفقهية.
+                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يُحسب وزنه الخالص أولاً بضرب الوزن في نسبة النقاء؛ فيبلغ عيار 21 النصاب عند <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span>. تقوم الحاسبة بهذه العملية تلقائياً.
               </p>
-            </div>
-            
-            <hr class="border-gray-100" />
+            </li>
 
-            <div>
+            <li>
               <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
-                <span>2️⃣</span> حولان الحول
+                <span class="step-num" aria-hidden="true">2</span> حولان الحول
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                يُشترط لوجوب الزكاة أن يمر على امتلاك الذهب البالغ للنصاب <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">سنة هجرية كاملة (حول كامل)</span>. إذا نقص الذهب عن النصاب أثناء الحول بسبب البيع أو الحاجة، انقطع الحول، ويبدأ حساب حول جديد من يوم بلوغه النصاب مرة أخرى.
+                يُشترط لوجوب الزكاة أن يمر على امتلاك الذهب البالغ للنصاب <strong class="text-gray-900">سنة هجرية كاملة (حول كامل)</strong>. إذا نقص الذهب عن النصاب أثناء الحول بسبب البيع أو الحاجة، انقطع الحول، ويبدأ حساب حول جديد من يوم بلوغه النصاب مرة أخرى.
               </p>
-            </div>
+            </li>
 
-            <hr class="border-gray-100" />
-
-            <div>
+            <li>
               <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
-                <span>3️⃣</span> المقدار الواجب إخراجه
+                <span class="step-num" aria-hidden="true">3</span> المقدار الواجب إخراجه
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                المقدار الواجب إخراجه زكاةً هو <span class="font-bold text-gray-900">ربع العُشر (2.5%)</span> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً.
+                المقدار الواجب إخراجه زكاةً هو <strong class="text-gray-900">ربع العُشر ({RATE_PCT}%)</strong> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً.
               </p>
-            </div>
-          </div>
+            </li>
+          </ol>
         </section>
 
         <RelatedLinks current="/zakat-calculator/" />
 
-
         <!-- FAQ Section for Zakat (Rendered from array) -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">أسئلة شائعة حول زكاة الذهب</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-gold-500 pr-3">أسئلة شائعة حول زكاة الذهب</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
               <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
-                <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 min-h-[48px] text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="transition group-open:rotate-180 text-amber-500">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="shrink-0 transition group-open:rotate-180 text-gold-600">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -217,107 +204,58 @@ const faqData = [
           </div>
         </section>
 
-      </main>
-
-      <!-- SIDEBAR COLUMN (4 Columns) -->
-      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
-        <div class="sticky top-24">
-          
-          <!-- CTA to live rates -->
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
-             <h3 class="font-bold text-gray-900 mb-3 text-lg">📊 متابعة الأسعار</h3>
-             <a href="/" class="block w-full bg-gray-900 hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
-               جدول أسعار الذهب اليومية
-             </a>
-          </div>
-
-          <AdBanner variant="vertical" />
-
-        </div>
-      </aside>
-
     </div>
   </div>
 
-  <script>
-    // 24K gram price: build-time snapshot first, replaced by live data (gold:prices event).
-    let currentRate24K = parseFloat(document.getElementById('zakat-result-container')?.dataset.rate24 || '') || 0;
-    const NISAB_GRAMS = 85;
+  <style>
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: #FBF7EE; color: #856404; border: 1px solid #ecdcae; font-size: 0.8rem; font-weight: 800; }
+    #zakat-result-container[data-state='reached'] { background: #ecfdf5; border-color: #a7f3d0; }
+    #zakat-result-container[data-state='reached'] #nisab-status { color: #047857; }
+    #zakat-result-container[data-state='below'] { background: #fef2f2; border-color: #fecaca; }
+    #zakat-result-container[data-state='below'] #nisab-status { color: #b91c1c; }
+  </style>
 
-    // Elements
-    const input24 = document.getElementById('weight24');
-    const input22 = document.getElementById('weight22');
-    const input21 = document.getElementById('weight21');
-    const input18 = document.getElementById('weight18');
-    
-    const nisabStatusEl = document.getElementById('nisab-status');
-    const containerEl = document.getElementById('zakat-result-container');
-    const totalValueEl = document.getElementById('total-value');
-    const zakatDueEl = document.getElementById('zakat-due');
+  <script>
+    // All maths in src/lib/zakat.js (same basis as the page text; boundary test in tests/).
+    import { assessZakat, ZAKAT_KARATS } from '../lib/zakat.js';
+    import { formatAmount } from '../lib/prices.js';
+
+    // 24K gram price: build-time snapshot first, replaced by live data (gold:prices event).
+    const box = document.getElementById('zakat-result-container');
+    let rate24 = parseFloat(box?.dataset.rate24 || '') || 0;
+    const inputs = ZAKAT_KARATS.map((k) => document.getElementById(`weight${k}`));
+    const statusEl = document.getElementById('nisab-status');
+    const pureEl = document.getElementById('pure-grams');
+    const totalEl = document.getElementById('total-value');
+    const dueEl = document.getElementById('zakat-due');
+
+    function calculateZakat() {
+      if (!box) return;
+      const weights = {};
+      inputs.forEach((el) => { if (el) weights[el.dataset.karat] = parseFloat(el.value); });
+      const r = assessZakat(weights, rate24);
+      pureEl.textContent = formatAmount(r.pure);
+      totalEl.textContent = r.value === null ? '—' : formatAmount(r.value);
+      dueEl.textContent = formatAmount(r.due);
+      if (r.pure === 0) {
+        box.dataset.state = 'empty';
+        statusEl.textContent = 'أدخل الأوزان لمعرفة النتيجة';
+      } else if (r.reached) {
+        box.dataset.state = 'reached';
+        statusEl.textContent = 'بلغ ذهبك النصاب';
+      } else {
+        box.dataset.state = 'below';
+        statusEl.textContent = 'لم يبلغ ذهبك النصاب';
+      }
+    }
 
     // Live price arrives from src/scripts/live-prices.js (single fetch per page).
     function useLiveRate(data) {
       const live = parseFloat(data?.rates?.['24K']?.gram_buy);
-      if (live > 0) { currentRate24K = live; calculateZakat(); }
+      if (live > 0) { rate24 = live; calculateZakat(); }
     }
     window.addEventListener('gold:prices', (e) => useLiveRate(e.detail));
-
-    // Mathematical Calculation Logic
-    function calculateZakat() {
-      if (currentRate24K === 0) return; // Wait for API
-
-      const w24 = parseFloat(input24.value) || 0;
-      const w22 = parseFloat(input22.value) || 0;
-      const w21 = parseFloat(input21.value) || 0;
-      const w18 = parseFloat(input18.value) || 0;
-
-      // Convert all to 24K equivalent weight mathematically
-      const totalEquivalent24K = (w24 * 1) + (w22 * 0.916) + (w21 * 0.875) + (w18 * 0.750);
-      
-      // Calculate Total Market Value in SAR
-      const totalMarketValue = totalEquivalent24K * currentRate24K;
-      
-      if (totalEquivalent24K === 0) {
-        // Reset UI
-        nisabStatusEl.textContent = "أدخل الأوزان لمعرفة النتيجة";
-        nisabStatusEl.className = "text-xl font-bold text-gray-800 mb-4";
-        containerEl.classList.remove('bg-emerald-50', 'bg-red-50', 'border-emerald-200', 'border-red-200');
-        containerEl.classList.add('bg-gray-50', 'border-gray-200');
-        totalValueEl.innerHTML = `0.00 <span class="text-sm font-normal text-gray-500">SAR</span>`;
-        zakatDueEl.innerHTML = `0.00 <span class="text-sm font-bold text-emerald-800">SAR</span>`;
-        return;
-      }
-
-      totalValueEl.innerHTML = `${totalMarketValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} <span class="text-sm font-normal text-gray-500">SAR</span>`;
-
-      // Check Nisab
-      if (totalEquivalent24K >= NISAB_GRAMS) {
-        const zakatAmount = totalMarketValue * 0.025; // 2.5% computation
-        
-        nisabStatusEl.textContent = `✅ لقد بلغ الذهب النصاب (${totalEquivalent24K.toFixed(2)} جرام عيار 24)`;
-        nisabStatusEl.className = "text-xl font-bold text-emerald-700 mb-4";
-        
-        containerEl.classList.remove('bg-gray-50', 'bg-red-50', 'border-gray-200', 'border-red-200');
-        containerEl.classList.add('bg-emerald-50', 'border-emerald-200');
-        
-        zakatDueEl.innerHTML = `${zakatAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} <span class="text-sm font-bold text-emerald-800">SAR</span>`;
-      } else {
-        nisabStatusEl.textContent = `❌ لم يبلغ النصاب (${totalEquivalent24K.toFixed(2)} جرام عيار 24 فقط)`;
-        nisabStatusEl.className = "text-xl font-bold text-red-600 mb-4";
-        
-        containerEl.classList.remove('bg-gray-50', 'bg-emerald-50', 'border-gray-200', 'border-emerald-200');
-        containerEl.classList.add('bg-red-50', 'border-red-200');
-        
-        zakatDueEl.innerHTML = `0.00 <span class="text-sm font-bold text-emerald-800">SAR</span>`;
-      }
-    }
-
-    // Event Listeners
-    [input24, input22, input21, input18].forEach(input => {
-      input.addEventListener('input', calculateZakat);
-    });
-
-    // Run on load
+    inputs.forEach((el) => el?.addEventListener('input', calculateZakat));
     if (window.goldData) useLiveRate(window.goldData); else calculateZakat();
   </script>
 </Layout>
