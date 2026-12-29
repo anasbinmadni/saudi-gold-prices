@@ -88,7 +88,7 @@ const links = [
   </nav>
 
   <div class="max-w-content mx-auto px-4 pb-16">
-    <header class="border-b border-line pb-8 mb-8">
+    <header class="border-b border-line pb-6 mb-6">
 
       <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">
         Gold Rate in Saudi Arabia Today: Price per Gram in SAR
@@ -118,12 +118,13 @@ const links = [
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <main class="lg:col-span-8 space-y-8 min-w-0">
+      <!-- Full width: data sections span the column; prose sections are capped at max-w-4xl for readable lines -->
+      <main class="lg:col-span-12 space-y-8 min-w-0">
 
         <!-- Karat price table -->
         <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="rates-heading">
           <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-            <h2 id="rates-heading" class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+            <h2 id="rates-heading" class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
               <Icon name="table" class="text-accent" /> 1 gram gold price in Saudi Arabia by karat (without making charge)
             </h2>
             <span class="text-xs text-muted">Currency: Saudi riyal</span>
@@ -135,7 +136,7 @@ const links = [
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Karat and purity</th>
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Buy from shop (new, raw)</th>
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Sell to shop (used)</th>
-                  <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Price in USD</th>
+                  <th scope="col" class="hidden sm:table-cell py-3 px-3 md:px-4 align-bottom">Price in USD</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-line text-sm">
@@ -144,25 +145,25 @@ const links = [
                     <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">{r.label}</th>
                     <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_buy`} /> <span class="text-xs text-muted">SAR</span></td>
                     <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_sell`} /> <span class="text-xs text-muted">SAR</span></td>
-                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">$<Price k={`${r.key}.usd`} /></td>
+                    <td class="hidden sm:table-cell py-3 px-3 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap">$<Price k={`${r.key}.usd`} /></td>
                   </tr>
                 ))}
                 <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold tola (11.66 grams)</th>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">-</td>
+                  <td class="hidden sm:table-cell py-3 px-3 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap">-</td>
                 </tr>
                 <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold ounce (troy ounce)</th>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">$<Price k="spot_usd_oz" /></td>
+                  <td class="hidden sm:table-cell py-3 px-3 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap">$<Price k="spot_usd_oz" /></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+          <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs text-muted border-t border-gray-100 leading-relaxed">
             * The buy price is the price of one gram of raw gold when you buy from a shop. Shops add a <span class="font-semibold text-gray-700">making charge ({MAKING_RANGE_EN})</span> depending on the design, then {vatPct}% VAT on the total. The sell price is the approximate net price for selling your used gold. Both are estimates calculated from the international ounce price, and a shop's actual price may differ.
           </div>
         </section>
@@ -170,7 +171,7 @@ const links = [
         <GoldCalculator lang="en" />
 
         <!-- About these prices: intro + price source (moved out of the header so hero -> table stays uninterrupted) -->
-        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3">
+        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3 max-w-4xl mx-auto w-full">
           <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">
             This page tracks the gold price in Saudi Arabia today in riyals and US dollars and refreshes when you open it. It is one indicative reference for every city in the Kingdom, including <span class="font-semibold text-ink">Riyadh, Jeddah and Dammam</span>. You can also read this page <a href="/" hreflang="ar" lang="ar" class="font-semibold text-accent hover:underline">in Arabic (أسعار الذهب اليوم في السعودية)</a>.
           </p>
@@ -188,8 +189,8 @@ const links = [
         <AdBanner />
 
         <!-- Cities -->
-        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4">Gold rate in Riyadh and Jeddah today</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8 max-w-4xl mx-auto w-full">
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-4">Gold rate in Riyadh and Jeddah today</h2>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
             The raw gold rate is the same in Riyadh, Jeddah, Dammam, Makkah and every other Saudi city, because it comes from the international ounce price and the fixed riyal-dollar rate. What changes from one gold souq or shop to the next is the making charge and how the piece is priced, so the table above works as a reference for the gold rate in Riyadh today and the gold rate in Jeddah today alike.
           </p>
@@ -201,7 +202,7 @@ const links = [
         <!-- How the total is worked out -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
-            <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
+            <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
               <Icon name="receipt" class="text-accent" /> How a jewellery price is worked out
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
@@ -212,7 +213,7 @@ const links = [
           </article>
 
           <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
-            <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
+            <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
               <Icon name="scale" class="text-accent" /> Zakat on gold
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
@@ -222,8 +223,8 @@ const links = [
         </section>
 
         <!-- Internal links -->
-        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label="More Saudi gold prices">
-          <h2 class="text-lg font-bold text-gray-900 mb-1">More Saudi gold prices</h2>
+        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6 max-w-4xl mx-auto w-full" aria-label="More Saudi gold prices">
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-1">More Saudi gold prices</h2>
           <p class="text-xs text-gray-500 mb-4 pl-4">These detailed pages are in Arabic.</p>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {links.map((l) => (
@@ -244,8 +245,8 @@ const links = [
         </nav>
 
         <!-- FAQ -->
-        <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4">Saudi gold rate today: frequently asked questions</h2>
+        <section class="mb-8 max-w-4xl mx-auto w-full">
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-4">Saudi gold rate today: frequently asked questions</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
               <details class="group bg-surface border border-line rounded-lg">
@@ -264,12 +265,6 @@ const links = [
         </section>
 
       </main>
-
-      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
-        <div class="sticky top-24">
-          <AdBanner variant="vertical" />
-        </div>
-      </aside>
 
     </div>
   </div>

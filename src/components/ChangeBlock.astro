@@ -18,7 +18,7 @@ const cards = [
 
 <section data-chg-block data-state="unavailable" aria-labelledby="chg-heading" class="bg-surface rounded-lg border border-line overflow-hidden">
   <div class="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
-    <h2 id="chg-heading" class="font-semibold text-base md:text-lg text-ink">سعر الذهب اليوم مقارنة بأمس</h2>
+    <h2 id="chg-heading" class="text-lg md:text-xl font-bold text-ink">سعر الذهب اليوم مقارنة بأمس</h2>
     <p class="text-xs text-muted">
       اليوم: <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt) : '—'}</time>
     </p>

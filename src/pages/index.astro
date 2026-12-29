@@ -55,7 +55,7 @@ const faqData = [
   <Breadcrumb currentPage="أسعار الذهب مباشر في السعودية" />
 
   <div class="max-w-content mx-auto px-4 pb-16">
-    <header class="border-b border-line pb-8 mb-8 text-right">
+    <header class="border-b border-line pb-6 mb-6 text-right">
 
       <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">
         أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك
@@ -70,8 +70,8 @@ const faqData = [
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
-      <!-- MAIN CONTENT (8 Columns) -->
-      <main class="lg:col-span-8 space-y-8 min-w-0">
+      <!-- MAIN CONTENT (full width: data sections span the column; prose sections are capped at max-w-4xl for readable lines) -->
+      <main class="lg:col-span-12 space-y-8 min-w-0">
         
         <!-- Journey: hero matrix (above) -> full rates table -> calculator -> daily change -> the rest -->
         <GoldRatesTable />
@@ -79,7 +79,7 @@ const faqData = [
         <GoldCalculator />
 
         <!-- About these prices: intro + source line (moved out of the header so hero -> table stays uninterrupted) -->
-        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3">
+        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3 max-w-4xl mx-auto w-full">
           <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">
             جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="font-semibold text-ink">سعر الشراء بالمصنعية والضريبة</span>.
           </p>
@@ -103,7 +103,7 @@ const faqData = [
         <section class="bg-surface rounded-lg border border-line overflow-hidden mt-8 p-1">
           <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
             <Icon name="chart-line" class="text-accent" />
-            <h2 class="font-bold text-gray-800">الرسم البياني المباشر لتاريخ أسعار الذهب (أونصة/دولار)</h2>
+            <h2 class="text-lg md:text-xl font-bold text-ink">الرسم البياني المباشر لتاريخ أسعار الذهب (أونصة/دولار)</h2>
           </div>
           <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
             <div id="tradingview_gold" class="w-full h-full"></div>
@@ -148,13 +148,13 @@ const faqData = [
         </section>
 
         <!-- Buyer's Guide -->
-        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6">دليل مشتري الذهب في السوق السعودي</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8 max-w-4xl mx-auto w-full">
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-6">دليل مشتري الذهب في السوق السعودي</h2>
           
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+              <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
                 <Icon name="lightbulb" class="text-accent" /> أي عيار تختار؟
               </h3>
               <ul class="space-y-4 text-sm text-gray-600">
@@ -164,7 +164,7 @@ const faqData = [
               </ul>
             </div>
             <div>
-              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+              <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
                 <Icon name="shopping-bag" class="text-accent" /> نصائح ذهبية قبل الشراء
               </h3>
               <ul class="space-y-4 text-sm text-gray-600">
@@ -178,7 +178,7 @@ const faqData = [
 
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
-            <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
+            <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
               <Icon name="receipt" class="text-accent" /> حساب مصنعية الذهب
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
@@ -189,7 +189,7 @@ const faqData = [
           </article>
 
           <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
-            <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
+            <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
               <Icon name="scale" class="text-accent" /> نصاب زكاة الذهب
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
@@ -199,8 +199,8 @@ const faqData = [
         </section>
 
         <!-- AEO Optimized FAQs -->
-        <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4">الأسئلة الشائعة حول أسعار الذهب في السعودية</h2>
+        <section class="mb-8 max-w-4xl mx-auto w-full">
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-4">الأسئلة الشائعة حول أسعار الذهب في السعودية</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
               <details class="group bg-surface border border-line rounded-lg">
@@ -219,13 +219,6 @@ const faqData = [
         </section>
 
       </main>
-
-      <!-- SIDEBAR -->
-      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
-        <div class="sticky top-24">
-          <AdBanner variant="vertical" />
-        </div>
-      </aside>
 
     </div>
   </div>

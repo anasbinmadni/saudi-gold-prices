@@ -68,12 +68,22 @@ const current = Astro.url.pathname;
       <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-ink">{nav.switchText}</a>
     </div>
   </div>
-  <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
-  <nav class="md:hidden border-t border-line overflow-x-auto" aria-label={nav.aria}>
-    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-medium text-muted">
+  <!-- Mobile navigation: horizontally scrollable (scrollbar hidden, edges faded so a clipped
+       item reads as "more to scroll", not as broken), 44px tap targets -->
+  <nav class="mobile-nav md:hidden border-t border-line overflow-x-auto" aria-label={nav.aria}>
+    <ul class="flex gap-0.5 px-2 whitespace-nowrap text-[13px] font-medium text-muted">
       {nav.mobile.map((l) => (
-        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="inline-flex items-center min-h-[44px] px-3 aria-[current=page]:text-ink">{l.text}</a></li>
+        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="inline-flex items-center min-h-[44px] px-2.5 aria-[current=page]:text-ink">{l.text}</a></li>
       ))}
     </ul>
   </nav>
 </header>
+
+<style>
+  .mobile-nav {
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+</style>

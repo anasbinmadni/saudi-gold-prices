@@ -147,12 +147,17 @@ if (faq && faq.length > 0) {
     [data-p], table, time, .tabular-nums, input[type='number'], output { font-variant-numeric: tabular-nums; }
     [data-p] { white-space: nowrap; }
     a { text-underline-offset: 3px; }
-    /* Data tables at phone widths (down to 360px): compact cells, number and unit may wrap
-       onto two lines instead of forcing a horizontal scroll. */
+    /* Keyboard focus ring only (no change for mouse/touch focus). */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid #B45309; outline-offset: 2px; border-radius: 4px;
+    }
+    /* Data tables at phone widths (down to 360px): compact cells. Secondary columns (USD) are
+       hidden below sm, so price + unit stay on one line without a horizontal scroll. */
     @media (max-width: 640px) {
       table th, table td { padding-left: 0.5rem !important; padding-right: 0.5rem !important; font-size: 0.8125rem; }
-      table td.whitespace-nowrap { white-space: normal; }
-      /* Room for the fixed mobile price bar so it never covers the last content. */
+    }
+    /* Room for the fixed price bar (shown below lg) so it never covers the last content. */
+    @media (max-width: 1023px) {
       body:has(#sticky-price-bar) { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
     }
   </style>
