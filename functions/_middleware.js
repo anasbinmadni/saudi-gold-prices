@@ -10,7 +10,9 @@
 // and fills the homepage today-vs-yesterday block. Without it, nothing changes.
 import {
   GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey, langForPath,
+  formatAmount,
 } from '../src/lib/prices.js';
+import { VAT_RATE, VAT_ON_FULL_INVOICE } from '../src/lib/siteFacts.js';
 import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
 
 export async function onRequest(context) {
@@ -30,6 +32,15 @@ export async function onRequest(context) {
     const lang = langForPath(pathname); // '/en/' gets English date/time wording
     const stamp = formatRiyadh(now, lang);
     const rate24 = readPrice(data, '24K.gram_buy');
+    // Calculator default results (21K, 10 g, 25 SAR/g making) — same formula as
+    // GoldCalculator.astro, so the no-JS HTML shows today's figures, not the build's.
+    let calc = null;
+    if (rate24 !== null) {
+      const gold = rate24 * 21 / 24 * 10;
+      const making = 25 * 10;
+      const tax = (VAT_ON_FULL_INVOICE ? gold + making : making) * VAT_RATE;
+      calc = { gold: formatAmount(gold), making: formatAmount(making), tax: formatAmount(tax), total: formatAmount(gold + making + tax) };
+    }
 
     // Daily record + today-vs-yesterday (only when the KV namespace is bound).
     const kv = context.env?.[DAILY_BINDING];
@@ -73,6 +84,12 @@ export async function onRequest(context) {
       .on('[data-rate24]', {
         element(el) {
           if (rate24 !== null) el.setAttribute('data-rate24', String(rate24));
+        },
+      })
+      .on('[data-calc]', {
+        element(el) {
+          const text = calc?.[el.getAttribute('data-calc')];
+          if (text) el.setInnerContent(text);
         },
       });
     if (chg) {

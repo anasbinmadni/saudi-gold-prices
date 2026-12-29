@@ -1,0 +1,27 @@
+# HTML routes: always revalidate so the edge-rewritten live prices are never served stale
+# from a browser/CDN cache. Hashed assets (/_astro/*) are deliberately NOT listed here
+# and keep Cloudflare Pages' default long-lived caching.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/
+  Cache-Control: public, max-age=0, must-revalidate
+/21-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/22-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/18-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/bullion/
+  Cache-Control: public, max-age=0, must-revalidate
+/used-gold/
+  Cache-Control: public, max-age=0, must-revalidate
+/zakat-calculator/
+  Cache-Control: public, max-age=0, must-revalidate
+/about/
+  Cache-Control: public, max-age=0, must-revalidate
+/contact/
+  Cache-Control: public, max-age=0, must-revalidate
+/privacy-policy/
+  Cache-Control: public, max-age=0, must-revalidate
+/disclaimer/
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,8 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
-import { readPrice } from '../lib/prices.js';
-import { MAKING_RANGE_AR, MAKING_RANGE_EN, VAT_RATE } from '../lib/siteFacts.js';
+import { readPrice, formatAmount } from '../lib/prices.js';
+import { MAKING_RANGE_AR, MAKING_RANGE_EN, VAT_RATE, VAT_ON_FULL_INVOICE } from '../lib/siteFacts.js';
 export interface Props {
   lang?: 'ar' | 'en'; // labels only; the maths (script below) is the same for both
 }
@@ -11,6 +11,15 @@ const snap = await getSnapshot();
 // Build-time 24K gram price (or empty -> results show "—" until live data arrives).
 const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
 const vatPct = Math.round(VAT_RATE * 100);
+// No-JS default results for the form defaults below (21K, 10 g, 25 SAR/g making); same
+// formula as the client script and functions/_middleware.js (which refreshes them live).
+const res = (() => {
+  if (!rate24) return { gold: '—', making: '—', tax: '—', total: '—' };
+  const gold = rate24 * 21 / 24 * 10;
+  const making = 25 * 10;
+  const tax = (VAT_ON_FULL_INVOICE ? gold + making : making) * VAT_RATE;
+  return { gold: formatAmount(gold), making: formatAmount(making), tax: formatAmount(tax), total: formatAmount(gold + making + tax) };
+})();
 const T = lang === 'en' ? {
   title: 'Gold price calculator for Saudi Arabia (buying and selling)',
   intro: `Estimate the value of gold by karat, weight in grams and making charge, including ${vatPct}% VAT.`,
@@ -77,19 +86,19 @@ const T = lang === 'en' ? {
   <div class="border border-line rounded-lg grid grid-cols-2 md:grid-cols-4 text-center divide-line overflow-hidden">
     <div class="p-3">
       <span class="block text-xs text-muted mb-1">{T.gold}</span>
-      <span id="res-gold-val" class="tabular-nums font-semibold text-ink text-lg">—</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-gold-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="gold">{res.gold}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3">
       <span class="block text-xs text-muted mb-1">{T.makingTotal}</span>
-      <span id="res-making-val" class="tabular-nums font-semibold text-ink text-lg">—</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-making-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="making">{res.making}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3">
       <span class="block text-xs text-muted mb-1">{T.tax}</span>
-      <span id="res-tax-val" class="tabular-nums font-semibold text-ink text-lg">—</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-tax-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="tax">{res.tax}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3 bg-accent-soft">
       <span class="block text-xs text-ink font-medium mb-1">{T.total}</span>
-      <span id="res-total-val" class="tabular-nums font-semibold text-accent text-xl">—</span> <span class="text-xs text-ink">{T.cur}</span>
+      <span id="res-total-val" class="tabular-nums font-semibold text-accent text-xl" data-calc="total">{res.total}</span> <span class="text-xs text-ink">{T.cur}</span>
     </div>
   </div>
   

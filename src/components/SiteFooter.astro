@@ -2,6 +2,7 @@
 // Site footer. Arabic (default) on every page; English wording on /en/ only.
 import { VAT_RATE } from '../lib/siteFacts.js';
 import BrandMark from './BrandMark.astro';
+import ArBadge from './ArBadge.astro';
 export interface Props {
   lang?: 'ar' | 'en';
 }
@@ -18,20 +19,20 @@ const T = isEn
       col1: 'Gold prices',
       links: [
         { href: '/en/', text: 'Gold rate in Saudi Arabia today' },
-        { href: '/21-karat/', text: '21 karat gold price (Arabic)' },
-        { href: '/22-karat/', text: '22 karat gold price (Arabic)' },
-        { href: '/18-karat/', text: '18 karat gold price (Arabic)' },
-        { href: '/bullion/', text: 'Gold bars and gold pounds (Arabic)' },
-        { href: '/used-gold/', text: 'Used gold selling price (Arabic)' },
-        { href: '/zakat-calculator/', text: 'Gold zakat calculator (Arabic)' },
+        { href: '/21-karat/', text: '21 karat gold price', ar: true },
+        { href: '/22-karat/', text: '22 karat gold price', ar: true },
+        { href: '/18-karat/', text: '18 karat gold price', ar: true },
+        { href: '/bullion/', text: 'Gold bars and gold pounds', ar: true },
+        { href: '/used-gold/', text: 'Used gold selling price', ar: true },
+        { href: '/zakat-calculator/', text: 'Gold zakat calculator', ar: true },
       ],
       col2: 'Transparency',
       trust: [
-        { href: '/about/', text: 'About and methodology' },
-        { href: '/contact/', text: 'Contact' },
-        { href: '/privacy-policy/', text: 'Privacy policy' },
-        { href: '/disclaimer/', text: 'Disclaimer' },
-        { href: '/', text: 'أسعار الذهب اليوم في السعودية (العربية)', hreflang: 'ar', lang: 'ar' },
+        { href: '/about/', text: 'About and methodology', ar: true },
+        { href: '/contact/', text: 'Contact', ar: true },
+        { href: '/privacy-policy/', text: 'Privacy policy', ar: true },
+        { href: '/disclaimer/', text: 'Disclaimer', ar: true },
+        { href: '/', text: 'أسعار الذهب اليوم في السعودية', hreflang: 'ar', lang: 'ar' },
       ],
       discLabel: 'Disclaimer:',
       disc: 'The prices shown are indicative market prices for raw gold based on the international spot price and do not include making charges. This website is a data tool; it does not buy or sell gold, and the information is provided for general information only, not as financial advice.',
@@ -77,8 +78,8 @@ const T = isEn
     <div class="md:col-span-4">
       <h3 class="text-ink font-semibold text-sm mb-4">{T.col1}</h3>
       <ul class="space-y-2.5 text-sm">
-        {T.links.map((l) => (
-          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}</a></li>
+        {T.links.map((l: any) => (
+          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}{l.ar && <ArBadge />}</a></li>
         ))}
       </ul>
     </div>
@@ -87,7 +88,7 @@ const T = isEn
       <h3 class="text-ink font-semibold text-sm mb-4">{T.col2}</h3>
       <ul class="space-y-2.5 text-sm">
         {T.trust.map((l: any) => (
-          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.text}</a></li>
+          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.text}{l.ar && <ArBadge />}</a></li>
         ))}
       </ul>
     </div>
