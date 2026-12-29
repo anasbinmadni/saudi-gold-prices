@@ -11,6 +11,7 @@ import StickyPriceBar from '../../components/StickyPriceBar.astro';
 import HeroPrices from '../../components/HeroPrices.astro';
 import LiveTimeBadge from '../../components/LiveTimeBadge.astro';
 import AdBanner from '../../components/AdBanner.astro';
+import ArBadge from '../../components/ArBadge.astro';
 import { getSnapshot } from '../../lib/snapshot.js';
 import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../../lib/prices.js';
 import {
@@ -181,7 +182,7 @@ const links = [
             <span>
               Price source: live spot gold price in US dollars per ounce, updated every {PRICE_REFRESH_MIN} minutes.
               Conversion: ounce × {USD_SAR_PEG} SAR per dollar ÷ {TROY_OUNCE_G} grams × karat purity, with an estimated buy/sell margin of about 0.5% around the raw price.
-              Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-accent hover:underline">Calculation method (Arabic)</a>
+              Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-accent hover:underline">Calculation method<ArBadge /></a>
             </span>
           </p>
         </section>
@@ -208,7 +209,7 @@ const links = [
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               The total for new jewellery is:
               <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">Total = [(weight × gram price) + (weight × making charge)] + {vatPct}% VAT on the total</strong>
-              Investment bars of 99% purity are <span class="font-semibold text-ink">zero-rated</span> for VAT. See <a href="/bullion/" class="font-semibold text-accent hover:underline">gold bar and gold pound prices</a>.
+              Investment bars of 99% purity are <span class="font-semibold text-ink">zero-rated</span> for VAT. See <a href="/bullion/" class="font-semibold text-accent hover:underline">gold bar and gold pound prices<ArBadge /></a>.
             </p>
           </article>
 
@@ -217,7 +218,7 @@ const links = [
               <Icon name="scale" class="text-accent" /> Zakat on gold
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
-              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline">Work out zakat on your gold</a> at today's price.
+              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline">Work out zakat on your gold<ArBadge /></a> at today's price.
             </p>
           </article>
         </section>
@@ -230,7 +231,7 @@ const links = [
             {links.map((l) => (
               <li>
                 <a href={l.href} hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 hover: transition">
-                  <span class="block font-semibold text-accent">{l.text}</span>
+                  <span class="block font-semibold text-accent">{l.text}<ArBadge /></span>
                   <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
                 </a>
               </li>
