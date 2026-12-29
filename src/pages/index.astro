@@ -1,7 +1,8 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
-import { MAKING_RANGE_AR, PRICE_SOURCE_HOST, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
+import { MAKING_RANGE_AR, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
 import { NISAB_PURE_G, ZAKAT_RATE, nisabGramsText } from '../lib/zakat.js';
 import GoldCalculator from '../components/GoldCalculator.astro';
 import GoldRatesTable from '../components/GoldRatesTable.astro';
@@ -16,6 +17,7 @@ import SourceLine from '../components/SourceLine.astro';
 import ChangeBlock from '../components/ChangeBlock.astro';
 import AnswerBlocks from '../components/AnswerBlocks.astro';
 import StickyPriceBar from '../components/StickyPriceBar.astro';
+import HeroPrices from '../components/HeroPrices.astro';
 
 // AEO-Optimized FAQ Data (Will be passed to Layout for JSON-LD Schema)
 const faqData = [
@@ -33,7 +35,7 @@ const faqData = [
   },
   {
     question: "كم مرة تُحدَّث أسعار الذهب في هذا الموقع؟",
-    answer: `يُقرأ سعر أونصة الذهب الفوري من ${PRICE_SOURCE_HOST} كل ${PRICE_REFRESH_MIN} دقيقة، وتُحدَّث الأسعار في الصفحة عند فتحها، مع ذكر وقت آخر تحديث بتوقيت الرياض بجانب الأسعار.`
+    answer: `يُقرأ سعر أونصة الذهب الفوري كل ${PRICE_REFRESH_MIN} دقيقة، وتُحدَّث الأسعار في الصفحة عند فتحها، مع ذكر وقت آخر تحديث بتوقيت الرياض بجانب الأسعار.`
   },
   {
     question: "هل سعر الذهب واحد في الرياض وجدة والدمام؟",
@@ -52,19 +54,21 @@ const faqData = [
 >
   <Breadcrumb currentPage="أسعار الذهب مباشر في السعودية" />
 
-  <div class="max-w-7xl mx-auto px-4 pb-16">
-    <header class="border-b border-gray-200 pb-6 mb-8 text-right">
-      
-      <LiveTimeBadge />
+  <div class="max-w-content mx-auto px-4 pb-16">
+    <header class="border-b border-line pb-8 mb-8 text-right">
 
-      <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+      <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">
         أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك
       </h1>
 
+      <LiveTimeBadge />
+
+      <HeroPrices />
+
       <InstantAnswer />
-      
+
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">سعر الشراء بالمصنعية والضريبة</span>.
+        جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="font-semibold text-ink">سعر الشراء بالمصنعية والضريبة</span>.
       </p>
       
       <SourceLine />
@@ -73,11 +77,14 @@ const faqData = [
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
       <!-- MAIN CONTENT (8 Columns) -->
-      <main class="lg:col-span-8 space-y-10">
+      <main class="lg:col-span-8 space-y-8 min-w-0">
         
-        <!-- Price answer first: today vs yesterday, then the karat table (ad slot below them) -->
-        <ChangeBlock />
+        <!-- Journey: hero matrix (above) -> full rates table -> calculator -> daily change -> the rest -->
         <GoldRatesTable />
+
+        <GoldCalculator />
+
+        <ChangeBlock />
 
         <AdBanner />
 
@@ -87,14 +94,12 @@ const faqData = [
 
         <AdBanner />
 
-        <GoldCalculator />
-
         <RelatedLinks current="/" heading="تفاصيل أسعار الذهب حسب العيار والنوع" />
 
         <!-- TradingView Historical Gold Chart (UX & Engagement Boost) -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mt-8 p-1">
+        <section class="bg-surface rounded-lg border border-line overflow-hidden mt-8 p-1">
           <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-            <span class="text-xl">📈</span>
+            <Icon name="chart-line" class="text-accent" />
             <h2 class="font-bold text-gray-800">الرسم البياني المباشر لتاريخ أسعار الذهب (أونصة/دولار)</h2>
           </div>
           <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
@@ -140,28 +145,28 @@ const faqData = [
         </section>
 
         <!-- Buyer's Guide -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-gold-500 pr-3">دليل مشتري الذهب في السوق السعودي</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">دليل مشتري الذهب في السوق السعودي</h2>
           
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>💡</span> أي عيار تختار؟
+                <Icon name="lightbulb" class="text-accent" /> أي عيار تختار؟
               </h3>
               <ul class="space-y-4 text-sm text-gray-600">
-                <li class="leading-relaxed"><span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">عيار 24:</span> الذهب الخالص (نقاء 99.9%). الخيار الأول لحفظ الثروة لعدم وجود مصنعية مرتفعة أو ضرائب.</li>
-                <li class="leading-relaxed"><span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">عيار 21:</span> الأكثر شعبية في السعودية. يمتاز بلون أصفر غني ومتانة لصناعة الحلي والجنيهات.</li>
-                <li class="leading-relaxed"><span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">عيار 18:</span> المفضل للمشغولات العصرية ذات الفصوص، حيث تمنحه إضافة المعادن صلابة استثنائية.</li>
+                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 24:</span> الذهب الخالص (نقاء 99.9%). الخيار الأول لحفظ الثروة لعدم وجود مصنعية مرتفعة أو ضرائب.</li>
+                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 21:</span> الأكثر شعبية في السعودية. يمتاز بلون أصفر غني ومتانة لصناعة الحلي والجنيهات.</li>
+                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 18:</span> المفضل للمشغولات العصرية ذات الفصوص، حيث تمنحه إضافة المعادن صلابة استثنائية.</li>
               </ul>
             </div>
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>🛒</span> نصائح ذهبية قبل الشراء
+                <Icon name="shopping-bag" class="text-accent" /> نصائح ذهبية قبل الشراء
               </h3>
               <ul class="space-y-4 text-sm text-gray-600">
                 <li class="leading-relaxed"><strong class="text-gray-900">الدمغة الرسمية:</strong> تأكد دائماً من وجود ختم العيار (مثل 875 لعيار 21) وعلامة الشركة المصنعة.</li>
-                <li class="leading-relaxed"><strong class="text-gray-900">الفاتورة الإلكترونية:</strong> اطلب الفاتورة الضريبية الموضحة <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">للوزن الصافي، والمصنعية</span> لضمان حقوقك.</li>
+                <li class="leading-relaxed"><strong class="text-gray-900">الفاتورة الإلكترونية:</strong> اطلب الفاتورة الضريبية الموضحة <span class="font-semibold text-ink">للوزن الصافي، والمصنعية</span> لضمان حقوقك.</li>
                 <li class="leading-relaxed"><strong class="text-gray-900">الأحجار والفصوص:</strong> استفسر من البائع إذا ما كان سيتم خصم وزن الفصوص عند إعادة البيع.</li>
               </ul>
             </div>
@@ -169,37 +174,37 @@ const faqData = [
         </section>
 
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          <article class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+          <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
             <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
-              <span>🧾</span> حساب مصنعية الذهب
+              <Icon name="receipt" class="text-accent" /> حساب مصنعية الذهب
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               تُحسب التكلفة الإجمالية لشراء الذهب الجديد عبر المعادلة: 
-              <strong class="text-amber-900 bg-amber-50 px-3 py-2 rounded-lg block mt-3 mb-3 border border-amber-100 text-center shadow-sm">إجمالي السعر = [(الوزن × سعر الجرام) + (الوزن × المصنعية)] + 15% ضريبة على الإجمالي</strong> 
-              السبائك الاستثمارية ذات النقاء 99% <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">معفاة نظاماً</span> من ضريبة القيمة المضافة.
+              <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">إجمالي السعر = [(الوزن × سعر الجرام) + (الوزن × المصنعية)] + 15% ضريبة على الإجمالي</strong> 
+              السبائك الاستثمارية ذات النقاء 99% <span class="font-semibold text-ink">معفاة نظاماً</span> من ضريبة القيمة المضافة.
             </p>
           </article>
 
-          <article class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+          <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
             <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
-              <span>⚖️</span> نصاب زكاة الذهب
+              <Icon name="scale" class="text-accent" /> نصاب زكاة الذهب
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
-              نصاب زكاة الذهب هو <strong class="text-gray-900">{NISAB_PURE_G} جراماً من الذهب الخالص (عيار 24)</strong>، أي نحو <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span> من عيار 21 أو <span class="whitespace-nowrap">{nisabGramsText(18)} جرام</span> من عيار 18. إذا حال الحول، يُخرج ربع العشر ({ZAKAT_RATE * 100}%) من إجمالي قيمته السوقية. <a href="/zakat-calculator/" class="font-semibold text-gold-700 hover:underline">احسب زكاة ذهبك</a>
+              نصاب زكاة الذهب هو <strong class="text-gray-900">{NISAB_PURE_G} جراماً من الذهب الخالص (عيار 24)</strong>، أي نحو <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span> من عيار 21 أو <span class="whitespace-nowrap">{nisabGramsText(18)} جرام</span> من عيار 18. إذا حال الحول، يُخرج ربع العشر ({ZAKAT_RATE * 100}%) من إجمالي قيمته السوقية. <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline">احسب زكاة ذهبك</a>
             </p>
           </article>
         </section>
 
         <!-- AEO Optimized FAQs -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">الأسئلة الشائعة حول أسعار الذهب في السعودية</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">الأسئلة الشائعة حول أسعار الذهب في السعودية</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
-              <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
+              <details class="group bg-surface border border-line rounded-lg">
                 <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="transition group-open:rotate-180 text-amber-500">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -215,9 +220,9 @@ const faqData = [
       <!-- SIDEBAR -->
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
-             <h3 class="font-bold text-gray-900 mb-3 text-lg">⚖️ هل بلغ ذهبك النصاب؟</h3>
-             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+             <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />هل بلغ ذهبك النصاب؟</h3>
+             <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
                استخدم حاسبة الزكاة مجاناً
              </a>
           </div>

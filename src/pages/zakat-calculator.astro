@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
@@ -58,7 +59,7 @@ const faqData = [
 
       <LiveTimeBadge text="وقت سعر الذهب المستخدم في الحساب:" />
 
-      <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+      <h1 class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">
         حاسبة زكاة الذهب بالريال السعودي
       </h1>
 
@@ -66,7 +67,7 @@ const faqData = [
         نصاب زكاة الذهب <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>، أي نحو
         <strong class="text-gray-900 whitespace-nowrap">{nisabGramsText(21)} جرام من عيار 21</strong>.
         قيمة النصاب اليوم:
-        <strong class="text-emerald-800 whitespace-nowrap"><Price k="24K.gram_buy" m={NISAB} /> ريال</strong>
+        <strong class="text-ink whitespace-nowrap"><Price k="24K.gram_buy" m={NISAB} /> ريال</strong>
         (سعر جرام عيار 24 <span class="whitespace-nowrap"><Price k="24K.gram_buy" /> ريال</span> × {NISAB}).
         إذا بلغ ذهبك النصاب وحال عليه الحول فالزكاة {RATE_PCT}% من قيمته.
       </p>
@@ -79,7 +80,7 @@ const faqData = [
     <div class="space-y-10">
 
         <!-- Calculator Widget -->
-        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden" aria-labelledby="zakat-calc-h">
+        <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="zakat-calc-h">
           <div class="bg-gray-50 border-b border-gray-200 p-5 md:p-6 text-center">
              <h2 id="zakat-calc-h" class="text-lg md:text-xl font-bold text-gray-800">أدخل أوزان الذهب (بالجرام)</h2>
              <p class="text-xs text-gray-500 mt-1">اترك الحقل فارغاً إذا لم تكن تملك ذهباً من هذا العيار</p>
@@ -96,7 +97,7 @@ const faqData = [
                 <div>
                   <label for={`weight${f.k}`} class="block text-sm font-bold text-gray-700 mb-2">{f.label}</label>
                   <div class="relative">
-                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 pl-4 pr-14 py-3 text-gray-900 tabular-nums focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition text-left" dir="ltr" />
+                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 pl-4 pr-14 py-3 text-gray-900 tabular-nums focus:bg-white focus:border-accent focus:ring-2 focus:ring-accent/30 transition text-left" dir="ltr" />
                     <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                       <span class="text-gray-400 text-sm font-medium">جرام</span>
                     </div>
@@ -107,19 +108,19 @@ const faqData = [
 
             <!-- Results Section -->
             <div class="mt-8 pt-8 border-t border-gray-100">
-              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} data-state="empty" class="rounded-xl p-5 md:p-6 bg-gray-50 border border-gray-200 text-center transition-colors duration-300" aria-live="polite">
+              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} data-state="empty" class="rounded-lg p-5 md:p-6 bg-gray-50 border border-gray-200 text-center transition-colors duration-300" aria-live="polite">
                 <p class="text-gray-500 text-sm font-medium mb-1">حالة النصاب</p>
                 <p id="nisab-status" class="text-lg md:text-xl font-bold text-gray-800 mb-1">أدخل الأوزان لمعرفة النتيجة</p>
                 <p class="text-xs text-gray-500">النصاب: {NISAB} جرام ذهب خالص · وزنك الخالص: <span id="pure-grams" class="tabular-nums font-semibold text-gray-700" dir="ltr">0.00</span> جرام</p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-                  <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+                  <div class="bg-white p-4 rounded-lg border border-gray-100">
                     <p class="text-xs text-gray-500 mb-1">القيمة الإجمالية للذهب (تقديرية)</p>
                     <p class="text-xl font-bold text-gray-900 tabular-nums"><span id="total-value" dir="ltr">0.00</span> <span class="text-sm font-normal text-gray-500">ريال</span></p>
                   </div>
-                  <div class="bg-white p-4 rounded-lg border border-emerald-100 shadow-sm">
+                  <div class="bg-white p-4 rounded-lg border border-line">
                     <p class="text-xs text-gray-500 mb-1">قيمة الزكاة الواجبة ({RATE_PCT}%)</p>
-                    <p class="text-2xl font-extrabold text-emerald-700 tabular-nums"><span id="zakat-due" dir="ltr">0.00</span> <span class="text-sm font-bold text-emerald-800">ريال</span></p>
+                    <p class="text-2xl font-bold text-ink tabular-nums"><span id="zakat-due" dir="ltr">0.00</span> <span class="text-sm font-bold text-ink">ريال</span></p>
                   </div>
                 </div>
               </div>
@@ -129,7 +130,7 @@ const faqData = [
         </section>
 
         <!-- Nisab by karat: one table, all figures from the same basis as the calculator -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" aria-labelledby="nisab-table-h">
+        <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="nisab-table-h">
           <div class="px-4 md:px-6 py-4 border-b border-gray-200">
             <h2 id="nisab-table-h" class="font-bold text-base md:text-lg text-gray-900">نصاب زكاة الذهب حسب العيار</h2>
           </div>
@@ -143,7 +144,7 @@ const faqData = [
             </thead>
             <tbody class="divide-y divide-gray-100">
               {nisabRows.map((r) => (
-                <tr class={r.k === 21 ? 'bg-amber-50/60' : ''}>
+                <tr class={r.k === 21 ? 'bg-accent-soft' : ''}>
                   <th scope="row" class="py-3 px-3 md:px-6 font-bold text-gray-900">عيار {r.k}</th>
                   <td class="py-3 px-3 md:px-6 text-gray-700 tabular-nums">{r.pct}%</td>
                   <td class="py-3 px-3 md:px-6 font-semibold text-gray-900 tabular-nums whitespace-nowrap"><span dir="ltr">{r.grams}</span> جرام</td>
@@ -157,8 +158,8 @@ const faqData = [
         </section>
 
         <!-- AEO Thick Content: Rules of Zakat -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-gold-500 pr-3">أحكام وشروط زكاة الذهب</h2>
+        <section class="bg-surface rounded-lg border border-line p-5 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">أحكام وشروط زكاة الذهب</h2>
 
           <ol class="space-y-6">
             <li>
@@ -166,7 +167,7 @@ const faqData = [
                 <span class="step-num" aria-hidden="true">1</span> بلوغ النصاب
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يُحسب وزنه الخالص أولاً بضرب الوزن في نسبة النقاء؛ فيبلغ عيار 21 النصاب عند <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span>. تقوم الحاسبة بهذه العملية تلقائياً، ويمكنك متابعة قيمة حليك من <a href="/21-karat/" class="font-semibold text-gold-700 hover:underline">سعر الذهب عيار 21 اليوم</a>.
+                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يُحسب وزنه الخالص أولاً بضرب الوزن في نسبة النقاء؛ فيبلغ عيار 21 النصاب عند <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span>. تقوم الحاسبة بهذه العملية تلقائياً، ويمكنك متابعة قيمة حليك من <a href="/21-karat/" class="font-semibold text-accent hover:underline">سعر الذهب عيار 21 اليوم</a>.
               </p>
             </li>
 
@@ -184,7 +185,7 @@ const faqData = [
                 <span class="step-num" aria-hidden="true">3</span> المقدار الواجب إخراجه
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                المقدار الواجب إخراجه زكاةً هو <strong class="text-gray-900">ربع العُشر ({RATE_PCT}%)</strong> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً. تجد سعر السوق لكل عيار في <a href="/" class="font-semibold text-gold-700 hover:underline">أسعار الذهب اليوم في السعودية</a>، وأسعار السبائك في <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">أسعار سبائك الذهب والجنيه</a>.
+                المقدار الواجب إخراجه زكاةً هو <strong class="text-gray-900">ربع العُشر ({RATE_PCT}%)</strong> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً. تجد سعر السوق لكل عيار في <a href="/" class="font-semibold text-accent hover:underline">أسعار الذهب اليوم في السعودية</a>، وأسعار السبائك في <a href="/bullion/" class="font-semibold text-accent hover:underline">أسعار سبائك الذهب والجنيه</a>.
               </p>
             </li>
           </ol>
@@ -194,14 +195,14 @@ const faqData = [
 
         <!-- FAQ Section for Zakat (Rendered from array) -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-gold-500 pr-3">أسئلة شائعة حول زكاة الذهب</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة شائعة حول زكاة الذهب</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
-              <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
+              <details class="group bg-surface border border-line rounded-lg">
                 <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 min-h-[48px] text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="shrink-0 transition group-open:rotate-180 text-gold-600">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -216,11 +217,11 @@ const faqData = [
   </div>
 
   <style>
-    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: #FBF7EE; color: #856404; border: 1px solid #ecdcae; font-size: 0.8rem; font-weight: 800; }
-    #zakat-result-container[data-state='reached'] { background: #ecfdf5; border-color: #a7f3d0; }
-    #zakat-result-container[data-state='reached'] #nisab-status { color: #047857; }
-    #zakat-result-container[data-state='below'] { background: #fef2f2; border-color: #fecaca; }
-    #zakat-result-container[data-state='below'] #nisab-status { color: #b91c1c; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: #FAFAF9; color: #B45309; border: 1px solid #E7E5E4; font-size: 0.8rem; font-weight: 800; }
+    #zakat-result-container[data-state='reached'] { background: #FBF6EF; border-color: rgba(180, 83, 9, 0.35); }
+    #zakat-result-container[data-state='reached'] #nisab-status { color: #92400E; }
+    #zakat-result-container[data-state='below'] { background: #FAFAF9; border-color: #E7E5E4; }
+    #zakat-result-container[data-state='below'] #nisab-status { color: #57534E; }
   </style>
 
   <script>

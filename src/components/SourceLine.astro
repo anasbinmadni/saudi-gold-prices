@@ -1,13 +1,15 @@
 ---
-// Named price source + refresh cadence + conversion method (one line, facts from siteFacts).
-import { PRICE_SOURCE_HOST, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
+import Icon from './Icon.astro';
+// Price source + refresh cadence + conversion method (one line, facts from siteFacts).
+// The upstream host (siteFacts PRICE_SOURCE_HOST) is deliberately not shown in the UI.
+import { PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
 ---
 
-<p class="text-xs text-gray-500 flex items-start gap-1 leading-relaxed">
-  <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
+  <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
   <span>
-    مصدر السعر: سعر أونصة الذهب الفوري بالدولار من <span dir="ltr" class="whitespace-nowrap font-semibold text-gray-700">{PRICE_SOURCE_HOST}</span>، يُحدَّث كل {PRICE_REFRESH_MIN} دقيقة.
+    مصدر السعر: سعر أونصة الذهب الفوري المباشر بالدولار، يُحدَّث كل {PRICE_REFRESH_MIN} دقيقة.
     طريقة التحويل: الأونصة × {USD_SAR_PEG} ريال للدولار ÷ {TROY_OUNCE_G} جرام × نقاء العيار، مع هامش شراء/بيع تقديري نحو 0.5% حول السعر الخام.
-    الأسعار استرشادية وقد يختلف سعر المحل الفعلي. <a href="/about/" class="font-semibold text-gold-700 hover:underline">طريقة الحساب</a>
+    الأسعار استرشادية وقد يختلف سعر المحل الفعلي. <a href="/about/" class="font-semibold text-accent hover:underline">طريقة الحساب</a>
   </span>
 </p>

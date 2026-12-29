@@ -34,6 +34,9 @@ const {
   speakable = false,
 } = Astro.props;
 const isEn = lang === 'en';
+const fontHref = isEn
+  ? 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'
+  : 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const siteURL = new URL('/', Astro.site);
@@ -126,27 +129,31 @@ if (faq && faq.length > 0) {
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
   
-  <!-- Optimized Premium Arabic Font (Cairo) -->
+  <!-- Fonts: IBM Plex Sans Arabic (Arabic pages, includes Latin digits) / IBM Plex Sans (/en/).
+       Non-blocking stylesheet, display=swap. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link 
-    rel="preload" 
-    as="style" 
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" 
-  />
-  <link 
-    rel="stylesheet" 
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" 
-    media="print"
-    onload="this.media='all'"
-  />
+  <link rel="preload" as="style" href={fontHref} />
+  <link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'" />
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" />
+    <link rel="stylesheet" href={fontHref} />
   </noscript>
 
   <style is:global>
-    html, body {
-      font-family: 'Cairo', sans-serif !important;
+    html { font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    html[lang='en'] { font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { -webkit-text-size-adjust: 100%; }
+    /* Every price / figure: tabular digits, never broken across lines. */
+    [data-p], table, time, .tabular-nums, input[type='number'], output { font-variant-numeric: tabular-nums; }
+    [data-p] { white-space: nowrap; }
+    a { text-underline-offset: 3px; }
+    /* Data tables at phone widths (down to 360px): compact cells, number and unit may wrap
+       onto two lines instead of forcing a horizontal scroll. */
+    @media (max-width: 640px) {
+      table th, table td { padding-left: 0.5rem !important; padding-right: 0.5rem !important; font-size: 0.8125rem; }
+      table td.whitespace-nowrap { white-space: normal; }
+      /* Room for the fixed mobile price bar so it never covers the last content. */
+      body:has(#sticky-price-bar) { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
     }
   </style>
 
@@ -196,9 +203,9 @@ if (faq && faq.length > 0) {
     "@graph": schemaGraph
   })} />}
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex flex-col">
+<body class="bg-canvas text-ink antialiased min-h-screen flex flex-col">
   <SiteHeader lang={lang} />
-  <div class="flex-grow">
+  <div class="flex-grow overflow-x-clip">
     <slot />
   </div>
   <SiteFooter lang={lang} />

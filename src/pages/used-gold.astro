@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
@@ -52,23 +53,23 @@ const usedGoldRates = [
 >
   <Breadcrumb currentPage="سعر بيع الذهب المستعمل" />
 
-  <div class="max-w-7xl mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
       
       <LiveTimeBadge text="آخر تحديث لأسعار الذهب المستعمل:" />
 
-      <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+      <h1 class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">
         سعر بيع الذهب المستعمل (الكسر) لمحلات الصاغة
       </h1>
       
       <!-- Ali Abdaal Style Highlights -->
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        سعر بيع الذهب المستعمل للمحل يُحسب بناءً على <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">الوزن الصافي للذهب (بدون فصوص)</span> مضروباً في سعر الشراء اللحظي للشاشة العالمية. بيع الذهب المستعمل للأفراد <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">لا يخضع لضريبة القيمة المضافة (VAT)</span>.
+        سعر بيع الذهب المستعمل للمحل يُحسب بناءً على <span class="font-semibold text-ink">الوزن الصافي للذهب (بدون فصوص)</span> مضروباً في سعر الشراء اللحظي للشاشة العالمية. بيع الذهب المستعمل للأفراد <span class="font-semibold text-ink">لا يخضع لضريبة القيمة المضافة (VAT)</span>.
       </p>
 
       <!-- Source Citation (E-E-A-T) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
-        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
         <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
       </p>
     </header>
@@ -81,17 +82,17 @@ const usedGoldRates = [
         <AdBanner />
 
         <!-- Used Gold Live Rates Table -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div class="px-4 md:px-6 py-4 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-bold text-base md:text-lg text-gray-800 flex items-center gap-2">
-              <span>♻️</span> أسعار شراء المحلات للذهب المستعمل
+        <section class="bg-surface rounded-lg border border-line overflow-hidden">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+            <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+              <Icon name="refresh-cw" class="text-accent" /> أسعار شراء المحلات للذهب المستعمل
             </h2>
-            <span class="text-xs font-semibold text-amber-900 bg-amber-100 px-2 py-1 rounded shadow-sm">العملة: ريال سعودي</span>
+            <span class="text-xs text-muted">العملة: ريال سعودي</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-right border-collapse">
               <thead>
-                <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
+                <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
                   <th class="py-3 px-2 md:px-4 align-bottom">العيار</th>
                   <th class="py-3 px-2 md:px-4 align-bottom">السعر الذي يقبضه الزبون (لجرام الصافي)</th>
                   <th class="py-3 px-2 md:px-4 align-bottom">ملاحظات عند البيع</th>
@@ -99,9 +100,9 @@ const usedGoldRates = [
               </thead>
               <tbody id="used-gold-table-body" class="divide-y divide-gray-200 text-sm">
                 {usedGoldRates.map((row) => (
-                  <tr class="hover:bg-amber-50/40 transition-colors">
+                  <tr class="hover:bg-canvas transition-colors">
                     <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.carat}</td>
-                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-bold whitespace-nowrap text-base"><Price k={row.k} /> ر.س</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-bold whitespace-nowrap text-base"><Price k={row.k} /> <span class="text-xs text-muted">ر.س</span></td>
                     <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-600 font-medium">{row.note}</td>
                   </tr>
                 ))}
@@ -117,34 +118,34 @@ const usedGoldRates = [
 
 
         <!-- AEO SEO Content Block (Ali Abdaal Style) -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-amber-500 pr-3">دليل بيع الذهب المستعمل بدون خسارة</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">دليل بيع الذهب المستعمل بدون خسارة</h2>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>📉</span> خسارة المصنعية أمر حتمي
+                <Icon name="trending-down" class="text-accent" /> خسارة المصنعية أمر حتمي
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                عند شرائك للذهب الجديد، فإنك تدفع ثمن (الذهب الخام + أجرة وتعب الصائغ). أما عند البيع، فإن الصائغ يشتري منك <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">الذهب الخام فقط</span> تمهيداً لصهره وإعادة تشكيله. لذلك لا يتم تعويضك أبداً عن قيمة المصنعية القديمة، ولهذا يفضّل من يشتري بنية البيع لاحقاً <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">سبائك الذهب عيار 24</a> لانخفاض أجرة سكها.
+                عند شرائك للذهب الجديد، فإنك تدفع ثمن (الذهب الخام + أجرة وتعب الصائغ). أما عند البيع، فإن الصائغ يشتري منك <span class="font-semibold text-ink">الذهب الخام فقط</span> تمهيداً لصهره وإعادة تشكيله. لذلك لا يتم تعويضك أبداً عن قيمة المصنعية القديمة، ولهذا يفضّل من يشتري بنية البيع لاحقاً <a href="/bullion/" class="font-semibold text-accent hover:underline">سبائك الذهب عيار 24</a> لانخفاض أجرة سكها.
               </p>
             </div>
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>💎</span> مشكلة الفصوص والأحجار
+                <Icon name="gem" class="text-accent" /> مشكلة الفصوص والأحجار
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                معظم محلات الذهب في السعودية ستقوم بفك الفصوص والأحجار الكريمة (الزيركون أو الكريستال) من المشغولات قبل وزنها، أو <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">خصم وزنها التقديري</span>. يُنصح بشراء الذهب الصافي (بدون فصوص) أساساً إذا كان الغرض هو الاستثمار والبيع لاحقاً. وهذا يخص غالباً <a href="/18-karat/" class="font-semibold text-gold-700 hover:underline">مجوهرات الذهب عيار 18</a> المرصعة بالفصوص.
+                معظم محلات الذهب في السعودية ستقوم بفك الفصوص والأحجار الكريمة (الزيركون أو الكريستال) من المشغولات قبل وزنها، أو <span class="font-semibold text-ink">خصم وزنها التقديري</span>. يُنصح بشراء الذهب الصافي (بدون فصوص) أساساً إذا كان الغرض هو الاستثمار والبيع لاحقاً. وهذا يخص غالباً <a href="/18-karat/" class="font-semibold text-accent hover:underline">مجوهرات الذهب عيار 18</a> المرصعة بالفصوص.
               </p>
             </div>
           </div>
         </section>
 
         <!-- New Thick Content: Practical Steps -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-lg font-bold text-gray-900 mb-4 border-r-4 border-emerald-500 pr-3">خطوات عملية قبل الذهاب لبيع ذهبك المستعمل</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">خطوات عملية قبل الذهاب لبيع ذهبك المستعمل</h2>
           <ol class="space-y-4 text-sm text-gray-600 list-decimal list-inside">
-            <li class="leading-relaxed"><strong class="text-gray-900">افرز الأعيرة:</strong> قم بفصل المشغولات حسب العيار (عيار 18 وحده، وعيار 21 وحده) حتى لا يتم حساب المجموع كله على العيار الأقل بالخطأ. وراجع <a href="/21-karat/" class="font-semibold text-gold-700 hover:underline">سعر الذهب عيار 21 اليوم</a> إذا كانت معظم قطعك حلياً وجنيهات.</li>
+            <li class="leading-relaxed"><strong class="text-gray-900">افرز الأعيرة:</strong> قم بفصل المشغولات حسب العيار (عيار 18 وحده، وعيار 21 وحده) حتى لا يتم حساب المجموع كله على العيار الأقل بالخطأ. وراجع <a href="/21-karat/" class="font-semibold text-accent hover:underline">سعر الذهب عيار 21 اليوم</a> إذا كانت معظم قطعك حلياً وجنيهات.</li>
             <li class="leading-relaxed"><strong class="text-gray-900">اعرف الوزن الصافي:</strong> حاول وزن الذهب في المنزل بميزان دقيق (أو ميزان مطبخ حساس) ليكون لديك تصور مبدئي عن الوزن الصافي بعد استبعاد الأحجار والفصوص.</li>
             <li class="leading-relaxed"><strong class="text-gray-900">تحقق من سعر الشاشة قبل الدخول للمحل:</strong> افتح هذه الصفحة داخل المحل، وتأكد أن التاجر يشتري منك بسعر الجرام المحدث الموضح في الجدول أعلاه وليس بسعر أقل بكثير.</li>
             <li class="leading-relaxed"><strong class="text-gray-900">تجنب أوقات تذبذب السوق العنيف:</strong> في أوقات الأخبار الاقتصادية الكبرى، قد يوقف التجار الشراء أو يعرضون سعراً أقل لحماية أنفسهم من تقلبات الأسعار.</li>
@@ -156,14 +157,14 @@ const usedGoldRates = [
 
         <!-- Specific FAQ for Used Gold -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">أسئلة وإجابات حول بيع الذهب المستعمل</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة وإجابات حول بيع الذهب المستعمل</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
-              <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
+              <details class="group bg-surface border border-line rounded-lg">
                 <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="transition group-open:rotate-180 text-amber-500">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -181,9 +182,9 @@ const usedGoldRates = [
         <div class="sticky top-24">
           
           <!-- CTA to Zakat -->
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
-             <h3 class="font-bold text-gray-900 mb-3 text-lg">🧾 قبل البيع</h3>
-             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+             <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="receipt" class="inline-block align-[-0.25em] me-1.5 text-accent" />قبل البيع</h3>
+             <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
                تأكد من إخراج زكاة ذهبك
              </a>
           </div>

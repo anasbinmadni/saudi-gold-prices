@@ -1,77 +1,79 @@
 ---
 // Site header. Arabic (default) on every page; English labels on /en/ only.
 // Both versions carry a language switch between the Arabic homepage and /en/.
+import BrandMark from './BrandMark.astro';
 export interface Props {
   lang?: 'ar' | 'en';
 }
 const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
+
+const nav = isEn
+  ? {
+      home: '/en/',
+      brand: 'Saudi Gold Rates',
+      aria: 'Site sections',
+      desktop: [
+        { href: '/en/', text: 'Gold rate today' },
+        { href: '/21-karat/', text: '21K gold' },
+        { href: '/bullion/', text: 'Bullion' },
+        { href: '/zakat-calculator/', text: 'Zakat calculator' },
+      ],
+      mobile: [
+        { href: '/21-karat/', text: '21K gold' },
+        { href: '/bullion/', text: 'Bullion' },
+        { href: '/used-gold/', text: 'Used gold' },
+        { href: '/zakat-calculator/', text: 'Zakat calculator' },
+        { href: '/22-karat/', text: '22K gold' },
+        { href: '/18-karat/', text: '18K gold' },
+      ],
+      switchHref: '/', switchText: 'العربية', switchLang: 'ar', switchDir: 'rtl',
+    }
+  : {
+      home: '/',
+      brand: 'أسعار الذهب السعودية',
+      aria: 'أقسام الموقع',
+      desktop: [
+        { href: '/', text: 'الرئيسية' },
+        { href: '/bullion/', text: 'السبائك والجنيهات' },
+        { href: '/used-gold/', text: 'سعر بيع المستعمل' },
+        { href: '/21-karat/', text: 'عيار 21' },
+        { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
+      ],
+      mobile: [
+        { href: '/21-karat/', text: 'عيار 21' },
+        { href: '/bullion/', text: 'السبائك والجنيه' },
+        { href: '/used-gold/', text: 'بيع المستعمل' },
+        { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
+        { href: '/22-karat/', text: 'عيار 22' },
+        { href: '/18-karat/', text: 'عيار 18' },
+      ],
+      switchHref: '/en/', switchText: 'English', switchLang: 'en', switchDir: 'ltr',
+    };
+const current = Astro.url.pathname;
 ---
-{isEn ? (
-<header class="bg-white border-b border-gray-200 md:sticky top-0 z-50 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="flex justify-between items-center h-16 gap-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="text-2xl">🪙</span>
-        <a href="/en/" class="text-xl font-extrabold text-gold-700 tracking-tight hover:text-gold-600 transition truncate">
-          Saudi<span class="text-gray-900"> Gold Rates</span>
-        </a>
-      </div>
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-6" aria-label="Site sections">
-        <a href="/en/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Gold rate today</a>
-        <a href="/21-karat/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">21K gold</a>
-        <a href="/bullion/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Bullion</a>
-        <a href="/zakat-calculator/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Zakat calculator</a>
-        <a href="/" hreflang="ar" lang="ar" class="text-sm font-semibold text-gold-700 border border-gold-500/40 rounded-full px-3 py-1 hover:bg-amber-50 transition">العربية</a>
+<header class="bg-surface/95 backdrop-blur border-b border-line md:sticky top-0 z-50">
+  <div class="max-w-content mx-auto px-4">
+    <div class="flex justify-between items-center h-14 md:h-16 gap-4">
+      <a href={nav.home} class="flex items-center gap-2 min-w-0 text-ink hover:text-ink">
+        <BrandMark size={24} />
+        <span class="text-base md:text-lg font-bold tracking-tight truncate">{nav.brand}</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6" aria-label={nav.aria}>
+        {nav.desktop.map((l) => (
+          <a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink transition-colors">{l.text}</a>
+        ))}
+        <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="text-sm font-medium text-ink border border-line rounded-md px-3 py-1.5 hover:border-gray-300 transition-colors">{nav.switchText}</a>
       </nav>
-      <a href="/" hreflang="ar" lang="ar" class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-3 text-sm font-semibold text-gold-700">العربية</a>
+      <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-ink">{nav.switchText}</a>
     </div>
   </div>
   <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
-  <nav class="md:hidden border-t border-gray-100 overflow-x-auto" aria-label="Site sections">
-    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-semibold text-gray-700">
-      <li><a href="/21-karat/" class="inline-flex items-center min-h-[44px] px-3">21K gold</a></li>
-      <li><a href="/bullion/" class="inline-flex items-center min-h-[44px] px-3">Bullion</a></li>
-      <li><a href="/used-gold/" class="inline-flex items-center min-h-[44px] px-3">Used gold</a></li>
-      <li><a href="/zakat-calculator/" class="inline-flex items-center min-h-[44px] px-3">Zakat calculator</a></li>
-      <li><a href="/22-karat/" class="inline-flex items-center min-h-[44px] px-3">22K gold</a></li>
-      <li><a href="/18-karat/" class="inline-flex items-center min-h-[44px] px-3">18K gold</a></li>
+  <nav class="md:hidden border-t border-line overflow-x-auto" aria-label={nav.aria}>
+    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-medium text-muted">
+      {nav.mobile.map((l) => (
+        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="inline-flex items-center min-h-[44px] px-3 aria-[current=page]:text-ink">{l.text}</a></li>
+      ))}
     </ul>
   </nav>
 </header>
-) : (
-<header class="bg-white border-b border-gray-200 md:sticky top-0 z-50 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="flex justify-between items-center h-16">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🪙</span>
-        <a href="/" class="text-xl font-extrabold text-gold-700 tracking-tight hover:text-gold-600 transition">
-          أسعار الذهب<span class="text-gray-900"> السعودية</span>
-        </a>
-      </div>
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-6">
-        <a href="/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">الرئيسية</a>
-        <a href="/bullion/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">السبائك والجنيهات</a>
-        <a href="/used-gold/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">سعر بيع المستعمل</a>
-        <a href="/21-karat/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">عيار 21</a>
-        <a href="/zakat-calculator/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">حاسبة الزكاة</a>
-        <a href="/en/" hreflang="en" lang="en" dir="ltr" class="text-sm font-semibold text-gold-700 border border-gold-500/40 rounded-full px-3 py-1 hover:bg-amber-50 transition">English</a>
-      </nav>
-      <a href="/en/" hreflang="en" lang="en" dir="ltr" class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-3 text-sm font-semibold text-gold-700">English</a>
-    </div>
-  </div>
-  <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
-  <nav class="md:hidden border-t border-gray-100 overflow-x-auto" aria-label="أقسام الموقع">
-    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-semibold text-gray-700">
-      <li><a href="/21-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 21</a></li>
-      <li><a href="/bullion/" class="inline-flex items-center min-h-[44px] px-3">السبائك والجنيه</a></li>
-      <li><a href="/used-gold/" class="inline-flex items-center min-h-[44px] px-3">بيع المستعمل</a></li>
-      <li><a href="/zakat-calculator/" class="inline-flex items-center min-h-[44px] px-3">حاسبة الزكاة</a></li>
-      <li><a href="/22-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 22</a></li>
-      <li><a href="/18-karat/" class="inline-flex items-center min-h-[44px] px-3">عيار 18</a></li>
-    </ul>
-  </nav>
-</header>
-)}

@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 // English counterpart of the Arabic homepage (hreflang pair set in Layout.astro).
 // Same price data flow as the homepage: build-time snapshot -> edge rewrite
 // (functions/_middleware.js) -> browser refresh (live-prices.js), all via the
@@ -7,11 +8,13 @@ import Layout from '../../layouts/Layout.astro';
 import Price from '../../components/Price.astro';
 import GoldCalculator from '../../components/GoldCalculator.astro';
 import StickyPriceBar from '../../components/StickyPriceBar.astro';
+import HeroPrices from '../../components/HeroPrices.astro';
+import LiveTimeBadge from '../../components/LiveTimeBadge.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import { getSnapshot } from '../../lib/snapshot.js';
-import { formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../../lib/prices.js';
+import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../../lib/prices.js';
 import {
-  MAKING_RANGE_EN, PRICE_SOURCE_HOST, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE,
+  MAKING_RANGE_EN, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE,
 } from '../../lib/siteFacts.js';
 import { NISAB_PURE_G, nisabGramsText } from '../../lib/zakat.js';
 
@@ -46,7 +49,7 @@ const faqData = [
   },
   {
     question: 'Where do these gold prices come from and how often are they updated?',
-    answer: `The spot gold price in US dollars per troy ounce is read from ${PRICE_SOURCE_HOST} every ${PRICE_REFRESH_MIN} minutes. It is converted at the fixed rate of ${USD_SAR_PEG} riyals per dollar, divided by ${TROY_OUNCE_G} grams per ounce and multiplied by the karat purity. Buy and sell prices are an estimated margin of about 0.5% around that raw price, and the page refreshes the prices each time it is opened.`,
+    answer: `The spot gold price in US dollars per troy ounce is refreshed every ${PRICE_REFRESH_MIN} minutes. It is converted at the fixed rate of ${USD_SAR_PEG} riyals per dollar, divided by ${TROY_OUNCE_G} grams per ounce and multiplied by the karat purity. Buy and sell prices are an estimated margin of about 0.5% around that raw price, and the page refreshes the prices each time it is opened.`,
   },
 ];
 
@@ -76,93 +79,72 @@ const links = [
   pricesInHtml
   speakable
 >
-  <nav class="max-w-7xl mx-auto px-4 py-4 text-xs md:text-sm text-gray-500" aria-label="Breadcrumb">
+  <nav class="max-w-content mx-auto px-4 py-4 text-xs md:text-sm text-gray-500" aria-label="Breadcrumb">
     <ol class="flex flex-wrap items-center gap-x-2">
-      <li><a href="/" hreflang="ar" class="hover:text-amber-600 font-medium transition">Saudi Gold Rates</a></li>
+      <li><a href="/" hreflang="ar" class="hover:text-accent-dark font-medium transition">Saudi Gold Rates</a></li>
       <li><span class="mx-1">/</span></li>
-      <li class="text-amber-700 font-semibold" aria-current="page">{CRUMB}</li>
+      <li class="text-accent font-semibold" aria-current="page">{CRUMB}</li>
     </ol>
   </nav>
 
-  <div class="max-w-7xl mx-auto px-4 pb-16">
-    <header class="border-b border-gray-200 pb-6 mb-8">
+  <div class="max-w-content mx-auto px-4 pb-16">
+    <header class="border-b border-line pb-8 mb-8">
 
-      <!-- Freshness line (same hooks as LiveTimeBadge, English wording) -->
-      <div class="mb-4 min-h-[2rem]">
-        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-semibold shadow-sm">
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" aria-hidden="true"></span>
-          <span>Prices last updated:</span>
-          {snap ? (
-            <time data-gold-time datetime={snap.fetchedAt.toISOString()} class="bg-white px-2 py-0.5 rounded text-emerald-900 shadow-sm border border-emerald-100 whitespace-nowrap">{formatRiyadh(snap.fetchedAt, 'en')}</time>
-          ) : (
-            <time data-gold-time class="bg-white px-2 py-0.5 rounded text-emerald-900 shadow-sm border border-emerald-100 whitespace-nowrap">—</time>
-          )}
-          <span>Riyadh time</span>
-        </div>
-        <p data-gold-status hidden={snap ? true : undefined} class="text-xs text-amber-800 mt-2">
-          {snap ? '' : 'Prices load live when the page opens.'}
-        </p>
-      </div>
-
-      <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+      <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">
         Gold Rate in Saudi Arabia Today: Price per Gram in SAR
       </h1>
 
+      <!-- Freshness line (shared LiveTimeBadge component, English wording) -->
+      <LiveTimeBadge lang="en" />
+
       <!-- Direct answer: today's gram prices, first screen -->
-      <div id="instant-answer" class="mb-4">
-        <p class="text-base md:text-lg text-gray-900 leading-relaxed font-semibold mb-3">
+      <div id="instant-answer">
+        <p class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-3">
           Gold rate in Saudi Arabia today,
           <time data-gold-day datetime={dayKey} class="whitespace-nowrap">{day}</time>:
-          24K is <strong class="text-emerald-800 whitespace-nowrap"><Price k="24K.gram_buy" /> SAR</strong> per gram
-          and 21K is <strong class="text-emerald-800 whitespace-nowrap"><Price k="21K.gram_buy" /> SAR</strong> per gram,
+          24K is <strong class="font-semibold text-ink whitespace-nowrap"><Price k="24K.gram_buy" /> SAR</strong> per gram
+          and 21K is <strong class="font-semibold text-ink whitespace-nowrap"><Price k="21K.gram_buy" /> SAR</strong> per gram,
           updated <span data-gold-clock class="inline-block min-w-[4.5rem] tabular-nums">{clock}</span> Riyadh time,
           source: international spot gold price.
         </p>
-        <ul class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3">
-          {karatRows.map((r) => (
-            <li class="bg-white border border-amber-200 rounded-xl px-3 py-2.5 shadow-sm">
-              <span class="block text-xs font-semibold text-gray-600">{r.key} gold, 1 gram</span>
-              <span class="block text-lg md:text-xl font-extrabold text-emerald-800 whitespace-nowrap"><Price k={`${r.key}.gram_buy`} /> <span class="text-xs font-bold text-gray-600">SAR</span></span>
-            </li>
-          ))}
-        </ul>
-        <p class="text-xs md:text-sm text-gray-600 mt-2">
+        <HeroPrices lang="en" />
+        <p class="text-xs md:text-sm text-muted -mt-3 mb-4">
           Shop buying prices per gram before making charges and VAT. Ounce:
-          <strong class="whitespace-nowrap text-gray-800"><Price k="units.ounce_sar" /> SAR</strong>
+          <strong class="whitespace-nowrap font-semibold text-ink"><Price k="units.ounce_sar" /> SAR</strong>
           (<span class="whitespace-nowrap">$<Price k="spot_usd_oz" /></span>).
         </p>
       </div>
 
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        This page tracks the gold price in Saudi Arabia today in riyals and US dollars and refreshes when you open it. It is one indicative reference for every city in the Kingdom, including <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-medium">Riyadh, Jeddah and Dammam</span>. You can also read this page <a href="/" hreflang="ar" lang="ar" class="font-semibold text-gold-700 hover:underline">in Arabic (أسعار الذهب اليوم في السعودية)</a>.
+        This page tracks the gold price in Saudi Arabia today in riyals and US dollars and refreshes when you open it. It is one indicative reference for every city in the Kingdom, including <span class="font-semibold text-ink">Riyadh, Jeddah and Dammam</span>. You can also read this page <a href="/" hreflang="ar" lang="ar" class="font-semibold text-accent hover:underline">in Arabic (أسعار الذهب اليوم في السعودية)</a>.
       </p>
 
-      <p class="text-xs text-gray-500 flex items-start gap-1 leading-relaxed">
-        <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
+        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
         <span>
-          Price source: spot gold in US dollars per ounce from <span class="whitespace-nowrap font-semibold text-gray-700">{PRICE_SOURCE_HOST}</span>, refreshed every {PRICE_REFRESH_MIN} minutes.
+          Price source: live spot gold price in US dollars per ounce, updated every {PRICE_REFRESH_MIN} minutes.
           Conversion: ounce × {USD_SAR_PEG} SAR per dollar ÷ {TROY_OUNCE_G} grams × karat purity, with an estimated buy/sell margin of about 0.5% around the raw price.
-          Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-gold-700 hover:underline">Calculation method (Arabic)</a>
+          Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-accent hover:underline">Calculation method (Arabic)</a>
         </span>
       </p>
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <main class="lg:col-span-8 space-y-10 min-w-0">
+      <main class="lg:col-span-8 space-y-8 min-w-0">
 
         <!-- Karat price table -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" aria-labelledby="rates-heading">
-          <div class="px-4 md:px-6 py-4 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-center gap-2">
-            <h2 id="rates-heading" class="font-bold text-base md:text-lg text-gray-800 flex items-center gap-2">
-              <span>📊</span> 1 gram gold price in Saudi Arabia by karat (without making charge)
+        <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="rates-heading">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+            <h2 id="rates-heading" class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+              <Icon name="table" class="text-accent" /> 1 gram gold price in Saudi Arabia by karat (without making charge)
             </h2>
-            <span class="text-xs font-semibold text-amber-900 bg-amber-100 px-2 py-1 rounded shadow-sm">Currency: Saudi riyal</span>
+            <span class="text-xs text-muted">Currency: Saudi riyal</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[34rem] text-left border-collapse">
+            <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
+                <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Karat and purity</th>
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Buy from shop (new, raw)</th>
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Sell to shop (used)</th>
@@ -171,38 +153,40 @@ const links = [
               </thead>
               <tbody class="divide-y divide-gray-200 text-sm">
                 {karatRows.map((r) => (
-                  <tr class="hover:bg-amber-50/40 transition-colors">
+                  <tr class="hover:bg-canvas transition-colors">
                     <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">{r.label}</th>
-                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_buy`} /> SAR</td>
-                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_sell`} /> SAR</td>
-                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 font-mono whitespace-nowrap">$<Price k={`${r.key}.usd`} /></td>
+                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_buy`} /> <span class="text-xs text-muted">SAR</span></td>
+                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_sell`} /> <span class="text-xs text-muted">SAR</span></td>
+                    <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">$<Price k={`${r.key}.usd`} /></td>
                   </tr>
                 ))}
-                <tr class="hover:bg-amber-50/40 transition-colors bg-gray-50">
+                <tr class="hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold tola (11.66 grams)</th>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> SAR</td>
+                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 font-mono whitespace-nowrap">-</td>
+                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">-</td>
                 </tr>
-                <tr class="hover:bg-amber-50/40 transition-colors bg-gray-50">
+                <tr class="hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold ounce (troy ounce)</th>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-emerald-700 font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> SAR</td>
+                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 font-mono whitespace-nowrap">$<Price k="spot_usd_oz" /></td>
+                  <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">$<Price k="spot_usd_oz" /></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
-            * The buy price is the price of one gram of raw gold when you buy from a shop. Shops add a <span class="font-semibold text-gray-700">making charge ({MAKING_RANGE_EN})</span> depending on the design, then {vatPct}% VAT on the total. The sell price is the approximate net price for selling your used gold. Both are estimates calculated from the international ounce price, and a shop's actual price may differ. On small screens, swipe the table sideways to see every column.
+            * The buy price is the price of one gram of raw gold when you buy from a shop. Shops add a <span class="font-semibold text-gray-700">making charge ({MAKING_RANGE_EN})</span> depending on the design, then {vatPct}% VAT on the total. The sell price is the approximate net price for selling your used gold. Both are estimates calculated from the international ounce price, and a shop's actual price may differ.
           </div>
         </section>
+
+        <GoldCalculator lang="en" />
 
         <AdBanner />
 
         <!-- Cities -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-l-4 border-gold-500 pl-3">Gold rate in Riyadh and Jeddah today</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Gold rate in Riyadh and Jeddah today</h2>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
             The raw gold rate is the same in Riyadh, Jeddah, Dammam, Makkah and every other Saudi city, because it comes from the international ounce price and the fixed riyal-dollar rate. What changes from one gold souq or shop to the next is the making charge and how the piece is priced, so the table above works as a reference for the gold rate in Riyadh today and the gold rate in Jeddah today alike.
           </p>
@@ -211,47 +195,45 @@ const links = [
           </p>
         </section>
 
-        <GoldCalculator lang="en" />
-
         <!-- How the total is worked out -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          <article class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+          <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
             <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
-              <span>🧾</span> How a jewellery price is worked out
+              <Icon name="receipt" class="text-accent" /> How a jewellery price is worked out
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               The total for new jewellery is:
-              <strong class="text-amber-900 bg-amber-50 px-3 py-2 rounded-lg block mt-3 mb-3 border border-amber-100 text-center shadow-sm">Total = [(weight × gram price) + (weight × making charge)] + {vatPct}% VAT on the total</strong>
-              Investment bars of 99% purity are <span class="bg-emerald-100 text-emerald-900 px-1 rounded font-medium">zero-rated</span> for VAT. See <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">gold bar and gold pound prices</a>.
+              <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">Total = [(weight × gram price) + (weight × making charge)] + {vatPct}% VAT on the total</strong>
+              Investment bars of 99% purity are <span class="font-semibold text-ink">zero-rated</span> for VAT. See <a href="/bullion/" class="font-semibold text-accent hover:underline">gold bar and gold pound prices</a>.
             </p>
           </article>
 
-          <article class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+          <article class="p-6 bg-surface border border-line rounded-lg flex flex-col h-full">
             <h3 class="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
-              <span>⚖️</span> Zakat on gold
+              <Icon name="scale" class="text-accent" /> Zakat on gold
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
-              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" class="font-semibold text-gold-700 hover:underline">Work out zakat on your gold</a> at today's price.
+              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline">Work out zakat on your gold</a> at today's price.
             </p>
           </article>
         </section>
 
         <!-- Internal links -->
-        <nav class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:p-6" aria-label="More Saudi gold prices">
-          <h2 class="text-lg font-bold text-gray-900 mb-1 border-l-4 border-amber-500 pl-3">More Saudi gold prices</h2>
+        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label="More Saudi gold prices">
+          <h2 class="text-lg font-bold text-gray-900 mb-1">More Saudi gold prices</h2>
           <p class="text-xs text-gray-500 mb-4 pl-4">These detailed pages are in Arabic.</p>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {links.map((l) => (
               <li>
-                <a href={l.href} hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-amber-300 hover:bg-amber-50/50 transition">
-                  <span class="block font-semibold text-gold-700">{l.text}</span>
+                <a href={l.href} hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 hover: transition">
+                  <span class="block font-semibold text-accent">{l.text}</span>
                   <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
                 </a>
               </li>
             ))}
             <li>
-              <a href="/" hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-amber-300 hover:bg-amber-50/50 transition">
-                <span class="block font-semibold text-gold-700" lang="ar" dir="rtl">أسعار الذهب اليوم في السعودية</span>
+              <a href="/" hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 hover: transition">
+                <span class="block font-semibold text-accent" lang="ar" dir="rtl">أسعار الذهب اليوم في السعودية</span>
                 <span class="block text-xs text-gray-500 mt-0.5">This page in Arabic, with bullion and the daily change</span>
               </a>
             </li>
@@ -260,14 +242,14 @@ const links = [
 
         <!-- FAQ -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-l-4 border-amber-500 pl-3">Saudi gold rate today: frequently asked questions</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Saudi gold rate today: frequently asked questions</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
-              <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
+              <details class="group bg-surface border border-line rounded-lg">
                 <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="shrink-0 transition group-open:rotate-180 text-amber-500">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -282,9 +264,9 @@ const links = [
 
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
-            <h3 class="font-bold text-gray-900 mb-3 text-lg">⚖️ Has your gold reached the nisab?</h3>
-            <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />Has your gold reached the nisab?</h3>
+            <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
               Use the free zakat calculator
             </a>
           </div>

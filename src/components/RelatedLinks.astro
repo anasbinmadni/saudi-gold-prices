@@ -16,13 +16,13 @@ const links = [
   { href: '/18-karat/', text: 'سعر الذهب عيار 18', note: 'المجوهرات والمشغولات العصرية (750)' },
 ].filter((l) => l.href !== current);
 ---
-<nav class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:p-6" aria-label={heading}>
-  <h2 class="text-lg font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">{heading}</h2>
+<nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={heading}>
+  <h2 class="text-lg font-bold text-gray-900 mb-4">{heading}</h2>
   <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     {links.map((l) => (
       <li>
-        <a href={l.href} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-amber-300 hover:bg-amber-50/50 transition">
-          <span class="block font-semibold text-gold-700">{l.text}</span>
+        <a href={l.href} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 hover: transition">
+          <span class="block font-semibold text-accent">{l.text}</span>
           <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
         </a>
       </li>

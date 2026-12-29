@@ -1,0 +1,51 @@
+---
+// Hero price matrix: gram price per karat, directly under the H1 on / and /en/.
+// Every number is a <Price> cell (data-p hook): build snapshot -> edge rewrite
+// (functions/_middleware.js) -> browser refresh (src/scripts/live-prices.js). No new data path.
+// Mobile (<640px): 2 columns, 21K card first (CSS order only, DOM order stays 24/22/21/18).
+import Price from './Price.astro';
+
+export interface Props {
+  lang?: 'ar' | 'en';
+}
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
+
+const T = isEn
+  ? { aria: 'Gold price per gram by karat', unit: 'SAR / gram', sell: 'Sell to shop', top: 'Most popular', karat: (k: number) => `${k}K` }
+  : { aria: 'سعر جرام الذهب حسب العيار', unit: 'ر.س / جرام', sell: 'البيع للمحل', top: 'الأكثر تداولاً', karat: (k: number) => `عيار ${k}` };
+
+const cards = [
+  { k: 24, key: '24K', purity: '99.9%' },
+  { k: 22, key: '22K', purity: '91.7%' },
+  { k: 21, key: '21K', purity: '87.5%', hl: true },
+  { k: 18, key: '18K', purity: '75%' },
+];
+---
+<section id="hero-prices" aria-label={T.aria} class="mb-6">
+  <ul class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+    {cards.map((c) => (
+      <li
+        class:list={[
+          'price-card relative bg-surface border rounded-lg px-3 py-3 sm:px-4 sm:py-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]',
+          c.hl ? 'border-accent/40 order-first sm:order-none' : 'border-line',
+        ]}
+      >
+        <p class="flex items-baseline justify-between gap-2">
+          <span class="text-sm font-semibold text-ink">{T.karat(c.k)}</span>
+          {c.hl
+            ? <span class="text-[11px] font-medium text-accent">{T.top}</span>
+            : <span class="text-[11px] text-muted tabular-nums" dir="ltr">{c.purity}</span>}
+        </p>
+        <p class="mt-2 text-[1.5rem] sm:text-[1.75rem] leading-none font-semibold text-ink tabular-nums tracking-tight">
+          <Price k={`${c.key}.gram_buy`} />
+        </p>
+        <p class="mt-1.5 text-xs text-muted">{T.unit}</p>
+        <p class="mt-3 pt-2 border-t border-line flex items-baseline justify-between gap-2 text-xs text-muted">
+          <span>{T.sell}</span>
+          <span class="text-ink font-medium tabular-nums"><Price k={`${c.key}.gram_sell`} /></span>
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
