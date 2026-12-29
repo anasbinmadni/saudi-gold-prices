@@ -9,7 +9,7 @@
 // Optional KV binding GOLD_HISTORY (Pages project setting): records the daily price
 // and fills the homepage today-vs-yesterday block. Without it, nothing changes.
 import {
-  GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey,
+  GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey, langForPath,
 } from '../src/lib/prices.js';
 import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
 
@@ -26,7 +26,9 @@ export async function onRequest(context) {
     if (!isValidPayload(data)) return response;
 
     const now = new Date();
-    const stamp = formatRiyadh(now);
+    const pathname = new URL(request.url).pathname;
+    const lang = langForPath(pathname); // '/en/' gets English date/time wording
+    const stamp = formatRiyadh(now, lang);
     const rate24 = readPrice(data, '24K.gram_buy');
 
     // Daily record + today-vs-yesterday (only when the KV namespace is bound).
@@ -34,7 +36,7 @@ export async function onRequest(context) {
     let chg = null;
     if (kv) {
       context.waitUntil(recordDay(kv, data, now));
-      if (new URL(request.url).pathname === '/') chg = changeView(data, await readYesterday(kv, now));
+      if (pathname === '/') chg = changeView(data, await readYesterday(kv, now));
     }
 
     let rw = new HTMLRewriter()
@@ -53,13 +55,13 @@ export async function onRequest(context) {
       })
       .on('time[data-gold-day]', {
         element(el) {
-          el.setInnerContent(formatRiyadhDay(now));
+          el.setInnerContent(formatRiyadhDay(now, lang));
           el.setAttribute('datetime', riyadhDateKey(now));
         },
       })
       .on('[data-gold-clock]', {
         element(el) {
-          el.setInnerContent(formatRiyadhTime(now));
+          el.setInnerContent(formatRiyadhTime(now, lang));
         },
       })
       .on('[data-gold-status]', {

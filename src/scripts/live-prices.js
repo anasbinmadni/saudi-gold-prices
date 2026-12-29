@@ -4,7 +4,12 @@
 import { GOLD_API_URL, isValidPayload, priceText, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
 import { DAILY_ENDPOINT, changeView } from '../lib/daily.js';
 
-const FAIL_TEXT = 'تعذّر تحميل الأسعار المباشرة الآن؛ الأرقام المعروضة هي آخر أسعار متاحة بالوقت المذكور.';
+const FAIL_TEXT = {
+  ar: 'تعذّر تحميل الأسعار المباشرة الآن؛ الأرقام المعروضة هي آخر أسعار متاحة بالوقت المذكور.',
+  en: 'Live prices could not be loaded right now; the figures shown are the latest available prices at the time stated.',
+};
+// Date/time wording follows the page language (<html lang="en"> on /en/, Arabic elsewhere).
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'ar';
 
 async function refreshPrices() {
   if (!document.querySelector('[data-p], [data-gold-time], [data-gold-consumer]')) return;
@@ -21,14 +26,14 @@ async function refreshPrices() {
 
     const now = new Date();
     document.querySelectorAll('[data-gold-time]').forEach((el) => {
-      el.textContent = formatRiyadh(now);
+      el.textContent = formatRiyadh(now, LANG);
       if (el.tagName === 'TIME') el.setAttribute('datetime', now.toISOString());
     });
     document.querySelectorAll('[data-gold-day]').forEach((el) => {
-      el.textContent = formatRiyadhDay(now);
+      el.textContent = formatRiyadhDay(now, LANG);
       if (el.tagName === 'TIME') el.setAttribute('datetime', riyadhDateKey(now));
     });
-    document.querySelectorAll('[data-gold-clock]').forEach((el) => { el.textContent = formatRiyadhTime(now); });
+    document.querySelectorAll('[data-gold-clock]').forEach((el) => { el.textContent = formatRiyadhTime(now, LANG); });
     document.querySelectorAll('[data-gold-status]').forEach((el) => { el.textContent = ''; el.hidden = true; });
 
     refreshChange(data);
@@ -36,7 +41,7 @@ async function refreshPrices() {
     window.dispatchEvent(new CustomEvent('gold:prices', { detail: data }));
   } catch (err) {
     console.error('Error fetching live gold rates:', err);
-    document.querySelectorAll('[data-gold-status]').forEach((el) => { el.textContent = FAIL_TEXT; el.hidden = false; });
+    document.querySelectorAll('[data-gold-status]').forEach((el) => { el.textContent = FAIL_TEXT[LANG]; el.hidden = false; });
   }
 }
 
