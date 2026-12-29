@@ -1,7 +1,7 @@
 // Single source for the tax / making-charge facts shown across the site and used
 // by the purchase calculator. Change here, rebuild, and every page agrees.
 //
-// PARKED FOR ANAS (see claude-package handover): confirm against ZATCA guidance.
+// PARKED FOR ANAS: confirm against ZATCA guidance.
 // Current wording: 15% VAT on the full purchase invoice (gold value + making) for
 // jewellery and 21k pounds; investment gold of >= 99% purity is zero-rated; a private
 // individual selling used gold to a shop is not charged VAT.
@@ -15,7 +15,7 @@ export const MAKING_MIN = 15;
 export const MAKING_MAX = 50;
 export const MAKING_RANGE_AR = `${MAKING_MIN} – ${MAKING_MAX} ريال للجرام تقريباً`;
 
-// Price source facts (verified 2026-12-28 by Muse: the saudi-gold-api Worker reads
+// Price source facts (verified 2026-12-28: the saudi-gold-api Worker reads
 // api.gold-api.com XAU, converts at the fixed 3.75 SAR/USD peg, cron every 15 min).
 // The Worker code is not in this repo; if the Worker changes, change these lines.
 export const PRICE_SOURCE_HOST = 'api.gold-api.com';
