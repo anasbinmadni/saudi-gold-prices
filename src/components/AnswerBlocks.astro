@@ -4,8 +4,7 @@
 // never drift from the price table. Deliberately NOT in FAQPage JSON-LD: the schema is
 // static, these numbers move; the FAQ schema mirrors only the number-free FAQ below.
 import Price from './Price.astro';
-import { MAKING_RANGE_AR, VAT_RATE, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
-const vatPct = `${Math.round(VAT_RATE * 100)}%`;
+import { USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
 ---
 
 <section class="bg-surface rounded-lg border border-line p-5 md:p-7 space-y-6" aria-label="إجابات مباشرة عن سعر الذهب اليوم">
@@ -14,7 +13,6 @@ const vatPct = `${Math.round(VAT_RATE * 100)}%`;
     <p class="text-sm md:text-base text-gray-700 leading-relaxed">
       سعر شراء جرام الذهب عيار 21 من المحل اليوم <strong class="text-ink whitespace-nowrap"><Price k="21K.gram_buy" /> ريال</strong> قبل المصنعية،
       وسعر بيع جرام عيار 21 المستعمل للمحل نحو <strong class="whitespace-nowrap"><Price k="21K.gram_sell" /> ريال</strong>.
-      عند شراء مشغولات جديدة تُضاف المصنعية ({MAKING_RANGE_AR}) ثم ضريبة القيمة المضافة {vatPct} على إجمالي الفاتورة.
       <a href="/21-karat/" class="font-semibold text-accent hover:underline">تفاصيل سعر الذهب عيار 21 اليوم</a>
     </p>
   </article>
@@ -24,7 +22,6 @@ const vatPct = `${Math.round(VAT_RATE * 100)}%`;
     <p class="text-sm md:text-base text-gray-700 leading-relaxed">
       سعر شراء جرام الذهب عيار 24 اليوم <strong class="text-ink whitespace-nowrap"><Price k="24K.gram_buy" /> ريال</strong>،
       وسعر بيعه للمحل نحو <strong class="whitespace-nowrap"><Price k="24K.gram_sell" /> ريال</strong>.
-      السبائك الاستثمارية بنقاء 99% فأكثر معفاة من ضريبة القيمة المضافة.
     </p>
   </article>
 

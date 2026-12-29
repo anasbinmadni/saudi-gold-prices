@@ -66,12 +66,6 @@ const faqData = [
       <HeroPrices />
 
       <InstantAnswer />
-
-      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="font-semibold text-ink">سعر الشراء بالمصنعية والضريبة</span>.
-      </p>
-      
-      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -83,6 +77,15 @@ const faqData = [
         <GoldRatesTable />
 
         <GoldCalculator />
+
+        <!-- About these prices: intro + source line (moved out of the header so hero -> table stays uninterrupted) -->
+        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3">
+          <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">
+            جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="font-semibold text-ink">سعر الشراء بالمصنعية والضريبة</span>.
+          </p>
+
+          <SourceLine />
+        </section>
 
         <ChangeBlock />
 
@@ -220,13 +223,6 @@ const faqData = [
       <!-- SIDEBAR -->
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
-             <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />هل بلغ ذهبك النصاب؟</h3>
-             <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
-               استخدم حاسبة الزكاة مجاناً
-             </a>
-          </div>
-
           <AdBanner variant="vertical" />
         </div>
       </aside>

@@ -25,7 +25,7 @@ const K14 = 14 / 24;
     <span class="text-xs text-muted">العملة: ريال سعودي</span>
   </div>
   <div class="overflow-x-auto">
-    <table class="w-full text-right border-collapse">
+    <table class="w-full text-right border-collapse tabular-nums">
       <thead>
         <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
           <th class="py-3 px-2 md:px-4 align-bottom">العيار والنقاء</th>
@@ -34,28 +34,28 @@ const K14 = 14 / 24;
           <th class="py-3 px-2 md:px-4 align-bottom">السعر بالدولار ($)</th>
         </tr>
       </thead>
-      <tbody id="rates-table-body" class="divide-y divide-gray-200 text-sm">
+      <tbody id="rates-table-body" class="divide-y divide-line text-sm">
         {rows.map((row) => (
-          <tr class="hover:bg-canvas transition-colors">
+          <tr class="border-b border-line hover:bg-canvas transition-colors">
             <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.carat}</td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_buy`} /> <span class="text-xs text-muted">ر.س</span></td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_sell`} /> <span class="text-xs text-muted">ر.س</span></td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">$<Price k={`${row.key}.usd`} /></td>
           </tr>
         ))}
-        <tr class="hover:bg-canvas transition-colors">
+        <tr class="border-b border-line hover:bg-canvas transition-colors">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">عيار 14 (نقاء 58.3%)</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="24K.gram_buy" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k="24K.gram_sell" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">$<Price k="24K.usd" m={K14} /></td>
         </tr>
-        <tr class="hover:bg-canvas transition-colors bg-gray-50">
+        <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">تولة الذهب (11.66 جرام)</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">-</td>
         </tr>
-        <tr class="hover:bg-canvas transition-colors bg-gray-50">
+        <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">أوقية / أونصة الذهب</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
