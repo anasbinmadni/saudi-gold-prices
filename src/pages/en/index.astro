@@ -22,7 +22,7 @@ const clock = snap ? formatRiyadhTime(snap.fetchedAt, 'en') : '—';
 const vatPct = Math.round(VAT_RATE * 100);
 
 const TITLE = 'Gold Rate in Saudi Arabia Today | 24K, 22K, 21K in SAR';
-const DESCRIPTION = `Gold Rate in Saudi Arabia Today: live price per gram of 24K, 22K, 21K and 18K gold in SAR, plus tola and ounce, updated every ${PRICE_REFRESH_MIN} minutes.`;
+const DESCRIPTION = `Gold Rate in Saudi Arabia Today: 24K, 22K, 21K and 18K price per gram in SAR, buy and sell, with gold and zakat calculators, updated every ${PRICE_REFRESH_MIN} minutes.`;
 const CRUMB = 'Gold Rate in Saudi Arabia Today';
 
 // English FAQ (written for this page, not a translation of the Arabic FAQ).
@@ -74,6 +74,7 @@ const links = [
   breadcrumb={CRUMB}
   lang="en"
   pricesInHtml
+  speakable
 >
   <nav class="max-w-7xl mx-auto px-4 py-4 text-xs md:text-sm text-gray-500" aria-label="Breadcrumb">
     <ol class="flex flex-wrap items-center gap-x-2">
@@ -111,9 +112,11 @@ const links = [
       <div id="instant-answer" class="mb-4">
         <p class="text-base md:text-lg text-gray-900 leading-relaxed font-semibold mb-3">
           Gold rate in Saudi Arabia today,
-          <time data-gold-day datetime={dayKey} class="whitespace-nowrap">{day}</time>,
-          per gram in Saudi riyals as of
-          <span data-gold-clock class="inline-block min-w-[4.5rem] tabular-nums">{clock}</span> Riyadh time:
+          <time data-gold-day datetime={dayKey} class="whitespace-nowrap">{day}</time>:
+          24K is <strong class="text-emerald-800 whitespace-nowrap"><Price k="24K.gram_buy" /> SAR</strong> per gram
+          and 21K is <strong class="text-emerald-800 whitespace-nowrap"><Price k="21K.gram_buy" /> SAR</strong> per gram,
+          updated <span data-gold-clock class="inline-block min-w-[4.5rem] tabular-nums">{clock}</span> Riyadh time,
+          source: international spot gold price.
         </p>
         <ul class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3">
           {karatRows.map((r) => (

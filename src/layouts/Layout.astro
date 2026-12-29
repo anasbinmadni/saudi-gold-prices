@@ -18,6 +18,8 @@ interface Props {
   noindex?: boolean;
   // Page language. 'ar' (default) = Arabic RTL; 'en' = English LTR (the /en/ page only).
   lang?: 'ar' | 'en';
+  // Marks the page's #instant-answer block as speakable in the WebPage JSON-LD.
+  speakable?: boolean;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   modifiedDate,
   noindex = false,
   lang = 'ar',
+  speakable = false,
 } = Astro.props;
 const isEn = lang === 'en';
 
@@ -65,6 +68,9 @@ const webPage: Record<string, unknown> = {
   "isPartOf": { "@id": `${siteURL.href}#website` },
 };
 if (dateModified) webPage.dateModified = dateModified;
+if (speakable) {
+  webPage.speakable = { "@type": "SpeakableSpecification", "cssSelector": ["#instant-answer"] };
+}
 
 const schemaGraph: any[] = [
   {
