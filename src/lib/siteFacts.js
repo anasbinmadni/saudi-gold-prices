@@ -14,6 +14,7 @@ export const VAT_ON_FULL_INVOICE = true;
 export const MAKING_MIN = 15;
 export const MAKING_MAX = 50;
 export const MAKING_RANGE_AR = `${MAKING_MIN} – ${MAKING_MAX} ريال للجرام تقريباً`;
+export const MAKING_RANGE_EN = `about ${MAKING_MIN}–${MAKING_MAX} SAR per gram`;
 
 // Price source facts (verified 2026-12-28: the saudi-gold-api Worker reads
 // api.gold-api.com XAU, converts at the fixed 3.75 SAR/USD peg, cron every 15 min).

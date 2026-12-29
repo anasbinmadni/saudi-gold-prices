@@ -1,0 +1,34 @@
+// Generates favicon.ico + PNG icons from public/favicon.svg at build time,
+// so binary icon files never need to be committed.
+import { readFileSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
+
+const svg = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8');
+// Navy rounded background so the gold mark stays visible on any tab bar.
+const withBg = svg.replace('>', '><rect width="24" height="24" rx="5" fill="#0b1f3a"/>', 1);
+const buf = Buffer.from(withBg);
+
+async function png(size) {
+  return sharp(buf, { density: 300 }).resize(size, size).png().toBuffer();
+}
+
+for (const [size, name] of [[180, 'apple-touch-icon.png'], [192, 'icon-192.png'], [512, 'icon-512.png']]) {
+  writeFileSync(new URL(`../public/${name}`, import.meta.url), await png(size));
+}
+
+// ICO container with PNG-compressed entries (16/32/48).
+const sizes = [16, 32, 48];
+const images = await Promise.all(sizes.map(png));
+const header = Buffer.alloc(6);
+header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(sizes.length, 4);
+let offset = 6 + sizes.length * 16;
+const entries = sizes.map((size, i) => {
+  const e = Buffer.alloc(16);
+  e[0] = size; e[1] = size; e[2] = 0; e[3] = 0;
+  e.writeUInt16LE(1, 4); e.writeUInt16LE(32, 6);
+  e.writeUInt32LE(images[i].length, 8); e.writeUInt32LE(offset, 12);
+  offset += images[i].length;
+  return e;
+});
+writeFileSync(new URL('../public/favicon.ico', import.meta.url), Buffer.concat([header, ...entries, ...images]));
+console.log('icons generated: favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png');

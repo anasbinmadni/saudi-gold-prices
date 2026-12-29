@@ -1,5 +1,46 @@
 ---
+// Site header. Arabic (default) on every page; English labels on /en/ only.
+// Both versions carry a language switch between the Arabic homepage and /en/.
+export interface Props {
+  lang?: 'ar' | 'en';
+}
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
 ---
+{isEn ? (
+<header class="bg-white border-b border-gray-200 md:sticky top-0 z-50 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex justify-between items-center h-16 gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-2xl">🪙</span>
+        <a href="/en/" class="text-xl font-extrabold text-gold-700 tracking-tight hover:text-gold-600 transition truncate">
+          Saudi<span class="text-gray-900"> Gold Rates</span>
+        </a>
+      </div>
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-6" aria-label="Site sections">
+        <a href="/en/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Gold rate today</a>
+        <a href="/21-karat/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">21K gold</a>
+        <a href="/bullion/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Bullion</a>
+        <a href="/zakat-calculator/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">Zakat calculator</a>
+        <a href="/" hreflang="ar" lang="ar" class="text-sm font-semibold text-gold-700 border border-gold-500/40 rounded-full px-3 py-1 hover:bg-amber-50 transition">العربية</a>
+      </nav>
+      <a href="/" hreflang="ar" lang="ar" class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-3 text-sm font-semibold text-gold-700">العربية</a>
+    </div>
+  </div>
+  <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
+  <nav class="md:hidden border-t border-gray-100 overflow-x-auto" aria-label="Site sections">
+    <ul class="flex gap-1 px-2 whitespace-nowrap text-sm font-semibold text-gray-700">
+      <li><a href="/21-karat/" class="inline-flex items-center min-h-[44px] px-3">21K gold</a></li>
+      <li><a href="/bullion/" class="inline-flex items-center min-h-[44px] px-3">Bullion</a></li>
+      <li><a href="/used-gold/" class="inline-flex items-center min-h-[44px] px-3">Used gold</a></li>
+      <li><a href="/zakat-calculator/" class="inline-flex items-center min-h-[44px] px-3">Zakat calculator</a></li>
+      <li><a href="/22-karat/" class="inline-flex items-center min-h-[44px] px-3">22K gold</a></li>
+      <li><a href="/18-karat/" class="inline-flex items-center min-h-[44px] px-3">18K gold</a></li>
+    </ul>
+  </nav>
+</header>
+) : (
 <header class="bg-white border-b border-gray-200 md:sticky top-0 z-50 shadow-sm">
   <div class="max-w-7xl mx-auto px-4">
     <div class="flex justify-between items-center h-16">
@@ -10,13 +51,15 @@
         </a>
       </div>
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex gap-6">
+      <nav class="hidden md:flex items-center gap-6">
         <a href="/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">الرئيسية</a>
         <a href="/bullion/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">السبائك والجنيهات</a>
         <a href="/used-gold/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">سعر بيع المستعمل</a>
         <a href="/21-karat/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">عيار 21</a>
         <a href="/zakat-calculator/" class="text-sm font-semibold text-gray-700 hover:text-gold-600 transition">حاسبة الزكاة</a>
+        <a href="/en/" hreflang="en" lang="en" dir="ltr" class="text-sm font-semibold text-gold-700 border border-gold-500/40 rounded-full px-3 py-1 hover:bg-amber-50 transition">English</a>
       </nav>
+      <a href="/en/" hreflang="en" lang="en" dir="ltr" class="md:hidden shrink-0 inline-flex items-center min-h-[44px] px-3 text-sm font-semibold text-gold-700">English</a>
     </div>
   </div>
   <!-- Mobile navigation: horizontally scrollable, 44px tap targets -->
@@ -31,3 +74,4 @@
     </ul>
   </nav>
 </header>
+)}

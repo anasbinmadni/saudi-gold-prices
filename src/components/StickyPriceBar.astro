@@ -7,21 +7,29 @@ import Price from './Price.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatRiyadhTime } from '../lib/prices.js';
 
+export interface Props {
+  lang?: 'ar' | 'en';
+}
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
 const snap = await getSnapshot();
+const T = isEn
+  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/gram' }
+  : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام' };
 ---
 
-<div id="sticky-price-bar" class="fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label="ملخص سعر الذهب اليوم">
+<div id="sticky-price-bar" class="fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
   <a href="#instant-answer" class="block max-w-3xl mx-auto bg-white/95 backdrop-blur border-t border-x border-gray-200 sm:rounded-t-xl shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
     <span class="flex items-center justify-between gap-2 text-gray-900 tabular-nums whitespace-nowrap">
       <span class="flex items-baseline gap-1">
-        <span class="text-xs text-gray-600 font-semibold">عيار 21</span>
+        <span class="text-xs text-gray-600 font-semibold">{T.k21}</span>
         <span class="text-base font-extrabold text-emerald-800"><Price k="21K.gram_buy" /></span>
       </span>
       <span class="flex items-baseline gap-1">
-        <span class="text-xs text-gray-600 font-semibold">عيار 24</span>
+        <span class="text-xs text-gray-600 font-semibold">{T.k24}</span>
         <span class="text-base font-extrabold text-emerald-800"><Price k="24K.gram_buy" /></span>
       </span>
-      <span class="text-[11px] text-gray-500">ر.س/جرام · <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt) : '—'}</span></span>
+      <span class="text-[11px] text-gray-500">{T.unit} · <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—'}</span></span>
     </span>
   </a>
 </div>

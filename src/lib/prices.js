@@ -36,9 +36,15 @@ export function isValidPayload(data) {
   ) && readPrice(data, 'spot_usd_oz') !== null;
 }
 
-/** Gregorian date + time in Riyadh, Arabic month names, Latin digits (matches the price digits). */
-export function formatRiyadh(date) {
-  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', {
+// Riyadh date/time formats per page language. Arabic: Arabic month names with Latin
+// digits (matches the price digits). English: en-US ("December 29, 2026, 4:06 PM").
+const RIYADH_LOCALE = 'ar-SA-u-ca-gregory-nu-latn';
+const LOCALES = { ar: RIYADH_LOCALE, en: 'en-US' };
+const localeFor = (lang) => LOCALES[lang] ?? RIYADH_LOCALE;
+
+/** Gregorian date + time in Riyadh. lang: 'ar' (default) | 'en'. */
+export function formatRiyadh(date, lang = 'ar') {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     timeZone: 'Asia/Riyadh',
     year: 'numeric',
     month: 'long',
@@ -48,20 +54,23 @@ export function formatRiyadh(date) {
   }).format(date);
 }
 
-const RIYADH_LOCALE = 'ar-SA-u-ca-gregory-nu-latn';
-
-/** "الاثنين، 28 ديسمبر 2026" — weekday + Gregorian date in Riyadh. */
-export function formatRiyadhDay(date) {
-  return new Intl.DateTimeFormat(RIYADH_LOCALE, {
+/** "الاثنين، 28 ديسمبر 2026" / "Monday, December 28, 2026" — weekday + Gregorian date in Riyadh. */
+export function formatRiyadhDay(date, lang = 'ar') {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     timeZone: 'Asia/Riyadh', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   }).format(date);
 }
 
-/** "4:06 م" — time only, Riyadh. */
-export function formatRiyadhTime(date) {
-  return new Intl.DateTimeFormat(RIYADH_LOCALE, {
+/** "4:06 م" / "4:06 PM" — time only, Riyadh. */
+export function formatRiyadhTime(date, lang = 'ar') {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit',
   }).format(date);
+}
+
+/** Page language from a URL path: '/en/...' -> 'en', everything else -> 'ar'. */
+export function langForPath(pathname) {
+  return /^\/en(\/|$)/.test(pathname || '') ? 'en' : 'ar';
 }
 
 /** "2026-12-28" — the Riyadh calendar date, used as the daily-history key. */
