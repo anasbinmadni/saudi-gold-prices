@@ -16,33 +16,33 @@ const cards = [
 ];
 ---
 
-<section data-chg-block data-state="unavailable" aria-labelledby="chg-heading" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-  <div class="px-4 md:px-6 py-3 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
-    <h2 id="chg-heading" class="font-bold text-base md:text-lg text-gray-800">سعر الذهب اليوم مقارنة بأمس</h2>
-    <p class="text-xs text-gray-600">
+<section data-chg-block data-state="unavailable" aria-labelledby="chg-heading" class="bg-surface rounded-lg border border-line overflow-hidden">
+  <div class="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
+    <h2 id="chg-heading" class="font-semibold text-base md:text-lg text-ink">سعر الذهب اليوم مقارنة بأمس</h2>
+    <p class="text-xs text-muted">
       اليوم: <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt) : '—'}</time>
     </p>
   </div>
 
-  <ul class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-gray-100">
+  <ul class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-line">
     {cards.map((c) => (
       <li data-chg-row={c.k} data-dir="none" class="chg-card px-4 py-3 min-h-[6.5rem]">
-        <p class="text-xs font-semibold text-gray-600">{c.label}</p>
-        <p class="text-xl md:text-2xl font-extrabold text-gray-900 tabular-nums leading-tight mt-0.5">
-          <Price k={c.k} /> <span class="text-sm font-bold text-gray-600">{c.unit}</span>
+        <p class="text-xs font-medium text-muted">{c.label}</p>
+        <p class="text-xl md:text-2xl font-semibold text-ink tabular-nums leading-tight mt-1">
+          <Price k={c.k} /> <span class="text-sm font-normal text-muted">{c.unit}</span>
         </p>
-        {c.usd && <p class="text-xs text-gray-500 tabular-nums text-right" dir="ltr">$<Price k="spot_usd_oz" /> / oz</p>}
-        <p class="chg-line text-sm font-bold tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
+        {c.usd && <p class="text-xs text-muted tabular-nums text-right" dir="ltr">$<Price k="spot_usd_oz" /> / oz</p>}
+        <p class="chg-line text-sm font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
           <span class="chg-arrow" aria-hidden="true"></span>
           <span data-chg-abs={c.k} dir="ltr" class="inline-block min-w-[4.75rem] text-center">—</span>
           <span dir="ltr" class="inline-block min-w-[4.25rem] text-center">(<span data-chg-pct={c.k}>—</span>)</span>
         </p>
-        <p class="text-xs text-gray-500 tabular-nums">أمس: <span data-chg-yday={c.k} dir="ltr">—</span></p>
+        <p class="text-xs text-muted tabular-nums">أمس: <span data-chg-yday={c.k} dir="ltr">—</span></p>
       </li>
     ))}
   </ul>
 
-  <div class="chg-notes grid px-4 md:px-6 py-2.5 bg-gray-50 border-t border-gray-100 text-xs text-gray-600 leading-relaxed">
+  <div class="chg-notes grid px-4 md:px-6 py-2.5 bg-canvas border-t border-line text-xs text-muted leading-relaxed">
     <p data-chg-note hidden>
       سعر أمس = آخر سعر سجّله الموقع يوم <span data-chg-ydate class="font-semibold">—</span> الساعة <span data-chg-yclock class="tabular-nums">—</span> بتوقيت الرياض. التغيّر محسوب على سعر شراء الجرام (بدون مصنعية) وسعر الأونصة بالريال.
     </p>
@@ -55,12 +55,14 @@ const cards = [
      display), so swapping them never changes the block height. */
   .chg-notes > p { grid-area: 1 / 1; }
   .chg-notes > p[hidden] { display: block; visibility: hidden; }
-  .chg-arrow { display: inline-block; width: 0.9em; font-size: 0.75em; line-height: 1; }
-  .chg-card[data-dir='up'] .chg-line { color: #047857; }
-  .chg-card[data-dir='down'] .chg-line { color: #b91c1c; }
+  /* Direction marker drawn in CSS (no glyphs). Muted success/danger for up/down only. */
+  .chg-arrow { display: inline-block; width: 0.9em; height: 0.5em; vertical-align: 0.1em; }
+  .chg-card[data-dir='up'] .chg-line { color: #3F6F52; }
+  .chg-card[data-dir='down'] .chg-line { color: #9F3A32; }
   .chg-card[data-dir='flat'] .chg-line,
-  .chg-card[data-dir='none'] .chg-line { color: #6b7280; }
-  .chg-card[data-dir='up'] .chg-arrow::before { content: '▲'; }
-  .chg-card[data-dir='down'] .chg-arrow::before { content: '▼'; }
-  .chg-card[data-dir='flat'] .chg-arrow::before { content: '■'; }
+  .chg-card[data-dir='none'] .chg-line { color: #57534E; }
+  .chg-card .chg-arrow::before { content: ''; display: block; margin-inline: auto; width: 0; height: 0; }
+  .chg-card[data-dir='up'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-bottom: 0.45em solid currentColor; }
+  .chg-card[data-dir='down'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-top: 0.45em solid currentColor; }
+  .chg-card[data-dir='flat'] .chg-arrow::before { width: 0.55em; height: 0.12em; margin-top: 0.2em; background: currentColor; }
 </style>

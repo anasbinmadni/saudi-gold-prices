@@ -4,8 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const svg = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8');
-// Navy rounded background so the gold mark stays visible on any tab bar.
-const withBg = svg.replace('>', '><rect width="24" height="24" rx="5" fill="#0b1f3a"/>', 1);
+// Light canvas tile (#FAFAF9) behind the ingot so the PNG/ICO set reads on dark tab bars
+// and iOS home screens (which fill transparency with black). favicon.svg stays transparent.
+const withBg = svg.replace('>', '><rect width="32" height="32" rx="6" fill="#FAFAF9"/>', 1);
 const buf = Buffer.from(withBg);
 
 async function png(size) {

@@ -1,9 +1,11 @@
 ---
-// Mini price bar (21k / 24k + update time). Fixed to the bottom of the viewport, so it
-// is out of the layout flow (no CLS); slides in only after the first-screen price answer
-// (#instant-answer) has scrolled away, and hides again over the footer.
+// Mini price bar (21k first, 24k + update time). Fixed to the bottom of the viewport, so it
+// is out of the layout flow (no CLS); slides in only after the first-screen price matrix
+// (#hero-prices, else #instant-answer) has scrolled away, and hides again over the footer.
 // Its cells use the same data-p / data-gold-clock hooks as the rest of the page.
+// Layout.astro adds matching body bottom padding on phones so it never covers content.
 import Price from './Price.astro';
+import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatRiyadhTime } from '../lib/prices.js';
 
@@ -14,29 +16,33 @@ const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
 const snap = await getSnapshot();
 const T = isEn
-  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/gram' }
+  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/g' }
   : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام' };
 ---
 
 <div id="sticky-price-bar" class="fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
-  <a href="#instant-answer" class="block max-w-3xl mx-auto bg-white/95 backdrop-blur border-t border-x border-gray-200 sm:rounded-t-xl shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-    <span class="flex items-center justify-between gap-2 text-gray-900 tabular-nums whitespace-nowrap">
-      <span class="flex items-baseline gap-1">
-        <span class="text-xs text-gray-600 font-semibold">{T.k21}</span>
-        <span class="text-base font-extrabold text-emerald-800"><Price k="21K.gram_buy" /></span>
+  <a href="#hero-prices" class="block max-w-content mx-auto bg-surface/95 backdrop-blur border-t border-line sm:border-x sm:rounded-t-lg shadow-[0_-1px_6px_rgba(28,25,23,0.06)] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <span class="flex items-center justify-between gap-3 text-ink tabular-nums whitespace-nowrap min-h-[2.5rem]">
+      <span class="flex items-baseline gap-1.5">
+        <span class="text-xs font-semibold text-accent">{T.k21}</span>
+        <span class="text-lg font-semibold"><Price k="21K.gram_buy" /></span>
+        <span class="text-[11px] text-muted">{T.unit}</span>
       </span>
-      <span class="flex items-baseline gap-1">
-        <span class="text-xs text-gray-600 font-semibold">{T.k24}</span>
-        <span class="text-base font-extrabold text-emerald-800"><Price k="24K.gram_buy" /></span>
+      <span class="hidden min-[380px]:flex items-baseline gap-1.5">
+        <span class="text-xs text-muted">{T.k24}</span>
+        <span class="text-sm font-medium"><Price k="24K.gram_buy" /></span>
       </span>
-      <span class="text-[11px] text-gray-500">{T.unit} · <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—'}</span></span>
+      <span class="flex items-center gap-1 text-[11px] text-muted">
+        <Icon name="clock" size={14} />
+        <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—'}</span>
+      </span>
     </span>
   </a>
 </div>
 
 <script>
   const bar = document.getElementById('sticky-price-bar');
-  const hero = document.getElementById('instant-answer');
+  const hero = document.getElementById('hero-prices') || document.getElementById('instant-answer');
   const footer = document.querySelector('footer');
   if (bar && hero && 'IntersectionObserver' in window) {
     let heroVisible = true;

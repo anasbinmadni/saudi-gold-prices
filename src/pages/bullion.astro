@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
@@ -54,23 +55,23 @@ const bullions = [
 >
   <Breadcrumb currentPage="السبائك والجنيهات" />
 
-  <div class="max-w-7xl mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
       
       <LiveTimeBadge text="آخر تحديث لأسعار السبائك:" />
 
-      <h1 class="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+      <h1 class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">
         أسعار سبائك الذهب والجنيهات في السعودية
       </h1>
       
       <!-- Ali Abdaal Style Highlights -->
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        تُعد سبائك الذهب عيار 24 (بنقاء 99.9%) الملاذ الآمن والأفضل للاستثمار، حيث تتميز بكونها <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">معفاة تماماً من ضريبة القيمة المضافة (VAT)</span> في السعودية. تجد أدناه أسعار سبائك الذهب اليوم لجميع الأوزان ابتداءً من جرام واحد وحتى سبيكة الكيلو.
+        تُعد سبائك الذهب عيار 24 (بنقاء 99.9%) الملاذ الآمن والأفضل للاستثمار، حيث تتميز بكونها <span class="font-semibold text-ink">معفاة تماماً من ضريبة القيمة المضافة (VAT)</span> في السعودية. تجد أدناه أسعار سبائك الذهب اليوم لجميع الأوزان ابتداءً من جرام واحد وحتى سبيكة الكيلو.
       </p>
 
       <!-- Source Citation (E-E-A-T) -->
       <p class="text-xs text-gray-500 flex items-center gap-1">
-        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
         <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
       </p>
     </header>
@@ -83,17 +84,17 @@ const bullions = [
         <AdBanner />
 
         <!-- Bullion Live Rates Table -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div class="px-4 md:px-6 py-4 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-bold text-base md:text-lg text-gray-800 flex items-center gap-2">
-              <span>🪙</span> جدول أسعار السبائك والجنيهات (تحديث مباشر)
+        <section class="bg-surface rounded-lg border border-line overflow-hidden">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+            <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+              <Icon name="coins" class="text-accent" /> جدول أسعار السبائك والجنيهات (تحديث مباشر)
             </h2>
-            <span class="text-xs font-semibold text-emerald-900 bg-emerald-100 px-2 py-1 rounded shadow-sm border border-emerald-200">السبائك عيار 24 معفاة من الضريبة</span>
+            <span class="text-xs font-semibold text-ink px-2 py-1 rounded border border-line">السبائك عيار 24 معفاة من الضريبة</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-right border-collapse">
               <thead>
-                <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
+                <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
                   <th class="py-3 px-2 md:px-4 align-bottom">الصنف والوزن</th>
                   <th class="py-3 px-2 md:px-4 align-bottom">السعر التقديري للمستهلك (SAR)</th>
                   <th class="py-3 px-2 md:px-4 align-bottom">درجة النقاء</th>
@@ -101,9 +102,9 @@ const bullions = [
               </thead>
               <tbody id="bullion-table-body" class="divide-y divide-gray-200 text-sm">
                 {bullions.map((b) => (
-                  <tr class:list={['hover:bg-amber-50/40 transition-colors', b.hl && 'bg-emerald-50/30', b.sep && 'border-t-2 border-gray-200']}>
+                  <tr class:list={['hover:bg-canvas transition-colors', b.hl && 'bg-accent-soft', b.sep && 'border-t-2 border-gray-200']}>
                     <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{b.item}</td>
-                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> ر.س</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> <span class="text-xs text-muted">ر.س</span></td>
                     <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-600 font-medium whitespace-nowrap">{b.purity}</td>
                   </tr>
                 ))}
@@ -119,32 +120,32 @@ const bullions = [
 
 
         <!-- AEO SEO Content Block (Ali Abdaal Style) -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-6 border-r-4 border-emerald-500 pr-3">دليل الاستثمار في السبائك بالسعودية</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">دليل الاستثمار في السبائك بالسعودية</h2>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>🛡️</span> الإعفاء الضريبي للسبائك
+                <Icon name="shield-check" class="text-accent" /> الإعفاء الضريبي للسبائك
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                وفقاً لهيئة الزكاة والضريبة والجمارك في السعودية، فإن الذهب المخصص للاستثمار (الذي لا تقل نسبة نقائه عن <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">99%</span> والقابل للتداول في الأسواق) يخضع لنسبة الصفر في ضريبة القيمة المضافة. هذا يشمل جميع سبائك عيار 24، أما الجنيه الذهب فمن عيار 21 وتجد سعره في <a href="/21-karat/" class="font-semibold text-gold-700 hover:underline">سعر الذهب عيار 21 اليوم</a>.
+                وفقاً لهيئة الزكاة والضريبة والجمارك في السعودية، فإن الذهب المخصص للاستثمار (الذي لا تقل نسبة نقائه عن <span class="font-semibold text-ink">99%</span> والقابل للتداول في الأسواق) يخضع لنسبة الصفر في ضريبة القيمة المضافة. هذا يشمل جميع سبائك عيار 24، أما الجنيه الذهب فمن عيار 21 وتجد سعره في <a href="/21-karat/" class="font-semibold text-accent hover:underline">سعر الذهب عيار 21 اليوم</a>.
               </p>
             </div>
             <div>
               <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>⚖️</span> أفضل أوزان السبائك للاستثمار
+                <Icon name="scale" class="text-accent" /> أفضل أوزان السبائك للاستثمار
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                يُنصح المستثمرون بشراء سبائك بوزن <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">50 جرام إلى 100 جرام</span> (أو الأونصة 31.1 جرام). كلما زاد وزن السبيكة، انخفضت تكلفة مصنعيتها (أجرة السك) للجرام الواحد، مما يعظم من أرباحك عند البيع مقارنة بسبائك 1 جرام الصغيرة. وعند البيع يدفع المحل سعر البيع للجرام، وهو أقل من سعر الشراء (راجع <a href="/used-gold/" class="font-semibold text-gold-700 hover:underline">سعر بيع الذهب المستعمل والسبائك</a>)، ولا تنسَ أن مدخراتك من السبائك تدخل في <a href="/zakat-calculator/" class="font-semibold text-gold-700 hover:underline">حاسبة زكاة الذهب</a> إذا بلغت النصاب.
+                يُنصح المستثمرون بشراء سبائك بوزن <span class="font-semibold text-ink">50 جرام إلى 100 جرام</span> (أو الأونصة 31.1 جرام). كلما زاد وزن السبيكة، انخفضت تكلفة مصنعيتها (أجرة السك) للجرام الواحد، مما يعظم من أرباحك عند البيع مقارنة بسبائك 1 جرام الصغيرة. وعند البيع يدفع المحل سعر البيع للجرام، وهو أقل من سعر الشراء (راجع <a href="/used-gold/" class="font-semibold text-accent hover:underline">سعر بيع الذهب المستعمل والسبائك</a>)، ولا تنسَ أن مدخراتك من السبائك تدخل في <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline">حاسبة زكاة الذهب</a> إذا بلغت النصاب.
               </p>
             </div>
           </div>
         </section>
 
         <!-- New Thick Content: Weight Comparison -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
-          <h2 class="text-lg font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">مقارنة أوزان السبائك (المصنعية والسيولة)</h2>
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">مقارنة أوزان السبائك (المصنعية والسيولة)</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-right text-sm">
               <thead class="bg-gray-50 border-b border-gray-200 text-gray-700">
@@ -158,26 +159,26 @@ const bullions = [
               <tbody class="divide-y divide-gray-100 text-gray-600">
                 <tr>
                   <td class="py-3 px-4 font-bold text-gray-900">1 إلى 5 جرام</td>
-                  <td class="py-3 px-4 text-red-600 font-medium">مرتفعة نسبياً</td>
+                  <td class="py-3 px-4 text-ink font-medium">مرتفعة نسبياً</td>
                   <td class="py-3 px-4">سهلة جداً</td>
                   <td class="py-3 px-4">جيد للهدايا والادخار البسيط</td>
                 </tr>
                 <tr>
                   <td class="py-3 px-4 font-bold text-gray-900">10 إلى 31.1 جرام (أونصة)</td>
-                  <td class="py-3 px-4 text-amber-600 font-medium">متوسطة ومقبولة</td>
+                  <td class="py-3 px-4 text-accent font-medium">متوسطة ومقبولة</td>
                   <td class="py-3 px-4">سهلة جداً</td>
-                  <td class="py-3 px-4 font-bold text-emerald-700 bg-emerald-50">ممتاز للمستثمر المتوسط</td>
+                  <td class="py-3 px-4 font-bold text-ink bg-surface">ممتاز للمستثمر المتوسط</td>
                 </tr>
                 <tr>
                   <td class="py-3 px-4 font-bold text-gray-900">50 إلى 100 جرام</td>
-                  <td class="py-3 px-4 text-emerald-600 font-medium">منخفضة وممتازة</td>
+                  <td class="py-3 px-4 text-ink font-medium">منخفضة وممتازة</td>
                   <td class="py-3 px-4">سهلة</td>
-                  <td class="py-3 px-4 font-bold text-emerald-700 bg-emerald-50">الخيار الاحترافي الأفضل</td>
+                  <td class="py-3 px-4 font-bold text-ink bg-surface">الخيار الاحترافي الأفضل</td>
                 </tr>
                 <tr>
                   <td class="py-3 px-4 font-bold text-gray-900">1 كيلو (1000 جرام)</td>
-                  <td class="py-3 px-4 text-emerald-600 font-bold">الأقل على الإطلاق</td>
-                  <td class="py-3 px-4 text-amber-700">تتطلب سيولة عالية من المشتري</td>
+                  <td class="py-3 px-4 text-ink font-bold">الأقل على الإطلاق</td>
+                  <td class="py-3 px-4 text-accent">تتطلب سيولة عالية من المشتري</td>
                   <td class="py-3 px-4">لكبار المستثمرين والمؤسسات</td>
                 </tr>
               </tbody>
@@ -190,14 +191,14 @@ const bullions = [
 
         <!-- Specific FAQ for Bullions -->
         <section class="mb-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 border-r-4 border-amber-500 pr-3">أسئلة شائعة حول سبائك وجنيهات الذهب</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة شائعة حول سبائك وجنيهات الذهب</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
-              <details class="group bg-white border border-gray-200 rounded-lg shadow-sm open:shadow-md transition-all">
+              <details class="group bg-surface border border-line rounded-lg">
                 <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
                   <span>{faq.question}</span>
-                  <span class="transition group-open:rotate-180 text-amber-500">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
                   </span>
                 </summary>
                 <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
@@ -215,9 +216,9 @@ const bullions = [
         <div class="sticky top-24">
           
           <!-- Call to Action Widget -->
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6 text-center">
-             <h3 class="font-bold text-gray-900 mb-3 text-lg">⚖️ احسب زكاة مدخراتك</h3>
-             <a href="/zakat-calculator/" class="block w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+             <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />احسب زكاة مدخراتك</h3>
+             <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
                استخدم حاسبة الزكاة الذكية
              </a>
           </div>

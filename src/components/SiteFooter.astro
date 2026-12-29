@@ -1,135 +1,102 @@
 ---
 // Site footer. Arabic (default) on every page; English wording on /en/ only.
 import { VAT_RATE } from '../lib/siteFacts.js';
+import BrandMark from './BrandMark.astro';
 export interface Props {
   lang?: 'ar' | 'en';
 }
 const { lang = 'ar' } = Astro.props;
 const year = new Date().getFullYear();
 const vatPct = Math.round(VAT_RATE * 100);
-const enLinks = [
-  { href: '/en/', text: 'Gold rate in Saudi Arabia today' },
-  { href: '/21-karat/', text: '21 karat gold price (Arabic)' },
-  { href: '/22-karat/', text: '22 karat gold price (Arabic)' },
-  { href: '/18-karat/', text: '18 karat gold price (Arabic)' },
-  { href: '/bullion/', text: 'Gold bars and gold pounds (Arabic)' },
-  { href: '/used-gold/', text: 'Used gold selling price (Arabic)' },
-  { href: '/zakat-calculator/', text: 'Gold zakat calculator (Arabic)' },
-];
-const enTrust = [
-  { href: '/about/', text: 'About and methodology' },
-  { href: '/contact/', text: 'Contact' },
-  { href: '/privacy-policy/', text: 'Privacy policy' },
-  { href: '/disclaimer/', text: 'Disclaimer' },
-];
+const isEn = lang === 'en';
+
+const T = isEn
+  ? {
+      brand: 'Saudi Gold Rates',
+      about: `An independent website showing live indicative gold prices in Saudi Arabia. Prices are calculated automatically from the international spot gold price, with notes on ${vatPct}% VAT and the zero rating of investment gold.`,
+      dev: 'Developed by',
+      col1: 'Gold prices',
+      links: [
+        { href: '/en/', text: 'Gold rate in Saudi Arabia today' },
+        { href: '/21-karat/', text: '21 karat gold price (Arabic)' },
+        { href: '/22-karat/', text: '22 karat gold price (Arabic)' },
+        { href: '/18-karat/', text: '18 karat gold price (Arabic)' },
+        { href: '/bullion/', text: 'Gold bars and gold pounds (Arabic)' },
+        { href: '/used-gold/', text: 'Used gold selling price (Arabic)' },
+        { href: '/zakat-calculator/', text: 'Gold zakat calculator (Arabic)' },
+      ],
+      col2: 'Transparency',
+      trust: [
+        { href: '/about/', text: 'About and methodology' },
+        { href: '/contact/', text: 'Contact' },
+        { href: '/privacy-policy/', text: 'Privacy policy' },
+        { href: '/disclaimer/', text: 'Disclaimer' },
+        { href: '/', text: 'أسعار الذهب اليوم في السعودية (العربية)', hreflang: 'ar', lang: 'ar' },
+      ],
+      discLabel: 'Disclaimer:',
+      disc: 'The prices shown are indicative market prices for raw gold based on the international spot price and do not include making charges. This website is a data tool; it does not buy or sell gold, and the information is provided for general information only, not as financial advice.',
+      rights: 'All rights reserved.',
+    }
+  : {
+      brand: 'أسعار الذهب السعودية',
+      about: 'منصة تقنية مستقلة تقدم أسعار الذهب المباشرة في المملكة العربية السعودية. تُحسب الأسعار تلقائياً من سعر أونصة الذهب العالمي، مع توضيح ضريبة القيمة المضافة 15% وإعفاء الذهب الاستثماري.',
+      dev: 'تم التطوير بواسطة',
+      col1: 'أقسام الموقع',
+      links: [
+        { href: '/', text: 'أسعار الذهب المباشرة' },
+        { href: '/21-karat/', text: 'سعر الذهب عيار 21' },
+        { href: '/22-karat/', text: 'سعر الذهب عيار 22 (الخليجي)' },
+        { href: '/18-karat/', text: 'سعر الذهب عيار 18 (المشغولات)' },
+        { href: '/bullion/', text: 'أسعار السبائك والجنيهات' },
+        { href: '/used-gold/', text: 'سعر بيع الذهب (الكسر)' },
+        { href: '/zakat-calculator/', text: 'حاسبة زكاة الذهب' },
+      ],
+      col2: 'معلومات هامة (الشفافية)',
+      trust: [
+        { href: '/about/', text: 'من نحن (عن المنصة)' },
+        { href: '/contact/', text: 'تواصل معنا والدعم الفني' },
+        { href: '/privacy-policy/', text: 'سياسة الخصوصية' },
+        { href: '/disclaimer/', text: 'إخلاء المسؤولية' },
+      ],
+      discLabel: 'إخلاء مسؤولية:',
+      disc: 'الأسعار المعروضة هي مؤشر لأسعار السوق (الذهب الخام) بناءً على الشاشة العالمية، ولا تشمل أجور المصنعية. الموقع أداة تقنية لعرض البيانات ولا يبيع أو يشتري الذهب، كما أن البيانات مقدمة لأغراض معلوماتية فقط وليست استشارة مالية.',
+      rights: 'جميع الحقوق محفوظة.',
+    };
 ---
-{lang === 'en' ? (
-<footer class="bg-gray-900 text-gray-300 py-12 mt-16 border-t-4 border-amber-500">
-  <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-10">
+<footer class="bg-surface border-t border-line text-muted mt-16">
+  <div class="max-w-content mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
     <div class="md:col-span-5">
-      <h3 class="text-white font-bold text-xl mb-4 flex items-center gap-2">
-        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
-        Saudi Gold Rates
-      </h3>
-      <p class="text-sm leading-relaxed text-gray-400 mb-5">
-        An independent website showing live indicative gold prices in Saudi Arabia. Prices are calculated automatically from the international spot gold price, with notes on {vatPct}% VAT and the zero rating of investment gold.
+      <p class="flex items-center gap-2 text-ink font-bold text-lg mb-3">
+        <BrandMark size={22} />
+        {T.brand}
       </p>
-      <div class="inline-block bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-400 font-medium m-0">
-          Developed by <strong class="text-white font-bold tracking-wide">Abraaj Growth Labs</strong>
-        </p>
-      </div>
+      <p class="text-sm leading-relaxed mb-4">{T.about}</p>
+      <p class="text-xs">{T.dev} <strong class="text-ink font-semibold">Abraaj Growth Labs</strong></p>
     </div>
 
     <div class="md:col-span-4">
-      <h3 class="text-white font-bold text-lg mb-5 border-l-2 border-amber-500 pl-2">Gold prices</h3>
-      <ul class="space-y-3 text-sm">
-        {enLinks.map((l) => (
-          <li><a href={l.href} class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> {l.text}</a></li>
+      <h3 class="text-ink font-semibold text-sm mb-4">{T.col1}</h3>
+      <ul class="space-y-2.5 text-sm">
+        {T.links.map((l) => (
+          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}</a></li>
         ))}
       </ul>
     </div>
 
     <div class="md:col-span-3">
-      <h3 class="text-white font-bold text-lg mb-5 border-l-2 border-amber-500 pl-2">Transparency</h3>
-      <ul class="space-y-3 text-sm text-gray-400">
-        {enTrust.map((l) => (
-          <li><a href={l.href} class="hover:text-white transition flex items-center gap-2"><span class="text-amber-500 font-bold">✓</span> {l.text}</a></li>
+      <h3 class="text-ink font-semibold text-sm mb-4">{T.col2}</h3>
+      <ul class="space-y-2.5 text-sm">
+        {T.trust.map((l: any) => (
+          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.text}</a></li>
         ))}
-        <li><a href="/" hreflang="ar" lang="ar" class="hover:text-white transition flex items-center gap-2"><span class="text-amber-500 font-bold">✓</span> أسعار الذهب اليوم في السعودية (العربية)</a></li>
       </ul>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-6 text-xs text-gray-500 leading-relaxed">
-    <div class="text-center md:text-left max-w-3xl">
-      <strong class="text-gray-400">Disclaimer:</strong> The prices shown are indicative market prices for raw gold based on the international spot price and do not include making charges. This website is a data tool; it does not buy or sell gold, and the information is provided for general information only, not as financial advice.
-    </div>
-    <div class="text-center md:text-right whitespace-nowrap bg-gray-900 px-2 py-1 rounded">
-      &copy; {year}{" "}<span class="font-bold text-gray-300">Abraaj Growth Labs</span>.<br> All rights reserved.
+  <div class="border-t border-line">
+    <div class="max-w-content mx-auto px-4 py-6 flex flex-col md:flex-row justify-between gap-4 text-xs leading-relaxed">
+      <p class="max-w-3xl"><strong class="text-ink font-semibold">{T.discLabel}</strong> {T.disc}</p>
+      <p class="shrink-0">&copy; {year}{" "}<span class="text-ink font-semibold">Abraaj Growth Labs</span>. {T.rights}</p>
     </div>
   </div>
 </footer>
-) : (
-
-<footer class="bg-gray-900 text-gray-300 py-12 mt-16 border-t-4 border-amber-500">
-  <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-10">
-    
-    <!-- Brand & E-E-A-T Section -->
-    <div class="md:col-span-5">
-      <h3 class="text-white font-bold text-xl mb-4 flex items-center gap-2">
-        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
-        أسعار الذهب السعودية
-      </h3>
-      <p class="text-sm leading-relaxed text-gray-400 mb-5 pr-1">
-        منصة تقنية مستقلة تقدم أسعار الذهب المباشرة في المملكة العربية السعودية. تُحسب الأسعار تلقائياً من سعر أونصة الذهب العالمي، مع توضيح ضريبة القيمة المضافة 15% وإعفاء الذهب الاستثماري.
-      </p>
-      <div class="inline-block bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-400 font-medium m-0">
-          تم التطوير بواسطة <strong class="text-white font-bold tracking-wide">Abraaj Growth Labs</strong>
-        </p>
-      </div>
-    </div>
-
-    <!-- Quick Links -->
-    <div class="md:col-span-3 md:pr-4">
-      <h3 class="text-white font-bold text-lg mb-5 border-r-2 border-amber-500 pr-2">أقسام الموقع</h3>
-      <ul class="space-y-3 text-sm">
-        <li><a href="/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> أسعار الذهب المباشرة</a></li>
-        <li><a href="/21-karat/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> سعر الذهب عيار 21</a></li>
-        <li><a href="/22-karat/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> سعر الذهب عيار 22 (الخليجي)</a></li>
-        <li><a href="/18-karat/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> سعر الذهب عيار 18 (المشغولات)</a></li>
-        <li><a href="/bullion/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> أسعار السبائك والجنيهات</a></li>
-        <li><a href="/used-gold/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> سعر بيع الذهب (الكسر)</a></li>
-        <li><a href="/zakat-calculator/" class="hover:text-amber-500 transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> حاسبة زكاة الذهب</a></li>
-      </ul>
-    </div>
-
-    <!-- Legal & Trust Links -->
-    <div class="md:col-span-4 md:pr-4">
-      <h3 class="text-white font-bold text-lg mb-5 border-r-2 border-amber-500 pr-2">معلومات هامة (الشفافية)</h3>
-      <ul class="space-y-3 text-sm text-gray-400">
-        <li><a href="/about/" class="hover:text-white transition flex items-center gap-2"><span class="text-amber-500 font-bold">✓</span> من نحن (عن المنصة)</a></li>
-        <li><a href="/contact/" class="hover:text-white transition flex items-center gap-2"><span class="text-amber-500 font-bold">✓</span> تواصل معنا والدعم الفني</a></li>
-        <li><a href="/privacy-policy/" class="hover:text-white transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> سياسة الخصوصية</a></li>
-        <li><a href="/disclaimer/" class="hover:text-white transition flex items-center gap-2"><span class="text-gray-600 text-xs">■</span> إخلاء المسؤولية</a></li>
-      </ul>
-    </div>
-
-  </div>
-
-  <!-- Copyright & Disclaimer Bottom -->
-  <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-6 text-xs text-gray-500 leading-relaxed">
-    <div class="text-center md:text-right max-w-3xl">
-      <strong class="text-gray-400">إخلاء مسؤولية:</strong> الأسعار المعروضة هي مؤشر لأسعار السوق (الذهب الخام) بناءً على الشاشة العالمية، ولا تشمل أجور المصنعية. الموقع أداة تقنية لعرض البيانات ولا يبيع أو يشتري الذهب، كما أن البيانات مقدمة لأغراض معلوماتية فقط وليست استشارة مالية.
-    </div>
-    <div class="text-center md:text-left whitespace-nowrap bg-gray-900 px-2 py-1 rounded">
-      &copy; {year}{" "}<span class="font-bold text-gray-300">Abraaj Growth Labs</span>.<br> جميع الحقوق محفوظة.
-    </div>
-  </div>
-</footer>
-)}

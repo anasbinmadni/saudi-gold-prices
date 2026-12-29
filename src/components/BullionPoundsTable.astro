@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // src/components/BullionPoundsTable.astro
 // Values come from the build-time snapshot and are refreshed in place by live-prices.js.
 import Price from './Price.astro';
@@ -11,17 +12,17 @@ const bullions = [
 ];
 ---
 
-<section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-  <div class="px-4 md:px-6 py-4 border-b border-gray-200 bg-amber-50/50 flex flex-wrap justify-between items-center gap-2">
-    <h2 class="font-bold text-base md:text-lg text-gray-800 flex items-center gap-2">
-      <span>🪙</span> لمحة: سعر الجنيه الذهب والسبائك اليوم
+<section class="bg-surface rounded-lg border border-line overflow-hidden">
+  <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+    <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+      <Icon name="coins" class="text-accent" /> لمحة: سعر الجنيه الذهب والسبائك اليوم
     </h2>
-    <span class="text-xs text-emerald-800 font-bold bg-emerald-100 px-2 py-1 rounded shadow-sm border border-emerald-200">السبائك عيار 24 معفاة من الضريبة</span>
+    <span class="text-xs text-muted">السبائك عيار 24 معفاة من الضريبة</span>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-right border-collapse">
       <thead>
-        <tr class="bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold border-b">
+        <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
           <th class="py-3 px-2 md:px-4 align-bottom">الوزن / الصنف</th>
           <th class="py-3 px-2 md:px-4 align-bottom">السعر التقديري (SAR)</th>
           <th class="py-3 px-2 md:px-4 align-bottom">الضريبة (VAT)</th>
@@ -29,10 +30,10 @@ const bullions = [
       </thead>
       <tbody id="bullion-table-body" class="divide-y divide-gray-200 text-sm">
         {bullions.map((b) => (
-          <tr class="hover:bg-amber-50/40 transition-colors">
+          <tr class="hover:bg-canvas transition-colors">
             <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{b.item}</td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-gold-700 font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> ر.س</td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-emerald-700 font-medium text-xs md:text-sm">{b.tax}</td>
+            <td class="py-3 px-2 md:py-3.5 md:px-4 text-accent font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> <span class="text-xs text-muted">ر.س</span></td>
+            <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-medium text-xs md:text-sm">{b.tax}</td>
           </tr>
         ))}
       </tbody>
@@ -40,6 +41,6 @@ const bullions = [
   </div>
   <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs md:text-sm border-t border-gray-100">
     سبائك 1 و5 و50 جرام والأونصة والكيلو:
-    <a href="/bullion/" class="font-semibold text-gold-700 hover:underline">جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً ←</a>
+    <a href="/bullion/" class="inline-flex items-center gap-1 font-semibold text-accent hover:underline">جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً <Icon name="arrow-left" size={16} /></a>
   </div>
 </section>
