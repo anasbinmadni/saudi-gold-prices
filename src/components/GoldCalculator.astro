@@ -39,7 +39,7 @@ const T = lang === 'en' ? {
 ---
 <section class="bg-surface rounded-lg border border-line p-4 sm:p-6" id="calculator" data-gold-consumer data-rate24={rate24 ?? ''}>
   <div class="border-b border-line pb-4 mb-6">
-    <h2 class="text-lg md:text-xl font-semibold text-ink flex items-center gap-2">
+    <h2 class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
       <Icon name="calculator" class="text-accent" /> {T.title}
     </h2>
     <p class="text-sm text-muted mt-1">
@@ -104,6 +104,9 @@ const T = lang === 'en' ? {
   const calcRoot = document.getElementById('calculator');
   let baseRate24K = parseFloat(calcRoot?.dataset.rate24 || '') || 0;
   const karatRatios = { '24': 1, '22': 22/24, '21': 21/24, '18': 18/24 };
+  // Display only: thousand separators + 2 decimals, Latin digits (e.g. 4,664.89). Values unchanged.
+  const numFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n) => numFmt.format(n);
   const out = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
 
   function calculateGold() {
@@ -122,10 +125,10 @@ const T = lang === 'en' ? {
     const taxTotal = (VAT_ON_FULL_INVOICE ? rawGoldTotal + makingTotal : makingTotal) * VAT_RATE;
     const grandTotal = rawGoldTotal + makingTotal + taxTotal;
 
-    out('res-gold-val', rawGoldTotal.toFixed(2));
-    out('res-making-val', makingTotal.toFixed(2));
-    out('res-tax-val', taxTotal.toFixed(2));
-    out('res-total-val', grandTotal.toFixed(2));
+    out('res-gold-val', fmt(rawGoldTotal));
+    out('res-making-val', fmt(makingTotal));
+    out('res-tax-val', fmt(taxTotal));
+    out('res-total-val', fmt(grandTotal));
   }
 
   ['calc-karat', 'calc-weight', 'calc-making'].forEach(id => {

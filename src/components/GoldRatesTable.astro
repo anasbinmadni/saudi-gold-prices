@@ -19,7 +19,7 @@ const K14 = 14 / 24;
 
 <section class="bg-surface rounded-lg border border-line overflow-hidden">
   <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-    <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+    <h2 class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
       <Icon name="table" class="text-accent" /> أسعار جرام الذهب في محلات الصاغة (بدون مصنعية)
     </h2>
     <span class="text-xs text-muted">العملة: ريال سعودي</span>
@@ -31,7 +31,7 @@ const K14 = 14 / 24;
           <th class="py-3 px-2 md:px-4 align-bottom">العيار والنقاء</th>
           <th class="py-3 px-2 md:px-4 align-bottom">سعر الشراء من المحل (جديد خام)</th>
           <th class="py-3 px-2 md:px-4 align-bottom">سعر البيع للمحل (مستعمل)</th>
-          <th class="py-3 px-2 md:px-4 align-bottom">السعر بالدولار ($)</th>
+          <th class="hidden sm:table-cell py-3 px-2 md:px-4 align-bottom">السعر بالدولار ($)</th>
         </tr>
       </thead>
       <tbody id="rates-table-body" class="divide-y divide-line text-sm">
@@ -40,31 +40,31 @@ const K14 = 14 / 24;
             <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.carat}</td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_buy`} /> <span class="text-xs text-muted">ر.س</span></td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_sell`} /> <span class="text-xs text-muted">ر.س</span></td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">$<Price k={`${row.key}.usd`} /></td>
+            <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k={`${row.key}.usd`} /></td>
           </tr>
         ))}
         <tr class="border-b border-line hover:bg-canvas transition-colors">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">عيار 14 (نقاء 58.3%)</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="24K.gram_buy" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k="24K.gram_sell" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">$<Price k="24K.usd" m={K14} /></td>
+          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k="24K.usd" m={K14} /></td>
         </tr>
         <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">تولة الذهب (11.66 جرام)</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">-</td>
+          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">-</td>
         </tr>
         <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
           <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">أوقية / أونصة الذهب</td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">ر.س</span></td>
           <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap" dir="ltr">$<Price k="spot_usd_oz" /></td>
+          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k="spot_usd_oz" /></td>
         </tr>
       </tbody>
     </table>
   </div>
-  <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+  <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs text-muted border-t border-gray-100 leading-relaxed">
     * سعر الشراء هو سعر جرام الذهب الخام عند الشراء من المحل، ويضاف عليه <span class="font-semibold text-gray-700">مصنعية ({MAKING_RANGE_AR})</span> حسب التصميم ثم ضريبة القيمة المضافة 15% على الإجمالي. سعر البيع هو السعر الصافي التقريبي لبيع ذهبك المستعمل. السعران تقديريان محسوبان من سعر الأونصة العالمي، وقد يختلف سعر المحل الفعلي. عيار 14 محسوب بنفس طريقة النقاء (سعر عيار 24 × 14 ÷ 24).
   </div>
 </section>

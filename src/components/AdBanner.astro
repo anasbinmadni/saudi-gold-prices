@@ -1,17 +1,18 @@
 ---
 // src/components/AdBanner.astro
+// Ad slot placeholder. AdSense is not live yet, so this renders a hidden, zero-size
+// div: no blank gaps between sections and no empty sidebar column.
+// When AdSense is live: return the sized slot here again (vertical = min-h-[600px],
+// horizontal = min-h-[90px]) with the <ins class="adsbygoogle"> unit inside it.
 export interface Props {
   variant?: 'horizontal' | 'vertical';
   className?: string;
 }
 
 const { variant = 'horizontal', className = '' } = Astro.props;
-
-// Vertical (Sidebar) ke liye height 600px, Horizontal (Content) ke liye 90px
-const baseClass = variant === 'vertical' ? 'min-h-[600px] w-full' : 'min-h-[90px] w-full';
 ---
 
-<div class={`${baseClass} bg-transparent ${className}`} aria-hidden="true">
+<div hidden class={`hidden ${className}`} data-ad-slot={variant} aria-hidden="true">
   <!-- مستقبلاً: سيتم وضع كود إعلانات جوجل أدسنس هنا -->
   <!-- Future: Google AdSense Code goes here -->
 </div>

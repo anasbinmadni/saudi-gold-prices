@@ -4,6 +4,7 @@
 // (#hero-prices, else #instant-answer) has scrolled away, and hides again over the footer.
 // Its cells use the same data-p / data-gold-clock hooks as the rest of the page.
 // Layout.astro adds matching body bottom padding on phones so it never covers content.
+// Phones/tablets only (lg:hidden): on desktop the sticky header already keeps the nav in view.
 import Price from './Price.astro';
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
@@ -20,7 +21,7 @@ const T = isEn
   : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام' };
 ---
 
-<div id="sticky-price-bar" class="fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
+<div id="sticky-price-bar" class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
   <a href="#hero-prices" class="block max-w-content mx-auto bg-surface/95 backdrop-blur border-t border-line sm:border-x sm:rounded-t-lg shadow-[0_-1px_6px_rgba(28,25,23,0.06)] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
     <span class="flex items-center justify-between gap-3 text-ink tabular-nums whitespace-nowrap min-h-[2.5rem]">
       <span class="flex items-baseline gap-1.5">
