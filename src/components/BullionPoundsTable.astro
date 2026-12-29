@@ -20,7 +20,7 @@ const bullions = [
     <span class="text-xs text-muted">السبائك عيار 24 معفاة من الضريبة</span>
   </div>
   <div class="overflow-x-auto">
-    <table class="w-full text-right border-collapse">
+    <table class="w-full text-right border-collapse tabular-nums">
       <thead>
         <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
           <th class="py-3 px-2 md:px-4 align-bottom">الوزن / الصنف</th>
@@ -28,9 +28,9 @@ const bullions = [
           <th class="py-3 px-2 md:px-4 align-bottom">الضريبة (VAT)</th>
         </tr>
       </thead>
-      <tbody id="bullion-table-body" class="divide-y divide-gray-200 text-sm">
+      <tbody id="bullion-table-body" class="divide-y divide-line text-sm">
         {bullions.map((b) => (
-          <tr class="hover:bg-canvas transition-colors">
+          <tr class="border-b border-line hover:bg-canvas transition-colors">
             <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{b.item}</td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-accent font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> <span class="text-xs text-muted">ر.س</span></td>
             <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-medium text-xs md:text-sm">{b.tax}</td>

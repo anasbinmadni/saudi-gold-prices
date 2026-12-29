@@ -114,19 +114,6 @@ const links = [
           (<span class="whitespace-nowrap">$<Price k="spot_usd_oz" /></span>).
         </p>
       </div>
-
-      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
-        This page tracks the gold price in Saudi Arabia today in riyals and US dollars and refreshes when you open it. It is one indicative reference for every city in the Kingdom, including <span class="font-semibold text-ink">Riyadh, Jeddah and Dammam</span>. You can also read this page <a href="/" hreflang="ar" lang="ar" class="font-semibold text-accent hover:underline">in Arabic (أسعار الذهب اليوم في السعودية)</a>.
-      </p>
-
-      <p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
-        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
-        <span>
-          Price source: live spot gold price in US dollars per ounce, updated every {PRICE_REFRESH_MIN} minutes.
-          Conversion: ounce × {USD_SAR_PEG} SAR per dollar ÷ {TROY_OUNCE_G} grams × karat purity, with an estimated buy/sell margin of about 0.5% around the raw price.
-          Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-accent hover:underline">Calculation method (Arabic)</a>
-        </span>
-      </p>
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -142,7 +129,7 @@ const links = [
             <span class="text-xs text-muted">Currency: Saudi riyal</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse tabular-nums">
               <thead>
                 <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Karat and purity</th>
@@ -151,22 +138,22 @@ const links = [
                   <th scope="col" class="py-3 px-3 md:px-4 align-bottom">Price in USD</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200 text-sm">
+              <tbody class="divide-y divide-line text-sm">
                 {karatRows.map((r) => (
-                  <tr class="hover:bg-canvas transition-colors">
+                  <tr class="border-b border-line hover:bg-canvas transition-colors">
                     <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">{r.label}</th>
                     <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_buy`} /> <span class="text-xs text-muted">SAR</span></td>
                     <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${r.key}.gram_sell`} /> <span class="text-xs text-muted">SAR</span></td>
                     <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">$<Price k={`${r.key}.usd`} /></td>
                   </tr>
                 ))}
-                <tr class="hover:bg-canvas transition-colors bg-gray-50">
+                <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold tola (11.66 grams)</th>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-500 tabular-nums whitespace-nowrap">-</td>
                 </tr>
-                <tr class="hover:bg-canvas transition-colors bg-gray-50">
+                <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
                   <th scope="row" class="py-3 px-3 md:py-3.5 md:px-4 font-bold text-gray-900">Gold ounce (troy ounce)</th>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">SAR</span></td>
                   <td class="py-3 px-3 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
@@ -182,6 +169,22 @@ const links = [
 
         <GoldCalculator lang="en" />
 
+        <!-- About these prices: intro + price source (moved out of the header so hero -> table stays uninterrupted) -->
+        <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3">
+          <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">
+            This page tracks the gold price in Saudi Arabia today in riyals and US dollars and refreshes when you open it. It is one indicative reference for every city in the Kingdom, including <span class="font-semibold text-ink">Riyadh, Jeddah and Dammam</span>. You can also read this page <a href="/" hreflang="ar" lang="ar" class="font-semibold text-accent hover:underline">in Arabic (أسعار الذهب اليوم في السعودية)</a>.
+          </p>
+
+          <p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
+            <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
+            <span>
+              Price source: live spot gold price in US dollars per ounce, updated every {PRICE_REFRESH_MIN} minutes.
+              Conversion: ounce × {USD_SAR_PEG} SAR per dollar ÷ {TROY_OUNCE_G} grams × karat purity, with an estimated buy/sell margin of about 0.5% around the raw price.
+              Prices are indicative and a shop's actual price may differ. <a href="/about/" class="font-semibold text-accent hover:underline">Calculation method (Arabic)</a>
+            </span>
+          </p>
+        </section>
+
         <AdBanner />
 
         <!-- Cities -->
@@ -191,7 +194,7 @@ const links = [
             The raw gold rate is the same in Riyadh, Jeddah, Dammam, Makkah and every other Saudi city, because it comes from the international ounce price and the fixed riyal-dollar rate. What changes from one gold souq or shop to the next is the making charge and how the piece is priced, so the table above works as a reference for the gold rate in Riyadh today and the gold rate in Jeddah today alike.
           </p>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed">
-            Before you buy, compare the shop's price per gram with the KSA gold rate today on this page, ask for the making charge per gram separately, and keep the VAT invoice that shows weight, karat and charges.
+            Before you buy, compare the shop's price per gram with the KSA gold rate today on this page and ask for the making charge per gram separately.
           </p>
         </section>
 
@@ -264,12 +267,6 @@ const links = [
 
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
-            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />Has your gold reached the nisab?</h3>
-            <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
-              Use the free zakat calculator
-            </a>
-          </div>
           <AdBanner variant="vertical" />
         </div>
       </aside>
