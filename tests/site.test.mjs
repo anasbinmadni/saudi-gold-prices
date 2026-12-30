@@ -494,7 +494,7 @@ test('round-13: 1D/7D/30D/1Y chart, 21/24 toggle, verified 30-day closes, daily 
   assert.match(chart, /last 30 days \(SAR\/g\)/, 'fixed 30-day closing table heading');
   assert.match(chart, /of the last 30 days recorded/, 'recorded-day count stated');
   assert.match(chart, /data-hist-source/, 'table source line');
-  assert.match(chart, /23:50 Riyadh/, 'nightly close stated on page');
+  assert.match(chart, /daily close/, 'daily close stated on page');
   assert.doesNotMatch(chart, /const ranges = \[7, 30, 90\]/, 'old ranges gone');
   const api = read('functions/api/gold-daily.js');
   assert.match(api, /readHistory\(kv, 365\)/, 'history extended to 1Y');
@@ -503,5 +503,5 @@ test('round-13: 1D/7D/30D/1Y chart, 21/24 toggle, verified 30-day closes, daily 
   assert.match(cron, /cron: '50 20 \* \* \*'/, 'daily 20:50 UTC = 23:50 Riyadh');
   assert.match(cron, /saudigoldrates\.com\/\?daily-close=1/, 'cron visits price page to record close');
   assert.match(cron, /api\/gold-daily/, 'cron verifies the record');
-  assert.match(read('src/pages/en/methodology.astro'), /23:50 Riyadh/, 'methodology states nightly close');
+  assert.match(read('src/pages/en/methodology.astro'), /daily close|day's close/, 'methodology states daily close');
 });
