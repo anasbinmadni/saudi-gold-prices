@@ -242,3 +242,18 @@ test('icons: one Lucide system at stroke 1.5, no ad-hoc SVG or emoji', () => {
 test('tabular figures set at the root', () => {
   assert.match(read('src/layouts/Layout.astro'), /html, body, input, select, textarea, button, output \{ font-variant-numeric: tabular-nums; \}/);
 });
+
+test('Arabic typography: Plex Arabic everywhere, zero letter-spacing, normal font loading', () => {
+  const layout = read('src/layouts/Layout.astro');
+  // Normal stylesheet loading (media=print onload swap left Arabic in Naskh fallback).
+  assert.match(layout, /family=IBM\+Plex\+Sans\+Arabic:wght@400;500;600;700/);
+  assert.match(code('src/layouts/Layout.astro'), /<link rel="stylesheet" href=\{fontHref\} \/>/);
+  assert.doesNotMatch(code('src/layouts/Layout.astro'), /media="print"/);
+  assert.match(layout, /html\[lang='ar'\] body \{ line-height: 1\.8; \}/);
+  assert.match(layout, /html\[lang='ar'\] h1, html\[lang='ar'\] h2, html\[lang='ar'\] h3 \{ line-height: 1\.35; \}/);
+  // Letter-spacing breaks Arabic joining: hard guard must stay.
+  assert.match(layout, /html\[lang='ar'\] \*, \[lang='ar'\], \[lang='ar'\] \* \{ letter-spacing: 0 !important;/);
+  // tracking-tight only behind an English condition in shared components.
+  assert.doesNotMatch(code('src/components/PageTitle.astro'), /class="[^"]*tracking-tight/);
+  assert.doesNotMatch(code('src/components/SiteHeader.astro'), /class="[^"]*tracking-tight/);
+});

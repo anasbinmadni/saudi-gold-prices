@@ -91,7 +91,7 @@ const current = Astro.url.pathname;
     <div class="flex justify-between items-center h-14 gap-3">
       <a href={nav.home} class="flex items-center gap-2 min-w-0 min-h-[44px] text-ink hover:text-ink">
         <BrandMark size={22} />
-        <span class="text-base md:text-lg font-bold tracking-tight truncate">{nav.brand}</span>
+        <span class:list={['text-base md:text-lg font-bold truncate', isEn && 'tracking-tight']}>{nav.brand}</span>
       </a>
       <div class="flex items-center gap-1 md:gap-6 shrink-0">
         <nav class="hidden md:flex items-center gap-6" aria-label={nav.aria}>
