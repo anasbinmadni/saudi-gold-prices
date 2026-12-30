@@ -1,7 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import RelatedLinks from '../components/RelatedLinks.astro';
 import { MAKING_RANGE_AR, PRICE_REFRESH_MIN, METHOD_AR, MARGIN_AR } from '../lib/siteFacts.js';
 import { NISAB_PURE_G, ZAKAT_RATE, nisabGramsText } from '../lib/zakat.js';
 import GoldCalculator from '../components/GoldCalculator.astro';
@@ -88,8 +87,8 @@ const faqData = [
 
         <AdBanner />
 
-        <RelatedLinks current="/" heading="أسعار الذهب حسب العيار والنوع" cities={false} />
-
+        <!-- No karat/type link-card block here: it repeated the footer + drawer list verbatim.
+             City cards stay (unique to the homepage body). -->
         <CityLinks />
 
         <!-- TradingView XAU/USD chart (shared component, lazy-loaded) -->

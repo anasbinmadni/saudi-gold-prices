@@ -17,8 +17,8 @@ const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
 const snap = await getSnapshot();
 const T = isEn
-  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/g' }
-  : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام' };
+  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/g', cur: 'SAR' }
+  : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام', cur: 'ر.س' };
 ---
 
 <div id="sticky-price-bar" class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
@@ -29,9 +29,10 @@ const T = isEn
         <span class="text-base font-semibold"><Price k="21K.gram_buy" /></span>
         <span class="text-[11px] text-muted">{T.unit}</span>
       </span>
-      <span class="hidden min-[380px]:flex items-baseline gap-1.5">
+      <span class="hidden min-[400px]:flex items-baseline gap-1.5">
         <span class="text-xs text-muted">{T.k24}</span>
         <span class="text-sm font-medium"><Price k="24K.gram_buy" /></span>
+        <span class="text-[11px] text-muted">{T.cur}</span>
       </span>
       <span class="flex items-center gap-1 text-[11px] text-muted">
         <Icon name="clock" size={14} />
