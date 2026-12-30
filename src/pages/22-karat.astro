@@ -40,7 +40,7 @@ const rows22k = [
   { label: '5 جرام عيار 22', buy: ['22K.gram_buy', 5], sell: ['22K.gram_sell', 5] },
   { label: '10 جرام عيار 22', buy: ['22K.gram_buy', 10], sell: ['22K.gram_sell', 10] },
   { label: 'تولة عيار 22 (11.66 جرام)', buy: ['22K.gram_buy', TOLA_G], sell: ['22K.gram_sell', TOLA_G] },
-  { label: 'أونصة عيار 22 (31.10 جرام)', buy: ['22K.gram_buy', TROY_OUNCE_G], sell: ['22K.gram_sell', TROY_OUNCE_G], hl: true }
+  { label: 'أونصة عيار 22 (${TROY_OUNCE_G} جرام)', buy: ['22K.gram_buy', TROY_OUNCE_G], sell: ['22K.gram_sell', TROY_OUNCE_G], hl: true }
 ];
 ---
 
@@ -50,6 +50,7 @@ const rows22k = [
   faq={faqData}
   breadcrumb="سعر الذهب عيار 22"
   pricesInHtml
+  speakable
 >
   <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
@@ -58,6 +59,11 @@ const rows22k = [
       
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
         عيار 22 (ويعرف بدمغة <span class="font-bold text-gray-800">916</span>) يتميز بنقائه العالي ولونه الأصفر الغني، وهو <span class="font-semibold text-ink">الخيار الأول للمشغولات التراثية، الخليجية، والهندية الثقيلة</span>. تابع سعر الذهب عيار 22 اليوم للجرام والأوزان المختلفة <span class="font-semibold text-ink">محدثة لحظياً</span>.
+      </p>
+
+      <p id="instant-answer" class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3 tabular-nums">
+        سعر جرام عيار 22 اليوم <strong class="text-ink whitespace-nowrap"><Price k="22K.gram_buy" /> ر.س</strong> للشراء
+        و<strong class="text-ink whitespace-nowrap"><Price k="22K.gram_sell" /> ر.س</strong> عند البيع للمحل، قبل المصنعية وضريبة القيمة المضافة.
       </p>
 
       <SourceLine />

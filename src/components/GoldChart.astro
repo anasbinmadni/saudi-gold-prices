@@ -72,7 +72,8 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
   </div>
   <div class="relative w-full h-[300px] md:h-[340px]" data-chart-box data-chart-lang={lang} data-chart-now={T.now} data-chart-building={T.building}>
     <svg data-chart-svg class="absolute inset-0 w-full h-full" viewBox="0 0 720 320" preserveAspectRatio="none" dir="ltr" role="img" aria-label={T.chartAria}></svg>
-    <p data-chart-status class="absolute inset-x-4 bottom-3 text-xs text-muted tabular-nums"></p>
+    <p data-chart-status class="absolute inset-x-4 bottom-3 text-xs text-muted tabular-nums">{T.building}</p>
+    <noscript><p class="absolute inset-x-4 top-3 text-xs text-muted leading-relaxed">{isEn ? 'The interactive chart needs JavaScript; the recorded daily closing prices are in the table below.' : 'الرسم التفاعلي يحتاج إلى تفعيل الجافاسكربت؛ أسعار الإغلاق اليومية المسجلة موجودة في الجدول أدناه.'}</p></noscript>
   </div>
   <!-- Round 13: verified last-30-days closing table + period high/low from stored
        daily records only (selected karat; chart range does not change it) +

@@ -578,3 +578,33 @@ test('round-15: EN karat ad label + Arabic link, provider everywhere, alerts hon
   assert.match(calc, /browser-only reminder \(not a server alert\)/, 'reminder still honestly labelled');
   assert.doesNotMatch(calc, /serviceWorker|PushManager/, 'no half-built push code');
 });
+
+test('round-16: sitemap hreflang, publisher, peg/spread stated, AR karat parity, chart fallback', () => {
+  const cfg = read('astro.config.mjs');
+  assert.match(cfg, /i18n: \{ defaultLocale: 'ar', locales: \{ ar: 'ar', en: 'en' \} \}/, 'sitemap xhtml hreflang alternates');
+  assert.match(cfg, /zakat-calculator\/.*lang: 'ar'/s, 'zakat differing-slug pair in sitemap');
+  assert.match(cfg, /en\/zakat\/.*lang: 'en'/s, 'zakat EN in sitemap pair');
+  const layout = read('src/layouts/Layout.astro');
+  assert.match(layout, /"@type": "Organization"/, 'publisher organisation in schema');
+  assert.match(layout, /Abraaj Growth Labs/, 'publisher named');
+  assert.match(layout, /webPage\.publisher/, 'WebPage publisher linked');
+  assert.match(layout, /isEn \? "Saudi Gold Rates"/, 'EN WebSite name not Arabic');
+  assert.match(read('src/components/SiteFooter.astro'), /dev: 'Published by'/, 'EN footer publisher attribution');
+  const facts = read('src/lib/siteFacts.js');
+  assert.match(facts, /fixed peg: \$\{USD_SAR_PEG\} SAR = 1 USD/, 'USD peg stated EN');
+  assert.match(facts, /سعر الصرف الثابت/, 'USD peg stated AR');
+  assert.match(facts, /buy–sell spread is 1% of the raw price/, 'spread derivation EN');
+  assert.match(facts, /فرق الشراء والبيع \(الهامش\) = 1%/, 'spread derivation AR');
+  for (const k of [18, 21, 22, 24]) {
+    const p = read(`src/pages/${k}-karat.astro`);
+    assert.match(p, /id="instant-answer"/, `AR ${k}K instant-answer live price (EN parity)`);
+    assert.match(p, new RegExp(`<Price k="${k}K\\.gram_buy"`), `AR ${k}K live buy in answer`);
+    assert.match(p, /speakable/, `AR ${k}K speakable`);
+    assert.doesNotMatch(p, /31\.10 جرام/, `AR ${k}K no rounded ounce label`);
+  }
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /<noscript>/, 'chart no-JS fallback');
+  assert.match(chart, /data-chart-status[^>]*>\{T\.building\}/, 'SSR chart status text, not blank');
+  assert.match(chart, /role="group" aria-label=\{T\.rangeAria\}/, 'range tabs labelled group');
+  assert.match(chart, /aria-pressed=\{d === 7/, 'range tab pressed state');
+});

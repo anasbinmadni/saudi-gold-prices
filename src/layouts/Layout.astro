@@ -93,13 +93,24 @@ if (speakable) {
   webPage.speakable = { "@type": "SpeakableSpecification", "cssSelector": ["#instant-answer"] };
 }
 
+// Publisher attribution (round 16): same organisation named in the footer
+// (EN "Published by Abraaj Growth Labs") and on the about pages.
+const publisher = {
+  "@type": "Organization",
+  "@id": `${siteURL.href}#publisher`,
+  "name": "Abraaj Growth Labs",
+  "url": siteURL.href,
+};
+webPage.publisher = { "@id": publisher["@id"] };
 const schemaGraph: any[] = [
+  publisher,
   {
     "@type": "WebSite",
     "@id": `${siteURL.href}#website`,
-    "url": siteURL.href,
-    "name": "أسعار الذهب السعودية",
-    "inLanguage": "ar-SA"
+    "url": isEn ? new URL('/en/', Astro.site).href : siteURL.href,
+    "name": isEn ? "Saudi Gold Rates" : "أسعار الذهب السعودية",
+    "inLanguage": isEn ? "en" : "ar-SA",
+    "publisher": { "@id": publisher["@id"] }
   },
   webPage,
 ];
