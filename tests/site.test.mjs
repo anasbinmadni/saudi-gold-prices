@@ -78,7 +78,7 @@ test('visible breadcrumb on city pages only (matches the JSON-LD); no AnswerBloc
 test('city pages: one pills nav replaces the two bottom card navs and the aside zakat card', () => {
   const city = read('src/components/CityPage.astro');
   assert.match(city, /aria-label=\{T\.pillsAria\}/);
-  assert.match(city, /min-h-\[44px\][^']*rounded-full/, '44px pill targets');
+  assert.match(city, /min-h-\[48px\][^']*rounded-full/, '48px pill targets');
   assert.match(city, /flex flex-wrap gap-2/, 'pills wrap');
   assert.match(city, /aria-current="page"/);
   assert.doesNotMatch(city, /citiesH|moreH|T\.more\b|zakatCta|others\.map/, 'old card navs / aside CTA');
@@ -87,12 +87,25 @@ test('city pages: one pills nav replaces the two bottom card navs and the aside 
   assert.match(city, /hreflang=\{isEn \? 'ar' : undefined\}[^>]*><span>\{isEn \? <LangBadge/);
   // the other-language link appears once
   assert.equal(city.match(/\{T\.langLink\}/g).length, 1);
-  // Placement: the pills nav is NOT in the header (it pushed the rates table ~280px down on a
-  // phone); it is the last block of <main>, after the FAQ section. Breadcrumb stays at the top.
+  // Placement (round 9): the compact CITY switcher sits directly under the H1 (before the
+  // instant answer and hero cards); the karat / section pills + lang link stay the last block
+  // of <main>, after the FAQ. One city list per page: CITIES.map appears exactly once.
   const tpl = code('src/components/CityPage.astro');
   const header = tpl.slice(tpl.indexOf('<header'), tpl.indexOf('</header>'));
-  assert.doesNotMatch(header, /T\.pillsAria|T\.langLink|CITIES\.map/, 'pills nav back in the header');
+  assert.doesNotMatch(header, /T\.pillsAria|T\.langLink|T\.pages\.map/, 'karat pills nav back in the header');
   assert.match(header, /<nav aria-label=\{T\.crumbAria\}/, 'breadcrumb stays in the header');
+  assert.equal(tpl.match(/CITIES\.map/g).length, 1, 'one city pill list per page');
+  const h1At = header.indexOf('<PageTitle');
+  const citiesAt = header.indexOf('<nav aria-label={T.citiesAria}');
+  assert.ok(h1At > 0 && citiesAt > h1At, 'city switcher comes after the H1');
+  assert.ok(citiesAt < header.indexOf('id="instant-answer"'), 'city switcher precedes the answer');
+  assert.ok(citiesAt < header.indexOf('<HeroPrices'), 'city switcher precedes the hero cards');
+  const cityNav = header.slice(citiesAt, header.indexOf('</nav>', citiesAt));
+  assert.match(cityNav, /aria-current=\{o\.slug === city\.slug \? 'page' : undefined\}/, 'current city marked');
+  assert.match(cityNav, /min-h-\[48px\]/, '48px hit area');
+  assert.match(cityNav, /flex flex-wrap/, 'wraps at 360px');
+  assert.match(cityNav, /\{o\.name\[lang\]\}/, 'same-language city names');
+  assert.doesNotMatch(tpl.slice(tpl.indexOf('<main')), /pills-cities|T\.citiesLabel/, 'no second city list at the bottom');
   const main = tpl.slice(tpl.indexOf('<main'), tpl.indexOf('</main>'));
   const faqAt = main.indexOf('{T.faqH}');
   const navAt = main.indexOf('<nav aria-label={T.pillsAria}');
@@ -103,14 +116,14 @@ test('city pages: one pills nav replaces the two bottom card navs and the aside 
   assert.match(tpl, /hover:border-gray-300`\}><span>\{isEn \? <LangBadge/);
 });
 
-test('footer: every text link is a 44px tap target, lists not double-spaced, both languages', () => {
+test('footer: every text link is a 48px tap target, lists not double-spaced, both languages', () => {
   const f = code('src/components/SiteFooter.astro');
-  assert.match(f, /const fl = 'inline-flex items-center min-h-\[44px\] /);
+  assert.match(f, /const fl = 'inline-flex items-center min-h-\[48px\] /);
   const tpl = f.slice(f.indexOf('<footer'));
   const anchors = tpl.match(/<a [^>]*>/g);
   // link templates: links, cities, EN arPrices, EN trust, AR trust
-  assert.equal(anchors.length, 5, 'footer link template count changed: check the 44px class on any new one');
-  for (const a of anchors) assert.match(a, /class=\{fl\}/, `footer link without 44px target: ${a}`);
+  assert.equal(anchors.length, 5, 'footer link template count changed: check the 48px class on any new one');
+  for (const a of anchors) assert.match(a, /class=\{fl\}/, `footer link without 48px target: ${a}`);
   assert.doesNotMatch(tpl, /space-y-2\.5/, 'list gap on top of 44px rows balloons the footer');
   // Grouped Arabic structure on /en/ kept: one "Arabic pages" heading, two sub-groups.
   assert.match(tpl, /\{T\.col2\} — <span lang="ar" dir="rtl">\{T\.col2Ar\}<\/span>/);
@@ -164,7 +177,7 @@ test('no orphan pages: every page is linked from nav/drawer/footer', () => {
 
 test('SAR labels: units beside every price hook, SAR in table headers, USD hidden below md', () => {
   const hero = read('src/components/HeroPrices.astro');
-  assert.match(hero, /data-chg-abs="21K\.gram_buy" dir="ltr"><\/span>\s*<span class="font-normal">\{T\.cur\}<\/span>/, 'hero delta unit');
+  assert.match(hero, /data-chg-abs=\{`\$\{c\.key\}\.gram_buy`\} dir="ltr"><\/span>\s*<span class="font-normal">\{T\.cur\}<\/span>/, 'hero delta unit');
   assert.match(hero, /gram_sell`\} \/><\/span> \{T\.cur\}/, 'hero sell unit');
   const chg = read('src/components/ChangeBlock.astro');
   assert.match(chg, /data-chg-abs=\{c\.id\} dir="ltr"><\/span>\s*<span class="text-xs font-normal">\{T\.unit\}<\/span>/, 'delta unit');
@@ -178,7 +191,13 @@ test('SAR labels: units beside every price hook, SAR in table headers, USD hidde
   assert.match(bullion, /'Buy from shop \(SAR\)', 'Sell to shop \(SAR\)'/);
   assert.match(read('src/components/GoldCalculator.astro'), /SAR per gram, optional/);
   assert.match(read('src/components/GoldCalculator.astro'), /ر\.س\/جرام، اختياري/);
-  assert.match(read('src/components/StickyPriceBar.astro'), /24K\.gram_buy" \/><\/span>\s*<span[^>]*>\{T\.cur\}/);
+  // Sticky bar: both gram prices carry the per-gram unit (SAR/g, ر.س/جرام), never bare SAR.
+  const bar = read('src/components/StickyPriceBar.astro');
+  assert.match(bar, /21K\.gram_buy" \/><\/span>\s*<span[^>]*>\{T\.unit\}/);
+  assert.match(bar, /24K\.gram_buy" \/><\/span>\s*<span[^>]*>\{T\.unit\}/);
+  assert.match(bar, /unit: 'SAR\/g'/);
+  assert.match(bar, /unit: 'ر\.س\/جرام'/);
+  assert.doesNotMatch(bar, /\{T\.cur\}/);
   const chart = read('src/components/GoldChart.astro');
   assert.match(chart, /USD_SAR_PEG/);
   assert.match(chart, /symbol": "OANDA:XAUUSD"/, 'TradingView symbol unchanged');
@@ -218,13 +237,18 @@ test('bullion: VAT stated once (no per-row VAT text, no badge)', () => {
   assert.match(read('src/pages/bullion.astro'), /vatLine=\{false\}/);
 });
 
-test('generic English uses "souk"; "Souq" only in proper names', () => {
-  const PROPER = /Souq (Taiba|Al-Thumairi|Al-Alawi|Al-Hub|Bilal|Quba)\b/g;
+test('one spelling: "souq" / "souqs" everywhere visible (generic and proper names), never "souk"', () => {
   const files = [...SRC, 'public/llms.txt'];
   for (const p of files) {
-    const s = read(p).replace(PROPER, '');
-    assert.doesNotMatch(s, /\bsouqs?\b/i, `${p}: generic "souq"`);
+    // Strip comments and the `souks` data property / heading-key identifiers; everything
+    // left is visible copy (text, meta, FAQ, JSON-LD source strings).
+    const s = read(p)
+      .replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/\bsouks(?=:)|\.souks\b|\bsouksH\b/g, '');
+    assert.doesNotMatch(s, /\bsouks?\b/i, `${p}: "souk" spelling in visible text`);
   }
+  assert.match(read('src/lib/cities.js'), /A traditional souq in central Riyadh/);
+  assert.match(read('src/components/CityLinks.astro'), /its own gold souqs/);
 });
 
 test('icons: one Lucide system at stroke 1.5, no ad-hoc SVG or emoji', () => {
@@ -236,6 +260,93 @@ test('icons: one Lucide system at stroke 1.5, no ad-hoc SVG or emoji', () => {
     const s = read(p);
     assert.doesNotMatch(s, /<svg/, `${p}: inline SVG outside Icon.astro`);
     assert.doesNotMatch(s, /\p{Extended_Pictographic}/u, `${p}: emoji`);
+  }
+});
+
+// ---- Mobile P0 (2026-12-30 Gemini mobile audit) ----
+
+test('hero: all four cards carry the same delta pill (per-karat hooks, SAR beside them)', () => {
+  const hero = code('src/components/HeroPrices.astro');
+  const tpl = hero.split('---').slice(2).join('---');
+  assert.doesNotMatch(tpl, /c\.hl && \(\s*<p data-chg-block/, 'delta line must not be 21K-only');
+  assert.match(tpl, /<p data-chg-block data-state="none"[^>]*h-4[^>]*>/, 'height-reserved line');
+  for (const attr of ['data-chg-row', 'data-chg-abs', 'data-chg-pct']) {
+    assert.match(tpl, new RegExp(`${attr}=\\{\`\\$\\{c\\.key\\}\\.gram_buy\`\\}`), `${attr} per karat`);
+  }
+  assert.match(hero, /\{ k: 21, key: '21K'[\s\S]*key: '24K'[\s\S]*key: '22K'[\s\S]*key: '18K'/);
+});
+
+test('hero delta rows: every karat id is filled by the shared change view (edge + browser)', async () => {
+  const { CHANGE_ROWS, OPTIONAL_CHANGE_ROWS, OPTIONAL_CHANGE_KEYS } = await import('../src/lib/prices.js');
+  for (const k of ['21K', '24K', '22K', '18K']) {
+    const id = `${k}.gram_buy`;
+    assert.ok(id in CHANGE_ROWS || id in OPTIONAL_CHANGE_ROWS, `${id} has no change row`);
+  }
+  assert.deepEqual(OPTIONAL_CHANGE_KEYS, ['22K.gram_buy', '18K.gram_buy']);
+  // Both fillers set data-dir / abs / pct for ANY row id the view returns (no 21K special case).
+  const mw = read('functions/_middleware.js');
+  assert.match(mw, /\.on\('\[data-chg-row\]', row\('data-chg-row'/);
+  assert.match(mw, /\.on\('\[data-chg-abs\]', row\('data-chg-abs'/);
+  const live = read('src/scripts/live-prices.js');
+  assert.match(live, /each\('data-chg-row', \(el, r\) => \{ el\.dataset\.dir = r\.dir; \}\)/);
+  for (const s of [mw, live]) assert.doesNotMatch(s, /21K\.gram_buy/, 'filler hard-codes a karat');
+  // A row with no comparison value stays hidden even when the block is "ok".
+  assert.match(read('src/layouts/Layout.astro'), /\.chg-fill\[data-chg-row\]\[data-dir='none'\], \[data-chg-row\]\[data-dir='none'\] \.chg-fill \{ visibility: hidden; \}/);
+});
+
+test('form fields: 16px text and 48px tall everywhere (no iOS focus zoom)', () => {
+  let n = 0;
+  for (const p of SRC.filter((f) => f.endsWith('.astro'))) {
+    for (const tag of code(p).match(/<(input|select|textarea)\b[^>]*>/g) || []) {
+      n++;
+      assert.match(tag, /\btext-base\b/, `${p}: field without 16px text: ${tag.slice(0, 80)}`);
+      assert.doesNotMatch(tag, /\btext-(xs|sm)\b/, `${p}: field under 16px`);
+      assert.match(tag, /min-h-\[48px\]/, `${p}: field under 48px`);
+    }
+  }
+  assert.ok(n >= 4, `expected the 3 calculator fields + the zakat field template, found ${n}`);
+  assert.match(read('src/layouts/Layout.astro'), /:is\(input:not\(\[type='checkbox'\]\):not\(\[type='radio'\]\), select, textarea\) \{ font-size: 16px; min-height: 48px; \}/);
+  assert.match(read('src/components/GoldCalculator.astro'), /const btn = 'min-h-\[48px\] /);
+});
+
+test('tap targets: no 44px leftovers; inline sentence links get the 48px tap-inline box', () => {
+  for (const p of SRC) {
+    const s = code(p);
+    assert.doesNotMatch(s, /min-h-\[44px\]|\bw-11 h-11\b/, `${p}: 44px target`);
+    for (const a of s.match(/<a [^>]*>/g) || []) {
+      const cls = (a.match(/class=(?:"([^"]*)"|\{`([^`]*)`\}|\{(\w+)\})/) || []).slice(1).find(Boolean) || '';
+      const ok = /tap-inline|min-h-\[48px\]|min-h-\[2\.5rem\]|\bp-[34]\b|\bpy-3\b|\{(fl|pill)\}|\$\{pill\}|^(fl|pill)$/.test(cls) || /\{(fl|pill)\}/.test(a);
+      assert.ok(ok, `${p}: link without a 48px target: ${a.slice(0, 120)}`);
+    }
+  }
+  const css = read('src/layouts/Layout.astro');
+  assert.match(css, /a\.tap-inline \{ padding-block: calc\(24px - 0\.5em\); \}/);
+  assert.match(read('src/components/SourceLine.astro'), /class="tap-inline [^"]*"\>\{isEn \? <LangBadge text="Calculation method"/);
+  for (const city of ['riyadh', 'jeddah', 'dammam']) {
+    assert.match(read('src/pages/en/index.astro'), new RegExp(`href="/en/gold-price-in-${city}/" class="tap-inline `));
+  }
+});
+
+test('header: <=60px bar, logo + language switch + hamburger, all 48px', () => {
+  const h = read('src/components/SiteHeader.astro');
+  assert.match(h, /flex justify-between items-center h-14 gap-3/, '56px bar');
+  assert.match(h, /<a href=\{nav\.home\} class="[^"]*min-h-\[48px\]/);
+  assert.match(h, /hreflang=\{nav\.switchLang\}[^>]*class="shrink-0 inline-flex items-center justify-center min-h-\[48px\] min-w-\[48px\]/);
+  assert.match(h, /id="nav-open" class="md:hidden inline-flex items-center justify-center w-12 h-12/);
+  assert.match(h, /id="nav-close" class="inline-flex items-center justify-center w-12 h-12/);
+});
+
+test('rates table: USD th + td hidden below md (768px) via the same class pair', () => {
+  const t = read('src/components/GoldRatesTable.astro');
+  assert.match(t, /const usdCol = 'hidden md:table-cell'/);
+  assert.match(t, /i === 3 && usdCol/, 'USD header cell');
+  assert.match(t, /\$\{td\} \$\{usdCol\}/, 'USD body cells');
+  // No other table on the site has a USD column.
+  for (const p of SRC.filter((f) => f !== 'src/components/GoldRatesTable.astro')) {
+    const s = code(p);
+    for (const table of s.match(/<table[\s\S]*?<\/table>/g) || []) {
+      assert.doesNotMatch(table, /\(USD\)|usdBuy|\$<Price/, `${p}: USD column outside GoldRatesTable`);
+    }
   }
 });
 
@@ -256,4 +367,18 @@ test('Arabic typography: Plex Arabic everywhere, zero letter-spacing, normal fon
   // tracking-tight only behind an English condition in shared components.
   assert.doesNotMatch(code('src/components/PageTitle.astro'), /class="[^"]*tracking-tight/);
   assert.doesNotMatch(code('src/components/SiteHeader.astro'), /class="[^"]*tracking-tight/);
+});
+
+test('separators: no glued label+value in the DOM text (CSS-only colons / badges / links)', () => {
+  // ChangeBlock: "Yesterday: 375.75 SAR" colon is literal text, not ::after content.
+  const chg = read('src/components/ChangeBlock.astro');
+  assert.match(chg, /<span data-chg-ylabel>\{L\.card\}<\/span>: <span data-chg-yday=/);
+  assert.doesNotMatch(chg + read('src/layouts/Layout.astro'), /chg-colon/);
+  // LangBadge: visible "AR" is generated content, so DOM text reads "21K (Arabic)".
+  const badge = read('src/components/LangBadge.astro');
+  assert.match(badge, /<span class="lang-badge" data-badge="AR" aria-hidden="true"><\/span>/);
+  assert.doesNotMatch(badge, />AR</);
+  assert.match(read('src/layouts/Layout.astro'), /\.lang-badge::before \{ content: attr\(data-badge\); \}/);
+  // Desktop header nav: whitespace between adjacent links ("Riyadh Jeddah").
+  assert.match(read('src/components/SiteHeader.astro'), /\{l\.text\}<\/a>\{' '\}<\/>/);
 });

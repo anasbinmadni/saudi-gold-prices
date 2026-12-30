@@ -9,6 +9,9 @@
 // Currency: SAR / ر.س is static text beside data-chg-abs and data-chg-yday (the hooks stay
 // number-only, so functions/_middleware.js and live-prices.js are unchanged); it sits in
 // the same .chg-fill line, so it is invisible until the numbers are filled.
+// Separator: the "Yesterday: 375.75 SAR" colon is literal text (not CSS ::after), so text
+// extraction never reads "Yesterday375.75"; data-chg-ylabel starts with the default wording
+// (inside the invisible .chg-fill line) and the fillers swap it for "Previous price".
 // Direction colours/arrows: global .chg-card / .chg-line / .chg-arrow rules in Layout.astro.
 import Price from './Price.astro';
 import { getSnapshot } from '../lib/snapshot.js';
@@ -60,7 +63,7 @@ const cards = Object.entries(CHANGE_ROWS).map(([id, [k, m]]) => ({ id, k, m, lab
           <span class="text-xs font-normal">{T.unit}</span>
           <span data-chg-pct={c.id} dir="ltr" class="chg-paren"></span>
         </p>
-        <p class="chg-fill text-xs text-muted tabular-nums h-4 leading-4 whitespace-nowrap overflow-hidden"><span data-chg-ylabel class="chg-colon"></span><span data-chg-yday={c.id} dir="ltr"></span> {T.unit}</p>
+        <p class="chg-fill text-xs text-muted tabular-nums h-4 leading-4 whitespace-nowrap overflow-hidden"><span data-chg-ylabel>{L.card}</span>: <span data-chg-yday={c.id} dir="ltr"></span> {T.unit}</p>
       </li>
     ))}
   </ul>

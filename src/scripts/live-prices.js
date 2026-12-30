@@ -57,7 +57,8 @@ async function refreshPrices() {
   }
 }
 
-// Today vs yesterday: the change block and the 21K hero delta (each a [data-chg-block]).
+// Today vs yesterday: the change block and the four hero-card deltas (each a [data-chg-block];
+// any row id changeView() returns is filled, 22K / 18K included).
 // Only updated on a valid "ok" reply. On any failure the state already in the HTML is
 // kept: edge-filled, or hidden (no comparison is shown, never an estimate).
 async function refreshChange(data) {

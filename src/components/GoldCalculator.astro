@@ -2,7 +2,9 @@
 // Gold price calculator (buy / sell). Maths: src/lib/calculator.js (pure, tested).
 // Rates = the displayed per-karat gram buy/sell prices (2 decimals), passed in
 // data-gold-rates: build snapshot -> edge rewrite (functions/_middleware.js) ->
-// live 'gold:prices' event (src/scripts/live-prices.js). Never computed from 24K x karat/24.
+// live 'gold:prices' event (src/scripts/live-prices.js). 24/22/21/18 are the Worker's own
+// per-karat prices (never 24K x karat/24); 14K (not in the payload) is the rates-table 14K
+// row, UNIT_KEYS.k14Buy / k14Sell, so the calculator rate always equals the displayed one.
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatAmount } from '../lib/prices.js';
@@ -24,7 +26,7 @@ const T = lang === 'en' ? {
   intro: `Value of gold by karat and weight: buying (with making charge and ${vatPct}% VAT) or selling to a shop.`,
   mode: 'Calculation', buy: 'Buy', sell: 'Sell',
   karat: 'Karat',
-  k24: '24K (pure gold)', k22: '22K', k21: '21K (most popular)', k18: '18K',
+  k24: '24K (pure gold)', k22: '22K', k21: '21K (most popular)', k18: '18K', k14: '14K (58.3%)',
   weight: 'Weight (grams)',
   making: 'Making charge (SAR per gram, optional)',
   makingAvg: `Typical in shops: ${MAKING_RANGE_EN}`,
@@ -38,7 +40,7 @@ const T = lang === 'en' ? {
   intro: `قيمة الذهب حسب العيار والوزن: عند الشراء (مع المصنعية وضريبة ${vatPct}%) أو عند البيع للمحل.`,
   mode: 'نوع الحساب', buy: 'شراء', sell: 'بيع',
   karat: 'العيار المطلوب',
-  k24: 'عيار 24 (ذهب خالص)', k22: 'عيار 22', k21: 'عيار 21 (الأكثر تداولاً)', k18: 'عيار 18',
+  k24: 'عيار 24 (ذهب خالص)', k22: 'عيار 22', k21: 'عيار 21 (الأكثر تداولاً)', k18: 'عيار 18', k14: 'عيار 14 (58.3%)',
   weight: 'الوزن (بالجرام)',
   making: 'المصنعية (ر.س/جرام، اختياري)',
   makingAvg: `المتوسط في المحلات: ${MAKING_RANGE_AR}`,
@@ -51,7 +53,8 @@ const T = lang === 'en' ? {
 const labels = JSON.stringify({
   tax: T.tax, taxSell: T.taxSell, total: T.total, totalSell: T.totalSell, makingAvg: T.makingAvg, makingSell: T.makingSell,
 });
-const btn = 'min-h-[44px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md transition-colors aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40';
+// Every control: 16px text (no iOS focus zoom) and a 48px tap height.
+const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md transition-colors aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40';
 ---
 <section class="bg-surface rounded-lg border border-line p-4 sm:p-6" id="calculator" data-gold-consumer data-gold-rates={rates ? JSON.stringify(rates) : ''} data-labels={labels}>
   <div class="border-b border-line pb-4 mb-5">
@@ -72,22 +75,23 @@ const btn = 'min-h-[44px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
     <div>
       <label for="calc-karat" class="block text-xs font-medium text-muted mb-1.5">{T.karat}</label>
-      <select id="calc-karat" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+      <select id="calc-karat" class="w-full min-h-[48px] bg-surface border border-gray-300 rounded-md px-3 py-2.5 text-base text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
         <option value="24">{T.k24}</option>
         <option value="22">{T.k22}</option>
         <option value="21" selected>{T.k21}</option>
         <option value="18">{T.k18}</option>
+        <option value="14">{T.k14}</option>
       </select>
     </div>
 
     <div>
       <label for="calc-weight" class="block text-xs font-medium text-muted mb-1.5">{T.weight}</label>
-      <input type="number" id="calc-weight" value="10" min="0.1" step="0.1" inputmode="decimal" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
+      <input type="number" id="calc-weight" value="10" min="0.1" step="0.1" inputmode="decimal" class="w-full min-h-[48px] bg-surface border border-gray-300 rounded-md px-3 py-2.5 text-base text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
     </div>
 
     <div id="calc-making-wrap" class="transition-opacity">
       <label for="calc-making" class="block text-xs font-medium text-muted mb-1.5">{T.making}</label>
-      <input type="number" id="calc-making" value="25" min="0" step="1" inputmode="decimal" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted" />
+      <input type="number" id="calc-making" value="25" min="0" step="1" inputmode="decimal" class="w-full min-h-[48px] bg-surface border border-gray-300 rounded-md px-3 py-2.5 text-base text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted" />
       <span id="calc-making-hint" class="block mt-1 text-[11px] text-muted">{T.makingAvg}</span>
     </div>
   </div>

@@ -91,7 +91,7 @@ const faqData = [
                 <div>
                   <label for={`weight${f.k}`} class="block text-sm font-bold text-gray-700 mb-2">{f.label}</label>
                   <div class="relative">
-                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 pl-4 pr-14 py-3 text-gray-900 tabular-nums focus:bg-white focus:border-accent focus:ring-2 focus:ring-accent/30 transition text-left" dir="ltr" />
+                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 pl-4 pr-14 py-3 text-base text-gray-900 tabular-nums focus:bg-white focus:border-accent focus:ring-2 focus:ring-accent/30 transition text-left" dir="ltr" />
                     <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                       <span class="text-gray-400 text-sm font-medium">جرام</span>
                     </div>
@@ -161,7 +161,7 @@ const faqData = [
                 <span class="step-num" aria-hidden="true">1</span> بلوغ النصاب
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يُحسب وزنه الخالص أولاً بضرب الوزن في نسبة النقاء؛ فيبلغ عيار 21 النصاب عند <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span>. تقوم الحاسبة بهذه العملية تلقائياً، ويمكنك متابعة قيمة حليك من <a href="/21-karat/" class="font-semibold text-accent hover:underline">سعر الذهب عيار 21 اليوم</a>.
+                لا تجب الزكاة في الذهب حتى يبلغ النصاب، وهو <strong class="text-gray-900">{NISAB} جراماً من الذهب الخالص (عيار 24)</strong>. إذا كان الذهب من عيارات أخرى (مثل 21 أو 18)، يُحسب وزنه الخالص أولاً بضرب الوزن في نسبة النقاء؛ فيبلغ عيار 21 النصاب عند <span class="whitespace-nowrap">{nisabGramsText(21)} جرام</span>. تقوم الحاسبة بهذه العملية تلقائياً، ويمكنك متابعة قيمة حليك من <a href="/21-karat/" class="tap-inline font-semibold text-accent hover:underline">سعر الذهب عيار 21 اليوم</a>.
               </p>
             </li>
 
@@ -179,7 +179,7 @@ const faqData = [
                 <span class="step-num" aria-hidden="true">3</span> المقدار الواجب إخراجه
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                المقدار الواجب إخراجه زكاةً هو <strong class="text-gray-900">ربع العُشر ({RATE_PCT}%)</strong> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً. تجد سعر السوق لكل عيار في <a href="/" class="font-semibold text-accent hover:underline">أسعار الذهب اليوم في السعودية</a>، وأسعار السبائك في <a href="/bullion/" class="font-semibold text-accent hover:underline">أسعار سبائك الذهب والجنيه</a>.
+                المقدار الواجب إخراجه زكاةً هو <strong class="text-gray-900">ربع العُشر ({RATE_PCT}%)</strong> من القيمة الإجمالية للذهب بسعر السوق الحالي (وقت إخراج الزكاة)، وليس بالسعر الذي اشتريت به الذهب سابقاً. تجد سعر السوق لكل عيار في <a href="/" class="tap-inline font-semibold text-accent hover:underline">أسعار الذهب اليوم في السعودية</a>، وأسعار السبائك في <a href="/bullion/" class="tap-inline font-semibold text-accent hover:underline">أسعار سبائك الذهب والجنيه</a>.
               </p>
             </li>
           </ol>

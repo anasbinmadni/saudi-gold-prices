@@ -6,10 +6,22 @@
 // karat, rounded to 2 decimals), so the calculator's gram price is the one in the table.
 // Every shown component is rounded to 2 decimals and the total is the sum of the rounded
 // components, so the numbers on screen always add up.
-import { readPrice } from './prices.js';
+import { readPrice, UNIT_KEYS } from './prices.js';
 import { VAT_RATE, VAT_ON_FULL_INVOICE } from './siteFacts.js';
 
-export const CALC_KARATS = ['24', '22', '21', '18'];
+export const CALC_KARATS = ['24', '22', '21', '18', '14'];
+
+// Where each karat's gram buy / sell rate comes from: [payload key, multiplier].
+// 24/22/21/18 = the Worker's own per-karat price. 14K is not in the payload, so it is the
+// rates-table 14K row (UNIT_KEYS.k14Buy / k14Sell = 24K x 14/24), i.e. the displayed figure.
+const RATE_SOURCE = {
+  14: { buy: UNIT_KEYS.k14Buy, sell: UNIT_KEYS.k14Sell },
+};
+const source = (k) => RATE_SOURCE[k] ?? { buy: [`${k}K.gram_buy`, 1], sell: [`${k}K.gram_sell`, 1] };
+const readRate = (data, [key, m]) => {
+  const n = readPrice(data, key);
+  return n === null ? null : n * m;
+};
 
 /**
  * Round half away from zero to 2 decimals (money). The 1e-6-cent nudge absorbs binary
@@ -28,8 +40,9 @@ export function round2(n) {
 export function ratesFromPayload(data) {
   const out = {};
   for (const k of CALC_KARATS) {
-    const buy = readPrice(data, `${k}K.gram_buy`);
-    const sell = readPrice(data, `${k}K.gram_sell`);
+    const src = source(k);
+    const buy = readRate(data, src.buy);
+    const sell = readRate(data, src.sell);
     if (buy === null || sell === null) return null;
     out[k] = { buy: round2(buy), sell: round2(sell) };
   }

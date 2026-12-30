@@ -74,3 +74,27 @@ test('data-gold-rates attribute round-trips and rejects junk', () => {
   assert.equal(parseRates('{"21":{"buy":1}}'), null);
   assert.equal(parseRates('not json'), null);
 });
+
+test('14K: rate = the rates-table 14K cell (24K gram x 14/24), buy and sell', () => {
+  assert.ok(rates['14'], '14K present in ratesFromPayload()');
+  // Table cell text for 14K = formatAmount(24K gram_buy x 14/24) (UNIT_KEYS.k14Buy).
+  assert.equal(formatAmount(rates['14'].buy), formatAmount(payload.rates['24K'].gram_buy * 14 / 24));
+  assert.equal(formatAmount(rates['14'].sell), formatAmount(payload.rates['24K'].gram_sell * 14 / 24));
+  assert.deepEqual(rates['14'], { buy: 291.66, sell: 288.76 });
+});
+
+test('14K: buy and sell calculate like every other karat', () => {
+  const b = calculate({ rates, karat: '14', weight: 10, makingPerGram: 25 });
+  assert.deepEqual(
+    { rate: b.rate, gold: b.gold, making: b.making, vat: b.vat, total: b.total },
+    { rate: 291.66, gold: 2916.6, making: 250, vat: 474.99, total: 3641.59 },
+  );
+  const s = calculate({ rates, karat: '14', weight: 10, makingPerGram: 25, mode: 'sell' });
+  assert.deepEqual({ gold: s.gold, making: s.making, vat: s.vat, total: s.total }, { gold: 2887.6, making: 0, vat: 0, total: 2887.6 });
+});
+
+test('14K: data-gold-rates without 14K (old edge HTML) is rejected, not half-used', () => {
+  const { 14: _drop, ...noK14 } = rates;
+  assert.equal(parseRates(JSON.stringify(noK14)), null);
+  assert.deepEqual(parseRates(JSON.stringify(rates)), rates);
+});

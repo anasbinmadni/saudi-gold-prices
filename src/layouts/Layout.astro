@@ -180,9 +180,20 @@ if (faq && faq.length > 0) {
        all text (dates, percentages, purity, weights, phone, nisab, ranges). Form controls do
        not inherit font settings by default, so they get it explicitly. */
     html, body, input, select, textarea, button, output { font-variant-numeric: tabular-nums; }
+    /* Form fields: never below 16px (iOS Safari zooms into any focused field under 16px) and
+       never shorter than a 48px tap target. Components set text-base + min-h-[48px]
+       explicitly (tests/site.test.mjs); this is the safety net for any future field. The :is()
+       specificity (0,2,1) beats any single utility class (a small text size or min height). */
+    :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { font-size: 16px; min-height: 48px; }
     /* Prices are never broken across lines. */
     [data-p] { white-space: nowrap; }
     a { text-underline-offset: 3px; }
+    /* Text links inside sentences (city names, "Calculation method", prose cross-links): a
+       48px-tall touch area without changing the text flow. Vertical padding on an inline box
+       never changes the line height, but it is part of the box (hit-testing and
+       getBoundingClientRect), so its height = 48px - 1em + the font's content height (>= 1em)
+       >= 48px at any font size. No background, so nothing visible changes. */
+    a.tap-inline { padding-block: calc(24px - 0.5em); }
     /* Keyboard focus ring only (no change for mouse/touch focus). */
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
       outline: 2px solid #B45309; outline-offset: 2px; border-radius: 4px;
@@ -195,7 +206,7 @@ if (faq && faq.length > 0) {
     }
     /* Room for the slim fixed price bar (shown below lg) so it never covers the last content. */
     @media (max-width: 1023.98px) {
-      body:has(#sticky-price-bar) { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+      body:has(#sticky-price-bar) { padding-bottom: calc(3.125rem + env(safe-area-inset-bottom)); }
     }
     /* Today-vs-yesterday direction (ChangeBlock cards + 21K hero delta). Muted success /
        danger for up/down only; arrow drawn in CSS (no glyphs). */
@@ -211,13 +222,16 @@ if (faq && faq.length > 0) {
     /* No comparison yet -> the delta lines are invisible but keep their height (no CLS, no
        placeholder text). Edge / live-prices.js set data-state="ok" once real data is in. */
     [data-chg-block]:not([data-state='ok']) .chg-fill { visibility: hidden; }
+    /* A row the comparison has no value for (22K / 18K hero pills before the first daily
+       record that stores them) stays invisible too, even once the block is "ok". */
+    .chg-fill[data-chg-row][data-dir='none'], [data-chg-row][data-dir='none'] .chg-fill { visibility: hidden; }
     .chg-paren:not(:empty)::before { content: '('; }
     .chg-paren:not(:empty)::after { content: ')'; }
-    .chg-colon:not(:empty)::after { content: ': '; }
     /* "AR" marker after links to Arabic-only pages (LangBadge.astro). */
     .lang-badge { display: inline-block; margin-inline-start: 0.375rem; vertical-align: middle; white-space: nowrap;
       font-size: 0.625rem; line-height: 1; font-weight: 600; letter-spacing: 0.02em; padding: 0.2em 0.35em;
       border: 1px solid #E7E5E4; border-radius: 0.25rem; color: #57534E; }
+    .lang-badge::before { content: attr(data-badge); }
   </style>
 
   <!-- Open Graph -->

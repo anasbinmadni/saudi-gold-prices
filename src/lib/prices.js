@@ -18,6 +18,11 @@ export const UNIT_KEYS = {
   tolaSell: ['24K.gram_sell', TOLA_G],
   poundBuy: ['21K.gram_buy', POUND_21K_G],
   poundSell: ['21K.gram_sell', POUND_21K_G],
+  // 14K is not in the Worker payload. Every karat the Worker returns is 24K x (karat/24),
+  // so 14K uses the same purity method on the 24K gram price: 24K x 14/24 (58.3%).
+  // ONE definition, used by the rates table row AND the calculator rate (same figure).
+  k14Buy: ['24K.gram_buy', 14 / 24],
+  k14Sell: ['24K.gram_sell', 14 / 24],
 };
 /** [key, multiplier] of a buy price in USD: `${karat}.gram_buy` x mult / 3.75. */
 export const usdBuy = (karat, mult = 1) => [`${karat}.gram_buy`, mult * SAR_TO_USD];
@@ -115,6 +120,16 @@ export const CHANGE_ROWS = {
   '21K.gram_buy': ['21K.gram_buy', 1],
   '24K.gram_buy': ['24K.gram_buy', 1],
   ounce_buy: UNIT_KEYS.ounceBuy,
+};
+// Extra keys stored per day for the 22K / 18K hero-card deltas (added 2026-12-30).
+// OPTIONAL: records written before then do not carry them and still validate (only
+// CHANGE_KEYS are required); a 22K / 18K row is compared only when the previous record
+// really holds that karat's value, so those two pills stay hidden (space reserved)
+// until the first record that has them, never estimated from another karat.
+export const OPTIONAL_CHANGE_KEYS = ['22K.gram_buy', '18K.gram_buy'];
+export const OPTIONAL_CHANGE_ROWS = {
+  '22K.gram_buy': ['22K.gram_buy', 1],
+  '18K.gram_buy': ['18K.gram_buy', 1],
 };
 
 /**

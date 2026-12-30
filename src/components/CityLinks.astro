@@ -13,7 +13,7 @@ const isEn = lang === 'en';
 const T = isEn
   ? {
       heading: 'Gold price today in Saudi cities',
-      lead: 'The raw gold price is the same across the Kingdom; each city page covers its own gold souks, making charges and buying tips.',
+      lead: 'The raw gold price is the same across the Kingdom; each city page covers its own gold souqs, making charges and buying tips.',
       link: (n: string) => `Gold price in ${n} today`,
     }
   : {
@@ -28,7 +28,7 @@ const T = isEn
   <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     {CITIES.map((c) => (
       <li>
-        <a href={cityPath(c, lang)} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
+        <a href={cityPath(c, lang)} class="block min-h-[48px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
           <span class="block font-semibold text-accent">{T.link(c.name[lang])}</span>
           <span class="block text-xs text-gray-500 mt-0.5">{c[lang].linkNote}</span>
         </a>

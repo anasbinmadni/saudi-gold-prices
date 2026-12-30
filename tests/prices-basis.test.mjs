@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UNIT_KEYS, usdBuy, priceText, CHANGE_KEYS } from '../src/lib/prices.js';
+import { UNIT_KEYS, usdBuy, priceText, CHANGE_KEYS, OPTIONAL_CHANGE_KEYS } from '../src/lib/prices.js';
 import { changeView, isValidRecord, valuesFromPayload } from '../src/lib/daily.js';
 
 const raw24 = 500, raw21 = raw24 * 21 / 24;
@@ -67,7 +67,8 @@ test('change block ounce = 24K gram buy x 31.1035 on BOTH days; old KV records s
   };
   assert.equal(isValidRecord(oldRecord), true);
   assert.ok(!CHANGE_KEYS.some((k) => k.startsWith('units.')));
-  assert.deepEqual(Object.keys(valuesFromPayload(payload)).sort(), [...CHANGE_KEYS].sort());
+  // Required keys + the optional 22K / 18K hero-delta keys (present in this payload).
+  assert.deepEqual(Object.keys(valuesFromPayload(payload)).sort(), [...CHANGE_KEYS, ...OPTIONAL_CHANGE_KEYS].sort());
 
   // Same prices today as yesterday -> ounce change is exactly flat (no basis jump of +0.5%).
   const v = changeView(payload, oldRecord, 'en');
