@@ -1,8 +1,15 @@
 ---
-// Site header. Arabic (default) on every page; English labels on /en/ only.
-// Both versions carry a language switch between the Arabic homepage and /en/.
+// Site header: ONE sticky bar at every width — brand, desktop nav (md+), language switch
+// and (below md) a hamburger that opens a slide-in drawer. No second nav row, no visible
+// breadcrumb (BreadcrumbList JSON-LD stays in Layout.astro).
+// Arabic (default) on every page; English labels on /en/ only. On /en/, links flagged
+// `ar: true` (Arabic-only pages) carry the shared "AR" LangBadge.
+// Drawer: from the inline-start side (right in RTL Arabic, left in English), overlay,
+// closes on overlay / Esc / link click, focus returns to the button, body scroll locked
+// while open, Tab kept inside. Small inline script, no framework.
 import BrandMark from './BrandMark.astro';
 import LangBadge from './LangBadge.astro';
+import Icon from './Icon.astro';
 export interface Props {
   lang?: 'ar' | 'en';
 }
@@ -14,19 +21,21 @@ const nav = isEn
       home: '/en/',
       brand: 'Saudi Gold Rates',
       aria: 'Site sections',
+      open: 'Open menu', close: 'Close menu', drawer: 'Menu',
       desktop: [
         { href: '/en/', text: 'Gold rate today' },
         { href: '/21-karat/', text: '21K gold', ar: true },
         { href: '/bullion/', text: 'Bullion', ar: true },
         { href: '/zakat-calculator/', text: 'Zakat calculator', ar: true },
       ],
-      mobile: [
+      drawerLinks: [
+        { href: '/en/', text: 'Gold rate today' },
         { href: '/21-karat/', text: '21K gold', ar: true },
-        { href: '/bullion/', text: 'Bullion', ar: true },
-        { href: '/used-gold/', text: 'Used gold', ar: true },
-        { href: '/zakat-calculator/', text: 'Zakat calculator', ar: true },
         { href: '/22-karat/', text: '22K gold', ar: true },
         { href: '/18-karat/', text: '18K gold', ar: true },
+        { href: '/bullion/', text: 'Bullion and gold pounds', ar: true },
+        { href: '/used-gold/', text: 'Used gold', ar: true },
+        { href: '/zakat-calculator/', text: 'Zakat calculator', ar: true },
       ],
       switchHref: '/', switchText: 'العربية', switchLang: 'ar', switchDir: 'rtl',
     }
@@ -34,6 +43,7 @@ const nav = isEn
       home: '/',
       brand: 'أسعار الذهب السعودية',
       aria: 'أقسام الموقع',
+      open: 'فتح القائمة', close: 'إغلاق القائمة', drawer: 'القائمة',
       desktop: [
         { href: '/', text: 'الرئيسية' },
         { href: '/bullion/', text: 'السبائك والجنيهات' },
@@ -41,53 +51,119 @@ const nav = isEn
         { href: '/21-karat/', text: 'عيار 21' },
         { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
       ],
-      mobile: [
+      drawerLinks: [
+        { href: '/', text: 'الرئيسية' },
         { href: '/21-karat/', text: 'عيار 21' },
-        { href: '/bullion/', text: 'السبائك والجنيه' },
-        { href: '/used-gold/', text: 'بيع المستعمل' },
-        { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
         { href: '/22-karat/', text: 'عيار 22' },
         { href: '/18-karat/', text: 'عيار 18' },
+        { href: '/bullion/', text: 'السبائك والجنيهات' },
+        { href: '/used-gold/', text: 'سعر بيع المستعمل' },
+        { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
       ],
       switchHref: '/en/', switchText: 'English', switchLang: 'en', switchDir: 'ltr',
     };
 const current = Astro.url.pathname;
-// On /en/, links flagged `ar: true` (Arabic-only pages) carry the shared "AR" LangBadge.
 ---
-<header class="bg-surface/95 backdrop-blur border-b border-line md:sticky top-0 z-50">
+<header class="sticky top-0 z-50 bg-surface/95 backdrop-blur border-b border-line">
   <div class="max-w-content mx-auto px-4">
-    <div class="flex justify-between items-center h-12 md:h-14 gap-4">
+    <div class="flex justify-between items-center h-14 gap-3">
       <a href={nav.home} class="flex items-center gap-2 min-w-0 min-h-[44px] text-ink hover:text-ink">
         <BrandMark size={22} />
         <span class="text-base md:text-lg font-bold tracking-tight truncate">{nav.brand}</span>
       </a>
-      <div class="flex items-center gap-6 shrink-0">
+      <div class="flex items-center gap-1 md:gap-6 shrink-0">
         <nav class="hidden md:flex items-center gap-6" aria-label={nav.aria}>
           {nav.desktop.map((l: any) => (
             <a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a>
           ))}
         </nav>
-        <!-- Single language switch, visible on mobile and desktop -->
         <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="shrink-0 inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-3 md:py-1.5 text-sm font-medium text-ink md:border md:border-line md:rounded-md hover:border-gray-300 transition-colors">{nav.switchText}</a>
+        <button type="button" id="nav-open" class="md:hidden inline-flex items-center justify-center w-11 h-11 -me-2 rounded-md text-ink hover:bg-canvas" aria-expanded="false" aria-controls="nav-drawer" aria-label={nav.open}>
+          <Icon name="menu" size={24} />
+        </button>
       </div>
     </div>
   </div>
-  <!-- Mobile navigation: horizontally scrollable (scrollbar hidden, edges faded so a clipped
-       item reads as "more to scroll", not as broken), 44px tap targets -->
-  <nav class="mobile-nav md:hidden border-t border-line overflow-x-auto" aria-label={nav.aria}>
-    <ul class="flex gap-0.5 px-2 whitespace-nowrap text-[13px] font-medium text-muted">
-      {nav.mobile.map((l: any) => (
-        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="inline-flex items-center min-h-[44px] px-2.5 aria-[current=page]:text-ink">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
-      ))}
-    </ul>
-  </nav>
 </header>
 
+<!-- Mobile drawer (below md). Closed = invisible + off-screen, so its links are not focusable. -->
+<div id="nav-overlay" class="nav-overlay md:hidden fixed inset-0 z-[60] bg-ink/40" hidden></div>
+<div id="nav-drawer" class="nav-drawer md:hidden fixed inset-y-0 start-0 z-[70] w-[min(20rem,85vw)] bg-surface border-e border-line shadow-xl flex flex-col" role="dialog" aria-modal="true" aria-label={nav.drawer} data-open="false">
+  <div class="flex items-center justify-between h-14 px-4 border-b border-line shrink-0">
+    <span class="flex items-center gap-2 font-bold text-ink"><BrandMark size={20} />{nav.drawer}</span>
+    <button type="button" id="nav-close" class="inline-flex items-center justify-center w-11 h-11 -me-2 rounded-md text-ink hover:bg-canvas" aria-label={nav.close}>
+      <Icon name="x" size={24} />
+    </button>
+  </div>
+  <nav class="flex-1 overflow-y-auto py-2" aria-label={nav.aria}>
+    <ul>
+      {nav.drawerLinks.map((l: any) => (
+        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-medium text-muted hover:bg-canvas hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-accent-soft">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
+      ))}
+    </ul>
+    <p class="mt-2 pt-2 border-t border-line">
+      <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-semibold text-ink hover:bg-canvas">{nav.switchText}</a>
+    </p>
+  </nav>
+</div>
+
 <style>
-  .mobile-nav {
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-  }
-  .mobile-nav::-webkit-scrollbar { display: none; }
+  /* Closed: off-screen towards the inline-start edge (left in LTR, right in RTL) and
+     invisible (not focusable, not read). Open: slides in. */
+  .nav-drawer { transform: translateX(-100%); visibility: hidden; transition: transform 200ms ease, visibility 0s linear 200ms; }
+  :global([dir='rtl']) .nav-drawer { transform: translateX(100%); }
+  .nav-drawer[data-open='true'] { transform: none; visibility: visible; transition: transform 200ms ease; }
+  @media (prefers-reduced-motion: reduce) { .nav-drawer, .nav-drawer[data-open='true'] { transition: none; } }
+  :global(html.nav-locked), :global(html.nav-locked body) { overflow: hidden; }
 </style>
+
+<script is:inline>
+  (function () {
+    var openBtn = document.getElementById('nav-open');
+    var closeBtn = document.getElementById('nav-close');
+    var drawer = document.getElementById('nav-drawer');
+    var overlay = document.getElementById('nav-overlay');
+    if (!openBtn || !drawer || !overlay) return;
+    function focusables() {
+      return Array.prototype.slice.call(drawer.querySelectorAll('a[href], button'));
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function open() {
+      drawer.setAttribute('data-open', 'true');
+      overlay.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('nav-locked');
+      document.addEventListener('keydown', onKey);
+      if (closeBtn) closeBtn.focus();
+    }
+    function close(noFocus) {
+      if (drawer.getAttribute('data-open') !== 'true') return;
+      drawer.setAttribute('data-open', 'false');
+      overlay.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('nav-locked');
+      document.removeEventListener('keydown', onKey);
+      if (!noFocus) openBtn.focus();
+    }
+    openBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', function () { close(); });
+    overlay.addEventListener('click', function () { close(); });
+    drawer.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a[href]')) close();
+    });
+    // Leaving the mobile layout (rotate / resize to md+) must not leave the page locked.
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(min-width: 768px)');
+      var onMq = function (e) { if (e.matches) close(true); };
+      if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+    }
+  })();
+</script>

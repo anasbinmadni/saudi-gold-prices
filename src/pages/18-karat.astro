@@ -8,8 +8,7 @@ import BasisLine from '../components/BasisLine.astro';
 import { TOLA_G, TROY_OUNCE_G } from '../lib/siteFacts.js';
 
 // SEO & UI Components
-import Breadcrumb from '../components/Breadcrumb.astro';
-import LiveTimeBadge from '../components/LiveTimeBadge.astro';
+import PageTitle from '../components/PageTitle.astro';
 import AdBanner from '../components/AdBanner.astro';
 
 // AEO-Optimized FAQ Data (For JSON-LD Schema)
@@ -53,16 +52,10 @@ const rows18k = [
   breadcrumb="سعر الذهب عيار 18"
   pricesInHtml
 >
-  <Breadcrumb currentPage="سعر الذهب عيار 18" />
-
-  <div class="max-w-content mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-gray-200 pb-6 mb-8 text-right">
-      
-      <LiveTimeBadge text="آخر تحديث لأسعار عيار 18:" />
 
-      <h1 class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">
-        سعر الذهب عيار 18 اليوم في السعودية بيع وشراء
-      </h1>
+      <PageTitle timeText="آخر تحديث لأسعار عيار 18:">سعر الذهب عيار 18 اليوم في السعودية بيع وشراء</PageTitle>
       
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
         عيار 18 هو <span class="font-semibold text-ink">العيار المفضل للمشغولات العصرية</span> والمجوهرات المرصعة بالألماس في السعودية، نظراً لصلابته العالية التي تسمح بتصاميم دقيقة. تجد هنا سعر الذهب عيار 18 اليوم للجرام بيعاً وشراءً <span class="font-semibold text-ink">محدثة لحظياً</span>.

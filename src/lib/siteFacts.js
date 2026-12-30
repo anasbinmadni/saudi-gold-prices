@@ -36,7 +36,13 @@ export const METHOD_AR = `سعر الجرام الخام = سعر أونصة ا�
 export const METHOD_EN = `Raw gram price = spot gold price in USD per ounce × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} grams × karat purity (karat ÷ 24), refreshed every ${PRICE_REFRESH_MIN} minutes.`;
 export const MARGIN_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، قبل المصنعية وضريبة القيمة المضافة.`;
 export const MARGIN_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, before making charge and VAT.`;
-export const UNITS_AR = 'الأونصة والتولة والجنيه والسبائك محسوبة من سعر شراء/بيع الجرام.';
+// Same basis without the VAT clause: under the bullion table, where VAT is stated once
+// (the ZATCA notice on /bullion/, one short footnote line elsewhere).
+export const MARGIN_NOVAT_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، قبل أجرة السك.`;
+export const MARGIN_NOVAT_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, before any minting premium.`;
+export const BULLION_VAT_AR = `ضريبة القيمة المضافة: السبائك عيار 24 بنقاء 99% فأكثر بنسبة الصفر، والجنيه (عيار 21) ${Math.round(VAT_RATE * 100)}% على كامل الفاتورة.`;
+export const BULLION_VAT_EN = `VAT: 24K bars of 99% purity or more are zero-rated; the 21K pound carries ${Math.round(VAT_RATE * 100)}% on the full invoice.`;
+export const UNITS_AR ='الأونصة والتولة والجنيه والسبائك محسوبة من سعر شراء/بيع الجرام.';
 export const UNITS_EN = 'Ounce, tola, pound and bars are calculated from the gram buy/sell price above.';
 
 // Zakat on gold — ONE basis for the calculator and every page text (src/lib/zakat.js).

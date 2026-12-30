@@ -5,8 +5,9 @@
 // ONE basis: every SAR cell is a gram buy / gram sell price x weight (UNIT_KEYS), and the
 // USD column is the gram BUY price / 3.75. The Worker's midpoint ounce/tola/usd values
 // are not used (see src/lib/prices.js).
-// Phones (< sm): short column headers and the secondary USD column hidden, so each
-// price + unit stays on one line with no horizontal scroll down to 360px.
+// One text label per column header (no short/full span pairs, which read as "BuyBuy" in
+// text extraction); headers may wrap. Phones (< sm): the secondary USD column is hidden,
+// so each price + unit stays on one line with no horizontal scroll down to 360px.
 import Icon from './Icon.astro';
 import Price from './Price.astro';
 import BasisLine from './BasisLine.astro';
@@ -32,13 +33,13 @@ const karatRow = (key: string): { buy: Cell; sell: Cell; usd: Cell } => ({
 const T = isEn
   ? {
       h: 'Gold price per gram by karat', cur: 'Currency: Saudi riyal', unit: 'SAR',
-      head: [['Karat', 'Karat and purity'], ['Buy', 'Buy from shop'], ['Sell', 'Sell to shop'], ['USD', 'Buy price in USD']],
+      head: ['Karat and purity', 'Buy from shop', 'Sell to shop', 'Buy price in USD'],
       rows: ['24K (99.9% pure gold)', '22K (91.7%)', '21K (87.5%, most popular)', '18K (75%)', '14K (58.3%)', 'Gold tola (11.66 g, 24K)', 'Gold ounce (31.10 g, 24K)'],
       making: `Shops add a making charge (${MAKING_RANGE_EN}) on new jewellery, then ${vatPct} VAT on the total. 14K = 24K × 14 ÷ 24.`,
     }
   : {
       h: 'سعر جرام الذهب اليوم حسب العيار', cur: 'العملة: ريال سعودي', unit: 'ر.س',
-      head: [['العيار', 'العيار والنقاء'], ['شراء', 'سعر الشراء من المحل'], ['بيع', 'سعر البيع للمحل'], ['$', 'سعر الشراء بالدولار']],
+      head: ['العيار والنقاء', 'سعر الشراء من المحل', 'سعر البيع للمحل', 'سعر الشراء بالدولار'],
       rows: ['عيار 24 (ذهب خالص)', 'عيار 22 (91.7%)', 'عيار 21 (الأكثر تداولاً)', 'عيار 18 (75%)', 'عيار 14 (58.3%)', 'تولة الذهب (11.66 جرام، عيار 24)', 'أونصة الذهب (31.10 جرام، عيار 24)'],
       making: `يُضاف على المشغولات الجديدة مصنعية (${MAKING_RANGE_AR}) ثم ضريبة القيمة المضافة ${vatPct} على الإجمالي. عيار 14 = عيار 24 × 14 ÷ 24.`,
     };
@@ -65,11 +66,9 @@ const usdCol = 'hidden sm:table-cell';
   <div class="overflow-x-auto">
     <table class="w-full text-start border-collapse">
       <thead>
-        <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
-          {T.head.map(([short, full], i) => (
-            <th scope="col" class:list={['py-2.5 px-2 md:px-4 align-bottom text-start', i === 3 && usdCol]}>
-              <span class="sm:hidden">{short}</span><span class="hidden sm:inline">{full}</span>
-            </th>
+        <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold leading-tight border-b border-line">
+          {T.head.map((label, i) => (
+            <th scope="col" class:list={['py-2.5 px-2 md:px-4 align-bottom text-start', i === 3 && usdCol]}>{label}</th>
           ))}
         </tr>
       </thead>

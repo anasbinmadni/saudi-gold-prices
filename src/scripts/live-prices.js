@@ -48,7 +48,8 @@ async function refreshPrices() {
   } catch (err) {
     console.error('Error fetching live gold rates:', err);
     const t = document.querySelector('[data-gold-time]');
-    const loaded = !!t && t.textContent.trim() !== '—';
+    const shown = t ? t.textContent.trim() : '';
+    const loaded = shown !== '' && shown !== '—';
     document.querySelectorAll('[data-gold-status]').forEach((el) => {
       el.textContent = (loaded ? FAIL_TEXT : NONE_TEXT)[LANG];
       el.hidden = false;
@@ -57,8 +58,8 @@ async function refreshPrices() {
 }
 
 // Today vs yesterday: the change block and the 21K hero delta (each a [data-chg-block]).
-// Only updated on a valid "ok" reply. On any failure the state already in the HTML
-// (edge-filled, or the muted placeholder / "unavailable" note) is kept.
+// Only updated on a valid "ok" reply. On any failure the state already in the HTML is
+// kept: edge-filled, or hidden (no comparison is shown, never an estimate).
 async function refreshChange(data) {
   const blocks = document.querySelectorAll('[data-chg-block]');
   if (!blocks.length) return;
@@ -79,11 +80,11 @@ async function refreshChange(data) {
       each('data-chg-yday', (el, r) => { el.textContent = r.yday; });
       block.querySelectorAll('[data-chg-heading]').forEach((el) => { el.textContent = view.labels.heading; });
       block.querySelectorAll('[data-chg-ylabel]').forEach((el) => { el.textContent = view.labels.card; });
+      block.querySelectorAll('[data-chg-vs]').forEach((el) => { el.textContent = view.labels.vs; });
       block.querySelectorAll('[data-chg-nlabel]').forEach((el) => { el.textContent = view.labels.note; });
       block.querySelectorAll('[data-chg-ydate]').forEach((el) => { el.textContent = view.ydateText; });
       block.querySelectorAll('[data-chg-yclock]').forEach((el) => { el.textContent = view.yclock; });
       block.querySelectorAll('[data-chg-note]').forEach((el) => { el.hidden = false; });
-      block.querySelectorAll('[data-chg-status]').forEach((el) => { el.hidden = true; });
       block.dataset.state = 'ok';
     });
   } catch (err) {
