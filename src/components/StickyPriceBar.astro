@@ -5,6 +5,8 @@
 // Its cells use the same data-p / data-gold-clock hooks as the rest of the page.
 // Layout.astro adds matching body bottom padding on phones so it never covers content.
 // Phones/tablets only (lg:hidden): on desktop the sticky header already keeps the nav in view.
+// The whole bar is one link (to #hero-prices): 2.5rem row + 4px top + >=4px bottom padding
+// = a 48px tap target (+1px border; Layout reserves 3.125rem).
 import Price from './Price.astro';
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
@@ -17,13 +19,14 @@ const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
 const snap = await getSnapshot();
 const T = isEn
-  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/g', cur: 'SAR' }
-  : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام', cur: 'ر.س' };
+  ? { aria: 'Gold price today summary', k21: '21K', k24: '24K', unit: 'SAR/g' }
+  : { aria: 'ملخص سعر الذهب اليوم', k21: 'عيار 21', k24: 'عيار 24', unit: 'ر.س/جرام' };
+// Both prices are gram prices, so both carry the same per-gram unit (never a bare SAR).
 ---
 
 <div id="sticky-price-bar" class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
-  <a href="#hero-prices" class="block max-w-content mx-auto bg-surface/95 backdrop-blur border-t border-line sm:border-x sm:rounded-t-lg shadow-[0_-1px_6px_rgba(28,25,23,0.06)] px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-    <span class="flex items-center justify-between gap-3 text-ink tabular-nums whitespace-nowrap min-h-[2.25rem]">
+  <a href="#hero-prices" class="block min-h-[48px] max-w-content mx-auto bg-surface/95 backdrop-blur border-t border-line sm:border-x sm:rounded-t-lg shadow-[0_-1px_6px_rgba(28,25,23,0.06)] px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+    <span class="flex items-center justify-between gap-3 text-ink tabular-nums whitespace-nowrap min-h-[2.5rem]">
       <span class="flex items-baseline gap-1.5">
         <span class="text-xs font-semibold text-accent">{T.k21}</span>
         <span class="text-base font-semibold"><Price k="21K.gram_buy" /></span>
@@ -32,7 +35,7 @@ const T = isEn
       <span class="hidden min-[400px]:flex items-baseline gap-1.5">
         <span class="text-xs text-muted">{T.k24}</span>
         <span class="text-sm font-medium"><Price k="24K.gram_buy" /></span>
-        <span class="text-[11px] text-muted">{T.cur}</span>
+        <span class="text-[11px] text-muted">{T.unit}</span>
       </span>
       <span class="flex items-center gap-1 text-[11px] text-muted">
         <Icon name="clock" size={14} />

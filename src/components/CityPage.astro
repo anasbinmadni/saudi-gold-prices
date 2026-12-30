@@ -64,7 +64,8 @@ const T = isEn
       ],
       faqH: `Gold price in ${name}: frequently asked questions`,
       crumbAria: 'Breadcrumb',
-      pillsAria: `Gold prices in ${name} and other pages`,
+      pillsAria: 'Gold prices by karat and type',
+      citiesAria: 'Gold price by Saudi city',
       citiesLabel: 'Cities',
       pagesLabel: 'Arabic pages', pagesLabelAr: 'الصفحات العربية',
       pages: [
@@ -101,7 +102,8 @@ const T = isEn
       ],
       faqH: `أسئلة شائعة عن سعر الذهب في ${name}`,
       crumbAria: 'مسار التنقل',
-      pillsAria: `أسعار الذهب في ${name} وصفحات أخرى`,
+      pillsAria: 'أسعار الذهب حسب العيار والنوع',
+      citiesAria: 'سعر الذهب حسب المدينة',
       citiesLabel: 'المدن',
       pagesLabel: 'حسب العيار والنوع', pagesLabelAr: '',
       pages: [
@@ -116,7 +118,7 @@ const T = isEn
     };
 // Visible breadcrumb = the BreadcrumbList JSON-LD (Layout.astro): same two items, same names.
 const crumbHome = isEn ? { name: 'Gold Rate in Saudi Arabia Today', href: '/en/' } : { name: 'الرئيسية', href: '/' };
-const pill = 'inline-flex items-center min-h-[44px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
+const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
 ---
 
 <Layout
@@ -132,17 +134,40 @@ const pill = 'inline-flex items-center min-h-[44px] px-3.5 rounded-full border t
   <div class="max-w-content mx-auto px-4 pt-3 md:pt-5 pb-16">
     <header class:list={['border-b border-line pb-8 mb-8', !isEn && 'text-right']}>
       <!-- Slim visible breadcrumb (city pages only), same items as the BreadcrumbList JSON-LD -->
-      <!-- 44px tap height on the link, pulled in with negative margin so the line stays slim -->
+      <!-- 48px tap height on the link, pulled in with negative margin so the line stays slim -->
       <nav aria-label={T.crumbAria} class="mb-1 text-xs text-muted">
-        <ol class="flex flex-wrap items-center gap-x-1 -my-2.5">
+        <ol class="flex flex-wrap items-center gap-x-1 -my-3">
           <li class="inline-flex items-center gap-1">
-            <a href={crumbHome.href} class="inline-flex items-center min-h-[44px] hover:text-ink hover:underline">{crumbHome.name}</a>
+            <a href={crumbHome.href} class="inline-flex items-center min-h-[48px] hover:text-ink hover:underline">{crumbHome.name}</a>
             <Icon name={isEn ? 'chevron-right' : 'chevron-left'} size={14} />
           </li>
           <li><span aria-current="page" class="font-medium text-ink">{c.crumb}</span></li>
         </ol>
       </nav>
       <PageTitle lang={lang}>{T.h1}</PageTitle>
+
+      <!-- City switcher, directly under the H1: the 5 same-language city pages, current one
+           marked (aria-current). Compact: a 28px visual pill inside a 48px-tall hit area; rows
+           touch (gap-y-0) and the list is pulled in by the extra hit height (-my-2.5), so the
+           block costs ~76px at 360px (two rows) and adds no header layer (it is in-flow, not
+           sticky). Wraps, RTL via the page dir. -->
+      <nav aria-label={T.citiesAria} class="mb-3">
+        <ul class="flex flex-wrap items-center gap-x-1.5 -my-2.5">
+          <li class="text-xs font-semibold text-muted pe-0.5" aria-hidden="true">{T.citiesLabel}:</li>
+          {CITIES.map((o) => (
+            <li>
+              <a href={cityPath(o, lang)} aria-current={o.slug === city.slug ? 'page' : undefined} class="city-pill group inline-flex items-center min-h-[48px]">
+                <span class:list={[
+                  'inline-flex items-center h-7 px-2.5 rounded-full border text-xs font-medium transition-colors',
+                  o.slug === city.slug
+                    ? 'border-accent/50 bg-accent-soft text-ink'
+                    : 'border-line bg-surface text-muted group-hover:text-ink group-hover:border-gray-300',
+                ]}>{o.name[lang]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <!-- Direct answer (speakable): today's 21K + 24K gram buy price in this city -->
       <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-4">
@@ -229,22 +254,12 @@ const pill = 'inline-flex items-center min-h-[44px] px-3.5 rounded-full border t
           </div>
         </section>
 
-        <!-- The page's ONE body navigation, at the END of the main column (after the FAQ, where the
-             old card navs were) so nothing sits between the answer and the rates table on a phone.
-             Same-language city pills (current city marked) and karat / section pills. On /en/ the
-             second group is labelled as Arabic pages and each pill carries the AR badge +
-             hreflang="ar" (no silent dead-ends). 44px pills, wrap at 360px, RTL via the page dir. -->
+        <!-- Karat / section pills + the other-language link, at the END of the main column (after
+             the FAQ, where the old card navs were). The city switcher is NOT here: it is the compact
+             row directly under the H1 (one city list per page, never both). On /en/ this group is
+             labelled as Arabic pages and each pill carries the AR badge + hreflang="ar" (no silent
+             dead-ends). 48px pills, wrap at 360px, RTL via the page dir. -->
         <nav aria-label={T.pillsAria} class:list={['space-y-3 border-t border-line pt-6', !isEn && 'text-right']}>
-          <div>
-            <p id={`pills-cities-${lang}`} class="text-xs font-semibold text-muted mb-1.5">{T.citiesLabel}</p>
-            <ul class="flex flex-wrap gap-2" aria-labelledby={`pills-cities-${lang}`}>
-              {CITIES.map((o) => (
-                o.slug === city.slug
-                  ? <li><a href={cityPath(o, lang)} aria-current="page" class={`${pill} border-accent/50 bg-accent-soft text-ink`}>{o.name[lang]}</a></li>
-                  : <li><a href={cityPath(o, lang)} class={`${pill} border-line bg-surface text-muted hover:text-ink hover:border-gray-300`}>{o.name[lang]}</a></li>
-              ))}
-            </ul>
-          </div>
           <div>
             <p id={`pills-pages-${lang}`} class="text-xs font-semibold text-muted mb-1.5">
               {T.pagesLabel}{T.pagesLabelAr && <> — <span lang="ar" dir="rtl">{T.pagesLabelAr}</span></>}
@@ -256,7 +271,7 @@ const pill = 'inline-flex items-center min-h-[44px] px-3.5 rounded-full border t
             </ul>
           </div>
           <p class="text-sm">
-            <a href={cityPath(city, otherLang)} hreflang={otherLang} lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'} class="inline-flex items-center min-h-[44px] font-semibold text-accent hover:underline">{T.langLink}</a>
+            <a href={cityPath(city, otherLang)} hreflang={otherLang} lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'} class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">{T.langLink}</a>
           </p>
         </nav>
 

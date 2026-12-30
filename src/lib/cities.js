@@ -4,7 +4,7 @@
 // RULES for this file:
 // - NO price figures anywhere (titles, meta, body, FAQ). Every price on a city page is a
 //   <Price> / data-p cell rendered by the component.
-// - Souks / markets: only the names cross-verified on 2026-12-29 from several market
+// - Souqs / markets: only the names cross-verified on 2026-12-29 from several market
 //   guides (see the P0 brief). No opening hours, no shop counts, no invented names.
 // - Each city's text is written for that city's market (its character, buyer tips and
 //   FAQs differ), not a find-and-replace of one template.
@@ -49,14 +49,14 @@ export const CITIES = [
       title: 'Gold Price in Riyadh Today | 21K, 24K per Gram in SAR',
       description: 'Gold price in Riyadh today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Taiba, Al-Thumairi, Al-Batha.',
       crumb: 'Gold price in Riyadh',
-      intro: 'Riyadh has the widest range of gold sellers in the Kingdom, from the old popular souks in the city centre to branded showrooms on Olaya and Tahlia streets and jewellery chains inside the malls. That range is good news if you are shopping for a bridal set, but it also means the making charge on two similar pieces can differ a lot from one Riyadh shop to the next.',
+      intro: 'Riyadh has the widest range of gold sellers in the Kingdom, from the old popular souqs in the city centre to branded showrooms on Olaya and Tahlia streets and jewellery chains inside the malls. That range is good news if you are shopping for a bridal set, but it also means the making charge on two similar pieces can differ a lot from one Riyadh shop to the next.',
       character: [
         'In the old centre around Al-Batha, Al-Deira and Souq Al-Thumairi, most shops sell practical pieces: plain chains, bangles and 21K gold pounds, usually with lower making charges because the designs are simpler and the shops cost less to run. Souq Taiba on King Fahd Road in Al Muruj brings a large number of gold shops together under one roof, which makes it the easiest place in the capital to compare offers side by side in one visit.',
         'The Olaya and Tahlia showrooms and the mall branches focus on branded designs, stone-set pieces and full bridal sets. Their making charge is normally higher because it covers the design, the brand name and the location. None of that is paid back when you sell: a shop buys gold back on its net gold weight only.',
       ],
       souks: [
         { name: 'Souq Taiba', note: 'King Fahd Road, Al Muruj district: many gold shops next to each other, good for quick comparison.' },
-        { name: 'Souq Al-Thumairi', note: 'A traditional souk in central Riyadh, mostly practical and plain gold.' },
+        { name: 'Souq Al-Thumairi', note: 'A traditional souq in central Riyadh, mostly practical and plain gold.' },
         { name: 'Al-Batha and Al-Deira', note: 'The old central districts: popular shops, gold pounds and chains.' },
         { name: 'Olaya and Tahlia showrooms', note: 'Branded showrooms, stone-set jewellery and bridal sets.' },
         { name: 'Mall branches', note: 'Jewellery chain branches inside malls, modern designs and usually a higher making charge.' },
@@ -67,9 +67,9 @@ export const CITIES = [
         'Branded showrooms sometimes quote making per piece rather than per gram. Ask them to convert it to a per-gram figure so you can compare it with other shops.',
       ],
       faq: [
-        { question: 'Where can I buy gold in Riyadh?', answer: 'Well-known places to buy gold in Riyadh include Souq Taiba on King Fahd Road in Al Muruj, Souq Al-Thumairi and the shops of Al-Batha and Al-Deira in the old city centre, and the showrooms on Olaya and Tahlia streets and in the malls. The traditional souks suit plain pieces and gold pounds; the showrooms suit modern designs and full sets.' },
-        { question: 'Is gold more expensive in Riyadh than in Jeddah or Dammam?', answer: 'No. The raw price of a gram of gold is the same in Riyadh, Jeddah, Dammam and every other Saudi city, because it is calculated from the international ounce price and the fixed riyal-dollar exchange rate. What differs is the making charge and the shop margin, and inside Riyadh those vary more from souk to showroom than they do between cities.' },
-        { question: 'Why is the making charge higher in Olaya showrooms than in Souq Taiba?', answer: 'The making charge covers workmanship, design, shop costs and the brand name. Traditional souk shops mostly sell simpler designs with lower running costs, while large showrooms add the value of the design, the brand and the location. The raw gold price itself is the same in both places.' },
+        { question: 'Where can I buy gold in Riyadh?', answer: 'Well-known places to buy gold in Riyadh include Souq Taiba on King Fahd Road in Al Muruj, Souq Al-Thumairi and the shops of Al-Batha and Al-Deira in the old city centre, and the showrooms on Olaya and Tahlia streets and in the malls. The traditional souqs suit plain pieces and gold pounds; the showrooms suit modern designs and full sets.' },
+        { question: 'Is gold more expensive in Riyadh than in Jeddah or Dammam?', answer: 'No. The raw price of a gram of gold is the same in Riyadh, Jeddah, Dammam and every other Saudi city, because it is calculated from the international ounce price and the fixed riyal-dollar exchange rate. What differs is the making charge and the shop margin, and inside Riyadh those vary more from souq to showroom than they do between cities.' },
+        { question: 'Why is the making charge higher in Olaya showrooms than in Souq Taiba?', answer: 'The making charge covers workmanship, design, shop costs and the brand name. Traditional souq shops mostly sell simpler designs with lower running costs, while large showrooms add the value of the design, the brand and the location. The raw gold price itself is the same in both places.' },
         { question: 'What should I check when buying a bridal gold set in Riyadh?', answer: 'Ask for a VAT invoice that lists the weight, karat and making charge of every piece separately, ask how much of the weight is stones and whether it is deducted when you sell, and check the karat hallmark on each piece. Then compare the raw gram price on the invoice with the price on this page on the day you buy.' },
       ],
       linkNote: 'Souq Taiba, Al-Thumairi, Al-Batha, Olaya showrooms',
@@ -118,7 +118,7 @@ export const CITIES = [
       ],
       souks: [
         { name: 'Al-Balad gold market (historic Jeddah)', note: 'Inside the UNESCO-listed old town: shops side by side, direct competition.' },
-        { name: 'Souq Al-Alawi', note: 'One of the best-known old souks of Al-Balad, gold among traditional market stalls.' },
+        { name: 'Souq Al-Alawi', note: 'One of the best-known old souqs of Al-Balad, gold among traditional market stalls.' },
         { name: 'Yamama gold market (Kandara)', note: 'An established gold market outside the historic district.' },
         { name: 'Al-Safa gold shops', note: 'Neighbourhood gold shops used by residents of north and central Jeddah.' },
         { name: 'Modern mall complexes', note: 'Branded jewellery branches and contemporary designs.' },
@@ -129,7 +129,7 @@ export const CITIES = [
         'If you are a visitor buying before a flight, decide the weight and karat you want in advance, and keep the VAT invoice showing weight, karat and making charge.',
       ],
       faq: [
-        { question: 'Where is the gold souk in Jeddah?', answer: "Jeddah's best-known gold souk is the Al-Balad gold market in historic Jeddah, including Souq Al-Alawi. Other options include the Yamama gold market in Kandara, the gold shops of Al-Safa district, and the jewellery branches in the city's modern malls." },
+        { question: 'Where is the gold souq in Jeddah?', answer: "Jeddah's best-known gold souq is the Al-Balad gold market in historic Jeddah, including Souq Al-Alawi. Other options include the Yamama gold market in Kandara, the gold shops of Al-Safa district, and the jewellery branches in the city's modern malls." },
         { question: 'Is gold cheaper in Al-Balad than in the malls?', answer: 'The raw gold price is the same in both. The difference is the making charge and the shop margin: Al-Balad shops are packed together and compete directly, which makes comparing and negotiating the making charge easier, while mall showrooms usually add brand and location value. Compare the same piece at the same weight before deciding.' },
         { question: 'Do traditional Hijazi designs lose value when resold?', answer: 'When you sell, a shop pays for the net gold weight at that day\'s selling price and does not pay for the making charge or the design. Handcrafted pieces with a high making charge are therefore better bought to wear or give than as savings.' },
         { question: 'Is the gold price in Jeddah different from Makkah or Riyadh?', answer: 'No. The raw price per gram is the same in every Saudi city because it is tied to the international ounce price and the fixed exchange rate. You can use the prices on this page as a reference for any shop in Jeddah or elsewhere.' },
@@ -172,7 +172,7 @@ export const CITIES = [
       title: 'Gold Price in Dammam Today | 21K, 22K and 24K in SAR',
       description: 'Gold price in Dammam today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Al-Hub, Al-Hayat Plaza.',
       crumb: 'Gold price in Dammam',
-      intro: "The gold market in Dammam and the Eastern Province leans towards Gulf taste: there is strong demand for Gulf and Bahraini-style jewellery and for 22K gold, alongside the 21K that dominates elsewhere in the Kingdom. Many Eastern Province buyers also compare Dammam's shops with Al-Khobar and the nearby Al-Thuqbah gold souk before they buy.",
+      intro: "The gold market in Dammam and the Eastern Province leans towards Gulf taste: there is strong demand for Gulf and Bahraini-style jewellery and for 22K gold, alongside the 21K that dominates elsewhere in the Kingdom. Many Eastern Province buyers also compare Dammam's shops with Al-Khobar and the nearby Al-Thuqbah gold souq before they buy.",
       character: [
         "Souq Al-Hub is one of Dammam's historic popular markets, where buyers look for practical gold and traditional pieces away from the big showrooms. Al-Hayat Plaza on King Saud Street groups gold shops in one complex, and jewellery chains have branches in the city's modern malls.",
         'The Eastern Province sees clear competition on bars and plain chains, pieces with a relatively low making charge whose price is easy to compare. 22K gold (91.7% pure, hallmarked 916) is common in Gulf-style jewellery, so remember that its price is different from the 21K row in the table.',
@@ -181,7 +181,7 @@ export const CITIES = [
         { name: 'Souq Al-Hub', note: 'A historic popular market in Dammam: practical gold and traditional pieces.' },
         { name: 'Al-Hayat Plaza (King Saud Street)', note: 'Gold and jewellery shops in one complex.' },
         { name: 'Mall branches', note: 'Modern jewellery showrooms inside the malls.' },
-        { name: 'Al-Khobar and Al-Thuqbah gold souk (nearby)', note: 'Often compared by Eastern Province buyers before they buy.' },
+        { name: 'Al-Khobar and Al-Thuqbah gold souq (nearby)', note: 'Often compared by Eastern Province buyers before they buy.' },
       ],
       making: [
         'If you buy a 22K piece, check for the 916 hallmark and that the invoice states 22K, and compare the gram price with the 22K row of the table, not the 21K row.',
@@ -189,7 +189,7 @@ export const CITIES = [
         'Use this page as your single reference when you compare a Dammam shop with one in Al-Khobar or Al-Thuqbah on the same day. The raw gold price will not differ, so any gap you see is making charge or margin.',
       ],
       faq: [
-        { question: 'Where can I buy gold in Dammam?', answer: 'Places to buy gold in Dammam include the historic popular market Souq Al-Hub, Al-Hayat Plaza on King Saud Street, and jewellery branches in the malls. Many buyers also compare with shops in Al-Khobar and the nearby Al-Thuqbah gold souk.' },
+        { question: 'Where can I buy gold in Dammam?', answer: 'Places to buy gold in Dammam include the historic popular market Souq Al-Hub, Al-Hayat Plaza on King Saud Street, and jewellery branches in the malls. Many buyers also compare with shops in Al-Khobar and the nearby Al-Thuqbah gold souq.' },
         { question: 'Why is 22K gold so common in Dammam and the Eastern Province?', answer: 'Eastern Province taste is close to the neighbouring Gulf markets, and 22K (91.7% pure, hallmarked 916) is common in Gulf and Bahraini-style jewellery. Its price is calculated the same way as the other karats: the 24K price multiplied by 22 ÷ 24.' },
         { question: 'Is the gold price in Dammam different from Al-Khobar?', answer: 'No. The raw price per gram is the same in Dammam, Al-Khobar and every other city because it comes from the international ounce price and the fixed exchange rate. Differences between shops come from the making charge and the shop margin.' },
         { question: 'Are gold bars VAT-free in Dammam?', answer: 'Investment gold bars of at least 99% purity, such as 24K bars, are zero-rated for VAT in every Saudi city. Jewellery and 21K gold pounds carry VAT on the full invoice.' },
@@ -295,14 +295,14 @@ export const CITIES = [
       title: 'Gold Price in Madinah Today | 21K, 24K per Gram in SAR',
       description: 'Gold price in Madinah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Bilal, Souq Quba, Al-Dawli market.',
       crumb: 'Gold price in Madinah',
-      intro: "Madinah's gold market is above all a gift market for visitors, alongside the city's own residents. The choice is between two ends: popular souks that suit a limited budget, and central shops near the Prophet's Mosque and mall branches that cost more. Knowing that difference before you go shopping can save a buyer a good deal.",
+      intro: "Madinah's gold market is above all a gift market for visitors, alongside the city's own residents. The choice is between two ends: popular souqs that suit a limited budget, and central shops near the Prophet's Mosque and mall branches that cost more. Knowing that difference before you go shopping can save a buyer a good deal.",
       character: [
         "Souq Bilal and Souq Quba are where people go for gold on a sensible budget, with small pieces, gifts and practical gold. Al-Dawli (the International) market has a varied mix of shops too. Shops in the central area around the Prophet's Mosque are close and convenient for visitors, and their making charge is usually higher because of the location, as it is in the mall jewellery branches.",
         'Many visitors to Madinah buy gifts for children or small pieces for family, and the karat matters here: 18K is harder and better suited to pieces worn every day or by children, while 21K is purer and holds more of its gold value when resold.',
       ],
       souks: [
-        { name: 'Souq Bilal', note: 'A popular souk suited to a limited budget and small gifts.' },
-        { name: 'Souq Quba', note: 'A well-known souk in the Quba area: practical pieces and gifts.' },
+        { name: 'Souq Bilal', note: 'A popular souq suited to a limited budget and small gifts.' },
+        { name: 'Souq Quba', note: 'A well-known souq in the Quba area: practical pieces and gifts.' },
         { name: 'Al-Dawli (International) market', note: 'A market with a varied mix of shops.' },
         { name: "Central area near the Prophet's Mosque", note: 'Close and convenient for visitors, usually with a higher making charge.' },
         { name: 'Mall branches', note: 'Modern jewellery showrooms and brands.' },
@@ -313,8 +313,8 @@ export const CITIES = [
         "For children's pieces, ask about 18K if the piece will be worn often, and remember its gram price is lower because it is 75% pure.",
       ],
       faq: [
-        { question: 'Where can I buy gold in Madinah?', answer: "Places to buy gold in Madinah include Souq Bilal, Souq Quba and Al-Dawli (the International) market, as well as the shops in the central area near the Prophet's Mosque and jewellery branches in the malls. The popular souks suit a limited budget; the central shops are the most convenient for visitors." },
-        { question: "What is the difference between buying in Souq Bilal and near the Prophet's Mosque?", answer: 'The raw gold price is the same in both places. The difference is the making charge and the shop margin: central shops carry higher location costs and usually charge more for making, while popular souks such as Souq Bilal suit buyers looking for a lower total price on the same piece.' },
+        { question: 'Where can I buy gold in Madinah?', answer: "Places to buy gold in Madinah include Souq Bilal, Souq Quba and Al-Dawli (the International) market, as well as the shops in the central area near the Prophet's Mosque and jewellery branches in the malls. The popular souqs suit a limited budget; the central shops are the most convenient for visitors." },
+        { question: "What is the difference between buying in Souq Bilal and near the Prophet's Mosque?", answer: 'The raw gold price is the same in both places. The difference is the making charge and the shop margin: central shops carry higher location costs and usually charge more for making, while popular souqs such as Souq Bilal suit buyers looking for a lower total price on the same piece.' },
         { question: "Is 18K gold a good choice for children's gifts?", answer: '18K (75% pure) is harder than 21K because it contains more added metals, so it stands up better to everyday wear, and its gram price is lower. 21K is purer, and its resale value is closer to the value of the gold.' },
         { question: 'Is the gold price in Madinah the same as in Makkah?', answer: 'Yes. The raw price per gram is the same in Madinah, Makkah and every other Saudi city because it is calculated from the international ounce price and the fixed exchange rate. What differs is the making charge each shop sets.' },
       ],

@@ -2,6 +2,8 @@
 // Link text + small "AR" marker for English links to Arabic-only pages. The last word and
 // the badge sit in one nowrap span, so the badge never wraps onto a line of its own and
 // keeps the same gap (ms-1.5, .lang-badge in Layout.astro) from the text everywhere.
+// The visible "AR" is CSS generated content (data-badge -> .lang-badge::before), so the DOM
+// text is "21K (Arabic)" for text extraction / screen readers, never the glued "21KAR".
 export interface Props {
   text: string;
 }
@@ -10,4 +12,4 @@ const i = text.lastIndexOf(' ');
 const head = i > 0 ? text.slice(0, i + 1) : '';
 const last = i > 0 ? text.slice(i + 1) : text;
 ---
-{head}<span class="whitespace-nowrap">{last}<span class="lang-badge" aria-hidden="true">AR</span></span><span class="sr-only"> (Arabic)</span>
+{head}<span class="whitespace-nowrap">{last}<span class="lang-badge" data-badge="AR" aria-hidden="true"></span></span><span class="sr-only"> (Arabic)</span>

@@ -65,6 +65,40 @@ test('a record stored under the wrong key or malformed is skipped', async () => 
   assert.equal((await readYesterday(kv, NOW)).date, '2026-12-26');
 });
 
+test('22K / 18K hero rows: compared only when the previous record stores them', () => {
+  const full = {
+    spot_usd_oz: 3610,
+    rates: { '21K': { gram_buy: 381 }, '24K': { gram_buy: 435 }, '22K': { gram_buy: 399 }, '18K': { gram_buy: 325 } },
+  };
+  // Old record (before 2026-12-30): no 22K / 18K -> still valid, required rows only.
+  const old = changeView(full, rec('2026-12-28'), 'ar', NOW);
+  assert.ok(old.rows['21K.gram_buy'] && old.rows['24K.gram_buy'] && old.rows.ounce_buy);
+  assert.equal(old.rows['22K.gram_buy'], undefined, 'never estimated from another karat');
+  assert.equal(old.rows['18K.gram_buy'], undefined);
+  // New record carries them -> real deltas on the same gram-buy basis.
+  const r = rec('2026-12-28');
+  r.values['22K.gram_buy'] = 400;
+  r.values['18K.gram_buy'] = 325;
+  const v = changeView(full, r, 'en', NOW);
+  assert.deepEqual(v.rows['22K.gram_buy'], { dir: 'down', yday: '400.00', abs: '−1.00', pct: '−0.25%' });
+  assert.equal(v.rows['18K.gram_buy'].dir, 'flat');
+  // Payload missing 18K today -> that row only is skipped; the rest still compare.
+  const partial = { ...full, rates: { ...full.rates, '18K': {} } };
+  const p = changeView(partial, r, 'en', NOW);
+  assert.equal(p.rows['18K.gram_buy'], undefined);
+  assert.ok(p.rows['22K.gram_buy']);
+});
+
+test('recorded values include 22K / 18K when the payload has them, and stay valid without', async () => {
+  const { valuesFromPayload, isValidRecord } = await import('../src/lib/daily.js');
+  const full = { spot_usd_oz: 3610, rates: { '21K': { gram_buy: 381 }, '24K': { gram_buy: 435 }, '22K': { gram_buy: 399 }, '18K': { gram_buy: 325 } } };
+  assert.equal(valuesFromPayload(full)['22K.gram_buy'], 399);
+  assert.equal(valuesFromPayload(full)['18K.gram_buy'], 325);
+  const noExtra = valuesFromPayload(payload);
+  assert.equal('22K.gram_buy' in noExtra, false);
+  assert.equal(isValidRecord({ date: '2026-12-28', observedAt: '2026-12-28T20:00:00Z', values: noExtra }), true);
+});
+
 test('a failing KV read never throws', async () => {
   const kv = { async get() { throw new Error('kv down'); } };
   assert.equal(await readYesterday(kv, NOW), null);

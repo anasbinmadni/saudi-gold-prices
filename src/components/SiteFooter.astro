@@ -85,10 +85,10 @@ const T: {
       disc: 'الأسعار المعروضة هي مؤشر لأسعار السوق (الذهب الخام) بناءً على الشاشة العالمية، ولا تشمل أجور المصنعية. الموقع أداة تقنية لعرض البيانات ولا يبيع أو يشتري الذهب، كما أن البيانات مقدمة لأغراض معلوماتية فقط وليست استشارة مالية.',
       rights: 'جميع الحقوق محفوظة.',
     };
-// Every footer text link is a 44px tap target; rows touch (no list gap) so the 44px height
+// Every footer text link is a 48px tap target; rows touch (no list gap) so the 48px height
 // replaces the old spacing instead of adding to it. The inner <span> keeps the text one inline
 // box, so inline-flex never drops the space before LangBadge's last word.
-const fl = 'inline-flex items-center min-h-[44px] hover:text-ink transition-colors';
+const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colors';
 ---
 <footer class="bg-surface border-t border-line text-muted mt-16">
   <div class="max-w-content mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">

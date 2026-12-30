@@ -15,7 +15,7 @@
 //
 // Plain JS, no Node APIs: imported by functions/ (edge) and src/scripts (browser).
 import {
-  CHANGE_KEYS, CHANGE_ROWS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
+  CHANGE_KEYS, CHANGE_ROWS, OPTIONAL_CHANGE_KEYS, OPTIONAL_CHANGE_ROWS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
   formatAmount, formatRiyadhDay, formatRiyadhTime,
 } from './prices.js';
 
@@ -25,13 +25,20 @@ const SLOT_MS = 15 * 60 * 1000;
 
 export const dayKey = (date) => `day:${date}`;
 
-/** The values we keep per day, or null if the payload lacks any of them. */
+/**
+ * The values we keep per day, or null if the payload lacks any required one.
+ * OPTIONAL_CHANGE_KEYS (22K / 18K hero deltas) are added when the payload has them.
+ */
 export function valuesFromPayload(data) {
   const values = {};
   for (const k of CHANGE_KEYS) {
     const n = readPrice(data, k);
     if (n === null) return null;
     values[k] = n;
+  }
+  for (const k of OPTIONAL_CHANGE_KEYS) {
+    const n = readPrice(data, k);
+    if (n !== null) values[k] = n;
   }
   return values;
 }
@@ -126,6 +133,17 @@ export function changeView(data, yesterday, lang = 'ar', now = new Date()) {
     const prev = yesterday.values[k];
     const c = computeChange(cur === null ? NaN : cur * m, prev * m);
     if (!c) return null;
+    const f = formatChange(c);
+    rows[id] = { dir: c.dir, yday: formatAmount(prev * m), abs: f.abs, pct: f.pct };
+  }
+  // 22K / 18K (hero cards): only when the previous record holds that value. Missing ->
+  // no row -> the fillers leave that pill hidden (data-dir stays "none").
+  for (const [id, [k, m]] of Object.entries(OPTIONAL_CHANGE_ROWS)) {
+    const cur = readPrice(data, k);
+    const prev = yesterday.values[k];
+    if (cur === null || !Number.isFinite(prev) || prev <= 0) continue;
+    const c = computeChange(cur * m, prev * m);
+    if (!c) continue;
     const f = formatChange(c);
     rows[id] = { dir: c.dir, yday: formatAmount(prev * m), abs: f.abs, pct: f.pct };
   }

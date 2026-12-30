@@ -14,7 +14,8 @@ import {
 } from '../src/lib/prices.js';
 import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
 import { ratesFromPayload, defaultCalcText } from '../src/lib/calculator.js';
-// Pages that carry the today-vs-yesterday hooks (change block and/or 21K hero delta):
+// Pages that carry the today-vs-yesterday hooks (change block and/or the 4 hero-card deltas;
+// row ids 21K/24K/22K/18K.gram_buy, filled generically from changeView().rows below):
 // '/', '/en/' and every AR + EN city page, derived from src/lib/cities.js.
 import { CHANGE_PATHS } from '../src/lib/changePaths.js';
 

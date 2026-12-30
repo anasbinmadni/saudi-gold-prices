@@ -25,9 +25,9 @@ const { lang = 'ar', heading } = Astro.props;
 const isEn = lang === 'en';
 const vatPct = `${Math.round(VAT_RATE * 100)}%`;
 
-// 14k is not in the Worker payload. Every karat the Worker returns is 24k x (karat/24)
-// (checked on the live payload), so 14k uses the same purity method: 24k x 14/24 (58.3%).
-const K14 = 14 / 24;
+// 14k is not in the Worker payload: UNIT_KEYS.k14Buy / k14Sell = 24k x 14/24 (58.3%), the
+// same pair the calculator's 14K rate uses (src/lib/calculator.js).
+const [, K14] = UNIT_KEYS.k14Buy;
 
 type Cell = [string, number];
 const karatRow = (key: string): { buy: Cell; sell: Cell; usd: Cell } => ({
