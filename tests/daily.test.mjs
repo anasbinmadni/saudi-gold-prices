@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readYesterday, readHistory, changeView, previousDateKeys, dayKey, LOOKBACK_DAYS, CHANGE_LABELS,
+  rangeEnabled, defaultRange, historyTableView, RANGE_MIN_RECORDS,
 } from '../src/lib/daily.js';
 
 // 2026-12-29 12:00 Riyadh (09:00 UTC)
@@ -146,4 +147,34 @@ test('round-13: close flag at/after 23:45 Riyadh, intraday points recorded + rea
   assert.equal((await readIntraday(kv, new Date('2026-12-30T20:55:00Z'))).length, 1);
   const h = await readHistory(kv, 365, new Date('2026-12-30T20:55:00Z'));
   assert.equal(h[0].close, true, 'close flag passes through history');
+});
+
+test('round-14 range gating: 30D at 20 recorded days, 1Y at 180', () => {
+  assert.deepEqual(RANGE_MIN_RECORDS, { 1: 0, 7: 0, 30: 20, 365: 180 });
+  assert.equal(rangeEnabled(30, 3), false);
+  assert.equal(rangeEnabled(30, 19), false);
+  assert.equal(rangeEnabled(30, 20), true);
+  assert.equal(rangeEnabled(365, 179), false);
+  assert.equal(rangeEnabled(365, 180), true);
+  assert.equal(rangeEnabled(7, 0), true);
+  assert.equal(defaultRange(3), 7);
+  assert.equal(defaultRange(20), 30);
+  assert.equal(defaultRange(180), 365);
+});
+
+test('round-14 historyTableView: stored closes + today live, SSR rows newest first', () => {
+  const hist = [
+    { date: '2026-12-28', observedAt: '2026-12-28T20:50:00.000Z', close: true, values: { '21K.gram_buy': 375, '24K.gram_buy': 429, spot_usd_oz: 3600 } },
+    { date: '2026-12-29', observedAt: '2026-12-29T15:00:00.000Z', values: { '21K.gram_buy': 377, '24K.gram_buy': 431, spot_usd_oz: 3610 } },
+    { date: '2026-11-01', observedAt: '2026-11-01T20:50:00.000Z', values: { '21K.gram_buy': 300, '24K.gram_buy': 343, spot_usd_oz: 3300 } },
+  ];
+  const v = historyTableView(hist, 'en', NOW, 21, 378.5);
+  assert.equal(v.recorded, 2, 'only last-30-days stored records count');
+  assert.equal(v.rows.length, 2, 'today live row replaces today stored record');
+  assert.deepEqual(v.rows[0], { label: 'Today (live)', sub: '2026-12-29', value: '378.50', now: true });
+  assert.match(v.rows[1].sub, /recorded 23:50 · close/);
+  assert.match(v.summary, /Period high: 378\.50 SAR\/g \(Today \(live\)\)/);
+  assert.match(v.summary, /2 of the last 30 days recorded/);
+  assert.equal(historyTableView([], 'en', NOW, 21, null), null);
+  assert.equal(historyTableView(null, 'en', NOW), null);
 });

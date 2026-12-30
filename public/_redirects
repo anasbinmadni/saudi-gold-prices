@@ -6,6 +6,7 @@
 /18-karat  /18-karat/  301
 /21-karat  /21-karat/  301
 /22-karat  /22-karat/  301
+/24-karat  /24-karat/  301
 /about  /about/  301
 /bullion  /bullion/  301
 /contact  /contact/  301
@@ -18,6 +19,11 @@
 /en/methodology  /en/methodology/  301
 /en/zakat  /en/zakat/  301
 /en/privacy-policy  /en/privacy-policy/  301
+/en/18-karat  /en/18-karat/  301
+/en/21-karat  /en/21-karat/  301
+/en/22-karat  /en/22-karat/  301
+/en/24-karat  /en/24-karat/  301
+/en/used-gold  /en/used-gold/  301
 /privacy-policy  /privacy-policy/  301
 /used-gold  /used-gold/  301
 /zakat-calculator  /zakat-calculator/  301
@@ -81,10 +87,22 @@
 /18k/  /18-karat/  301
 /gold-18  /18-karat/  301
 /gold-18/  /18-karat/  301
-/24-karat  /  301
-/24-karat/  /  301
-/24k  /  301
-/24k/  /  301
+/24k  /24-karat/  301
+/24k/  /24-karat/  301
+/gold-24  /24-karat/  301
+/gold-24/  /24-karat/  301
+/en/21k  /en/21-karat/  301
+/en/21k/  /en/21-karat/  301
+/en/22k  /en/22-karat/  301
+/en/22k/  /en/22-karat/  301
+/en/18k  /en/18-karat/  301
+/en/18k/  /en/18-karat/  301
+/en/24k  /en/24-karat/  301
+/en/24k/  /en/24-karat/  301
+/en/used-gold-price  /en/used-gold/  301
+/en/used-gold-price/  /en/used-gold/  301
+/en/scrap-gold  /en/used-gold/  301
+/en/scrap-gold/  /en/used-gold/  301
 # Bullion / used gold / zakat variants
 /gold-bullion  /bullion/  301
 /gold-bullion/  /bullion/  301

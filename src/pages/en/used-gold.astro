@@ -1,0 +1,112 @@
+---
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import Price from '../../components/Price.astro';
+import SourceLine from '../../components/SourceLine.astro';
+import BasisLine from '../../components/BasisLine.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import { PRICE_SOURCE_HOST, USD_SAR_PEG, TROY_OUNCE_G } from '../../lib/siteFacts.js';
+
+// Round 14 English used-gold page: what a shop pays you is the gram SELL price
+// (same live Price/data-p logic as the Arabic /used-gold/ page).
+const rows = [
+  { label: '24K (pure bars)', k: '24K.gram_sell', note: 'Highest recovery value' },
+  { label: '22K (Gulf gold)', k: '22K.gram_sell', note: 'Only the making charge is lost' },
+  { label: '21K (jewellery and pounds)', k: '21K.gram_sell', note: 'Most traded in Saudi shops' },
+  { label: '18K (stone-set jewellery)', k: '18K.gram_sell', note: 'Stone and zircon weight deducted' },
+];
+const faqData = [
+  { question: 'How much do shops pay for used gold in Saudi Arabia today?',
+    answer: `A shop pays the net gold weight in grams multiplied by the gram sell price for that karat, shown live in the table on this page. The sell price comes from the spot price provider Gold API (${PRICE_SOURCE_HOST}), converted at the fixed ${USD_SAR_PEG} SAR per US dollar and divided by ${TROY_OUNCE_G} grams per troy ounce.` },
+  { question: 'Is VAT deducted when I sell used gold to a shop?',
+    answer: 'No. A private individual selling used gold to a shop is outside the scope of VAT, so you should receive the net weight multiplied by the gram sell price with no tax deduction.' },
+  { question: 'Do I need the original invoice to sell used gold?',
+    answer: 'Bring it if you have it: the invoice proves ownership and states the net gold weight and stone weight, which stops a shop overstating deductions. Separate your pieces by karat before selling so nothing is priced at a lower karat.' },
+  { question: 'Why do I not get the making charge back?',
+    answer: 'The shop buys your piece as raw gold to melt and remake, so the making (workmanship) charge paid when it was new is not refunded. That loss is unavoidable; comparing the gram sell price between shops is where you protect your money.' },
+];
+---
+<Layout
+  title="Used Gold Price in Saudi Arabia Today | SAR/g"
+  description="What shops pay for used gold in Saudi Arabia today: live sell price per gram for 24K, 22K, 21K and 18K in SAR, and how to sell well."
+  faq={faqData}
+  breadcrumb="Used gold price"
+  lang="en"
+  pricesInHtml
+  speakable
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle lang="en" timeText="Updated used-gold prices:">Used gold price in Saudi Arabia today</PageTitle>
+      <p id="instant-answer" class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3 tabular-nums">
+        Selling used gold to a shop today pays
+        <strong class="text-ink whitespace-nowrap"><Price k="21K.gram_sell" /> SAR</strong> per gram of 21K and
+        <strong class="text-ink whitespace-nowrap"><Price k="24K.gram_sell" /> SAR</strong> per gram of 24K,
+        for the net gold weight without stones. Selling used gold as an individual is
+        <span class="font-semibold text-ink">not charged VAT</span>.
+      </p>
+      <SourceLine lang="en" />
+    </header>
+
+    <main class="space-y-10 max-w-4xl">
+      <AdBanner />
+      <section class="bg-surface rounded-lg border border-line overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+            <Icon name="refresh-cw" class="text-accent" /> What shops pay for used gold, per gram
+          </h2>
+          <span class="text-xs text-muted">Currency: Saudi riyal (SAR)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
+                <th class="py-3 px-2 md:px-4 align-bottom">Karat</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">You receive (per net gram)</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">Selling note</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              {rows.map((row) => (
+                <tr class="hover:bg-canvas transition-colors">
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.label}</td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-bold whitespace-nowrap text-base tabular-nums"><Price k={row.k} /> <span class="text-xs text-muted">SAR</span></td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-600 font-medium">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+          <BasisLine lang="en" class="mb-1" units={false} />
+          Net gold value only: the making charge paid when the piece was new is not refunded, because the shop buys it as raw gold to melt.
+        </div>
+      </section>
+
+      <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">How to sell used gold without losing money</h2>
+        <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+          <p><strong class="text-ink">Work out your figure first.</strong> Amount you receive = net gold weight (stones excluded) x the gram sell price for your karat above. For example, 20 grams of 21K is 20 x the 21K sell price in the table.</p>
+          <p><strong class="text-ink">Separate by karat.</strong> 24K pays most per gram, then 22K, 21K and 18K. If pieces are weighed together, everything can end up priced at the lowest karat.</p>
+          <p><strong class="text-ink">Compare two or three shops</strong> on the same day, using the live sell price here as your reference, and bring the original invoice if you have it. Check the <a href="/en/21-karat/" class="tap-inline font-semibold text-accent hover:underline">21K gold price</a> and the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">live gold rate in Saudi Arabia</a> before you go.</p>
+        </div>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Used gold questions, answered</h2>
+        <div class="space-y-4">
+          {faqData.map((faq) => (
+            <details class="group bg-surface border border-line rounded-lg">
+              <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
+                <span>{faq.question}</span>
+                <span class="transition group-open:rotate-180 text-muted"><Icon name="chevron-down" /></span>
+              </summary>
+              <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>

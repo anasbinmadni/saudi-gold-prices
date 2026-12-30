@@ -1,0 +1,116 @@
+---
+import Icon from '../components/Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import Price from '../components/Price.astro';
+import SourceLine from '../components/SourceLine.astro';
+import BasisLine from '../components/BasisLine.astro';
+import PageTitle from '../components/PageTitle.astro';
+import AdBanner from '../components/AdBanner.astro';
+import { MAKING_RANGE_AR, TOLA_G, TROY_OUNCE_G, USD_SAR_PEG, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
+
+// Round 14: Arabic 24K page (hreflang pair of /en/24-karat/). Same live
+// Price/data-p rates and basis as the other karat pages.
+const rows = [
+  { label: '1 جرام عيار 24', buy: ['24K.gram_buy', 1], sell: ['24K.gram_sell', 1] },
+  { label: '5 جرام عيار 24', buy: ['24K.gram_buy', 5], sell: ['24K.gram_sell', 5] },
+  { label: '10 جرام عيار 24', buy: ['24K.gram_buy', 10], sell: ['24K.gram_sell', 10] },
+  { label: 'تولة عيار 24 (11.66 جرام)', buy: ['24K.gram_buy', TOLA_G], sell: ['24K.gram_sell', TOLA_G] },
+  { label: `أونصة عيار 24 (${TROY_OUNCE_G} جرام)`, buy: ['24K.gram_buy', TROY_OUNCE_G], sell: ['24K.gram_sell', TROY_OUNCE_G] },
+  { label: 'كيلو ذهب عيار 24', buy: ['24K.gram_buy', 1000], sell: ['24K.gram_sell', 1000], hl: true },
+];
+const faqData = [
+  { question: 'كم سعر جرام الذهب عيار 24 اليوم في السعودية؟',
+    answer: `سعر شراء وبيع جرام عيار 24 المباشر بالريال موضح في أول صف من الجدول في هذه الصفحة، قبل أجرة السك والضريبة. يتحرك السعر مع السعر الفوري العالمي من مزود Gold API (${PRICE_SOURCE_HOST}) محوّلاً بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.` },
+  { question: 'كيف يُحسب سعر جرام عيار 24؟',
+    answer: `سعر الجرام الخام = سعر الأونصة الفوري بالدولار × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} جرام × نقاء العيار (24 ÷ 24). الشراء = السعر الخام +0.5% والبيع للمحل = −0.5%، قبل أجرة السك وضريبة القيمة المضافة.` },
+  { question: 'هل سبائك عيار 24 معفاة من ضريبة القيمة المضافة؟',
+    answer: 'نعم، الذهب الاستثماري بنقاء 99% فأكثر مثل سبائك عيار 24 خاضع للضريبة بنسبة الصفر، وقد تُضاف أجرة سك بسيطة بدلاً من مصنعية المشغولات.' },
+  { question: 'أيهما أفضل للاستثمار: سبيكة عيار 24 أم جنيه عيار 21؟',
+    answer: 'سبيكة عيار 24 هي الخيار الاستثماري المعتاد لعدم وجود مصنعية مرتفعة وإعفائها من الضريبة، بينما الجنيه عيار 21 (8 جرام) مناسب للمبالغ الأصغر وسهل البيع.' },
+];
+---
+<Layout
+  title="سعر الذهب عيار 24 اليوم في السعودية | تحديث مباشر"
+  description="سعر الذهب عيار 24 اليوم في السعودية بيع وشراء: سعر الجرام والتولة والأونصة والكيلو بالريال، مع توضيح إعفاء السبائك من الضريبة."
+  faq={faqData}
+  breadcrumb="سعر الذهب عيار 24"
+  pricesInHtml
+  speakable
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle timeText="آخر تحديث لأسعار عيار 24:">سعر الذهب عيار 24 اليوم في السعودية بيع وشراء</PageTitle>
+      <p id="instant-answer" class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3 tabular-nums">
+        سعر جرام عيار 24 اليوم <strong class="text-ink whitespace-nowrap"><Price k="24K.gram_buy" /> ر.س</strong> للشراء
+        و<strong class="text-ink whitespace-nowrap"><Price k="24K.gram_sell" /> ر.س</strong> عند البيع للمحل،
+        قبل أجرة السك والضريبة. عيار 24 هو المرجع النقي الذي تُحسب منه بقية الأعيرة، وسبائكه بنقاء 99% فأكثر معفاة من ضريبة القيمة المضافة.
+      </p>
+      <SourceLine />
+    </header>
+
+    <main class="space-y-10 max-w-4xl">
+      <AdBanner />
+      <section class="bg-surface rounded-lg border border-line overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+            <Icon name="table" class="text-accent" /> جدول أسعار عيار 24 (بدون أجرة سك)
+          </h2>
+          <span class="text-xs text-muted">العملة: ريال سعودي</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
+                <th class="py-3 px-2 md:px-4 align-bottom">الوزن والصنف</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">سعر الشراء (جديد خام)</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">سعر البيع (مستعمل)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              {rows.map((row) => (
+                <tr class:list={['hover:bg-canvas transition-colors', row.hl && 'bg-accent-soft']}>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.label}</td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap tabular-nums"><Price k={row.buy[0]} m={row.buy[1]} /> <span class="text-xs text-muted">ر.س</span></td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap tabular-nums"><Price k={row.sell[0]} m={row.sell[1]} /> <span class="text-xs text-muted">ر.س</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+          <BasisLine class="mb-1" />
+          * السعر أعلاه للذهب الخام فقط. سبائك عيار 24 بنقاء 99% فأكثر معفاة من الضريبة، ومصنعية المشغولات عادة {MAKING_RANGE_AR} ثم ضريبة 15% على إجمالي الفاتورة.
+        </div>
+      </section>
+
+      <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">عيار 24 للاستثمار في السعودية</h2>
+        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+          يُدمغ عيار 24 عادة بنقاء 999 (99.9%)، بينما تستخدم معادلة التسعير نسبة 24 ÷ 24 مرجعاً نقياً تُشتق منه أسعار عيار 22 و21 و18 بنسب نقائها.
+          لذلك تتحرك كل الأعيرة معاً مع سعر الأونصة العالمي، ويبقى الفرق بينها هو نسبة النقاء فقط.
+        </p>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          راجع <a href="/bullion/" class="tap-inline font-semibold text-accent hover:underline">أسعار السبائك والجنيهات</a>،
+          و<a href="/21-karat/" class="tap-inline font-semibold text-accent hover:underline">سعر الذهب عيار 21</a>،
+          و<a href="/used-gold/" class="tap-inline font-semibold text-accent hover:underline">سعر بيع الذهب المستعمل للمحل</a>،
+          و<a href="/zakat-calculator/" class="tap-inline font-semibold text-accent hover:underline">حاسبة زكاة الذهب</a>.
+        </p>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة وإجابات سريعة حول عيار 24</h2>
+        <div class="space-y-4">
+          {faqData.map((faq) => (
+            <details class="group bg-surface border border-line rounded-lg">
+              <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
+                <span>{faq.question}</span>
+                <span class="transition group-open:rotate-180 text-muted"><Icon name="chevron-down" /></span>
+              </summary>
+              <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>

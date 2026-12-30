@@ -3,7 +3,7 @@
 // page; the method / margin / units wording is the shared siteFacts *_EN constants.
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
-import { METHOD_EN, MARGIN_EN, UNITS_EN, VAT_RATE } from '../../lib/siteFacts.js';
+import { METHOD_EN, MARGIN_EN, UNITS_EN, VAT_RATE, PRICE_SOURCE_HOST, TROY_OUNCE_G, USD_SAR_PEG } from '../../lib/siteFacts.js';
 const vatPct = Math.round(VAT_RATE * 100);
 ---
 
@@ -47,7 +47,7 @@ const vatPct = Math.round(VAT_RATE * 100);
             <div>
               <h3 class="text-lg font-bold text-gray-900 mb-2">The live international price (spot price)</h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                We fetch the international gold price per ounce in US dollars automatically through an API, and the price on the page is refreshed each time the page is opened.
+                Spot price provider: Gold API ({PRICE_SOURCE_HOST}). We fetch the international gold price per ounce in US dollars automatically from the Gold API feed, and the price on the page is refreshed each time the page is opened. Formula: raw gram price = spot price x {USD_SAR_PEG} / {TROY_OUNCE_G} grams x karat purity (karat / 24). See the <a href="/en/methodology/" class="tap-inline font-semibold text-accent hover:underline">full methodology</a>.
               </p>
             </div>
           </div>

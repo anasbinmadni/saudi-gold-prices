@@ -82,8 +82,10 @@ test('city pages: one pills nav replaces the two bottom card navs and the aside 
   assert.match(city, /flex flex-wrap gap-2/, 'pills wrap');
   assert.match(city, /aria-current="page"/);
   assert.doesNotMatch(city, /citiesH|moreH|T\.more\b|zakatCta|others\.map/, 'old card navs / aside CTA');
-  // EN karat pills are labelled Arabic pages with AR badge + hreflang
-  assert.match(city, /pagesLabel: 'Arabic pages', pagesLabelAr: 'الصفحات العربية'/);
+  // Round 14: EN karat pills link the English karat pages (en: true, no AR badge)
+  assert.match(city, /pagesLabel: 'By karat and type'/);
+  assert.match(city, /href: '\/en\/21-karat\/', text: '21K', en: true/);
+  assert.match(city, /href: '\/en\/used-gold\/', text: 'Used gold', en: true/);
   assert.match(city, /hreflang=\{isEn && !l\.en \? 'ar' : undefined\}[^>]*><span>\{isEn && !l\.en \? <LangBadge/);
   // the other-language link appears once
   assert.equal(city.match(/\{T\.langLink\}/g).length, 1);
@@ -133,12 +135,14 @@ test('footer: every text link is a 48px tap target, lists not double-spaced, bot
 test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled in drawer and footer', () => {
   const h = read('src/components/SiteHeader.astro');
   const enDesktop = h.slice(h.indexOf('desktop: ['), h.indexOf('drawerLinks: ['));
-  assert.doesNotMatch(enDesktop, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|zakat|about|ar: true/);
+  assert.doesNotMatch(enDesktop, /'\/(21|22|18|24)-karat\/'|'\/bullion\/'|'\/used-gold\/'|zakat|about|ar: true/, 'EN desktop links English pages only (round 14 karat pages included)');
+  assert.match(enDesktop, /'\/en\/21-karat\/'/, 'EN desktop 21K -> English karat page');
   assert.match(enDesktop, /'\/en\/bullion\/'/, 'EN desktop bullion -> English bullion page');
   assert.match(enDesktop, /enCity\('riyadh'\)/);
   assert.match(enDesktop, /\/en\/#calculator/);
   const enDrawer = h.slice(h.indexOf('drawerLinks: ['), h.indexOf('arGroup: {'));
-  assert.doesNotMatch(enDrawer, /karat|'\/bullion\/'|used-gold|'\/zakat-calculator\/'/, 'English drawer section is English-only');
+  assert.doesNotMatch(enDrawer, /'\/(21|22|18|24)-karat\/'|'\/bullion\/'|'\/used-gold\/'|'\/zakat-calculator\/'/, 'English drawer section is English-only');
+  assert.match(enDrawer, /'\/en\/24-karat\/'/, 'EN drawer 24K -> English karat page');
   assert.match(enDrawer, /'\/en\/zakat\/'/, 'EN drawer zakat -> English zakat page');
   assert.match(enDrawer, /'\/en\/bullion\/'/);
   assert.match(h, /heading: 'Arabic pages', headingAr: 'الصفحات العربية'/);
@@ -146,7 +150,8 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
 
   const f = read('src/components/SiteFooter.astro');
   const enCol1 = f.slice(f.indexOf("col1: 'Gold prices in English'"), f.indexOf("col2: 'Arabic pages'"));
-  assert.doesNotMatch(enCol1, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|'\/zakat-calculator\/'|ar: true/);
+  assert.doesNotMatch(enCol1, /'\/(21|22|18|24)-karat\/'|'\/bullion\/'|'\/used-gold\/'|'\/zakat-calculator\/'|ar: true/, 'EN footer col1 English only');
+  assert.match(enCol1, /'\/en\/used-gold\/'/, 'EN footer used gold -> English page');
   assert.match(enCol1, /'\/en\/zakat\/'/, 'EN footer zakat -> English zakat page');
   assert.match(enCol1, /'\/en\/bullion\/'/, 'EN footer bullion -> English bullion page');
   assert.match(f, /col2: 'Arabic pages', col2Ar: 'الصفحات العربية'/);
@@ -173,7 +178,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -296,7 +301,11 @@ test('hero delta rows: every karat id is filled by the shared change view (edge 
   assert.match(mw, /\.on\('\[data-chg-abs\]', row\('data-chg-abs'/);
   const live = read('src/scripts/live-prices.js');
   assert.match(live, /each\('data-chg-row', \(el, r\) => \{ el\.dataset\.dir = r\.dir; \}\)/);
-  for (const s of [mw, live]) assert.doesNotMatch(s, /21K\.gram_buy/, 'filler hard-codes a karat');
+  // Round 14: the middleware's one 21K reference is the SSR history table's live
+  // value, not the change filler; the filler itself stays karat-generic.
+  assert.equal(mw.match(/21K\.gram_buy/g).length, 1, 'only the SSR history live value names 21K');
+  assert.match(mw, /historyTableView\(await readHistory\(kv, 30, now\), lang, now, 21, readPrice\(data, '21K\.gram_buy'\)\)/);
+  assert.doesNotMatch(live, /21K\.gram_buy/, 'browser filler hard-codes a karat');
   // A row with no comparison value stays hidden even when the block is "ok".
   assert.match(read('src/layouts/Layout.astro'), /\.chg-fill\[data-chg-row\]\[data-dir='none'\], \[data-chg-row\]\[data-dir='none'\] \.chg-fill \{ visibility: hidden; \}/);
 });
@@ -504,4 +513,44 @@ test('round-13: 1D/7D/30D/1Y chart, 21/24 toggle, verified 30-day closes, daily 
   assert.match(cron, /saudigoldrates\.com\/\?daily-close=1/, 'cron visits price page to record close');
   assert.match(cron, /api\/gold-daily/, 'cron verifies the record');
   assert.match(read('src/pages/en/methodology.astro'), /daily close|day’s close/, 'methodology states daily close');
+});
+
+test('round-14: range gating, SSR history, browser-only reminder, EN karat/used pages, provider', () => {
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /disabled=\{d === 30 \|\| d === 365\}/, '30D/1Y rendered disabled until enough closes');
+  assert.match(chart, /aria-pressed=\{d === 7/, '7D default while history builds');
+  assert.match(chart, /data-range-note/, 'honest unlock note');
+  assert.match(chart, /30D unlocks at 20 recorded days, 1Y at 180/, 'unlock thresholds stated');
+  assert.match(chart, /var minFor = \{ 30: 20, 365: 180 \}/, 'gating thresholds in JS');
+  const mw = read('functions/_middleware.js');
+  assert.match(mw, /historyTableView/, 'SSR history table in middleware');
+  assert.match(mw, /\[data-hist-body\]/, 'rows injected into served HTML');
+  assert.match(mw, /\[data-hist-summary\]/, 'summary injected server-side');
+  const calc = read('src/components/GoldCalculator.astro');
+  assert.match(calc, /browser-only reminder \(not a server alert\)/, 'reminder honestly labelled EN');
+  assert.match(calc, /There is no server alert and no message is sent/, 'no fake backend claim');
+  assert.doesNotMatch(calc, /price alert \(on this device\)/, 'old alert wording gone');
+  for (const k of [18, 21, 22, 24]) {
+    assert.ok(read(`src/pages/en/${k}-karat.astro`).includes(`<EnKaratPage karat={${k}} />`), `/en/${k}-karat/ page`);
+  }
+  const karat = read('src/components/EnKaratPage.astro');
+  assert.match(karat, /lang="en"/);
+  assert.match(karat, /pricesInHtml/, 'EN karat snapshot prices');
+  assert.ok('24K Gold Price in Saudi Arabia Today | SAR/g'.length <= 55, 'karat title <=55');
+  for (const d of karat.matchAll(/desc: '([^']+)'/g)) assert.ok(d[1].length <= 140, `karat desc ${d[1].length} > 140`);
+  const used = read('src/pages/en/used-gold.astro');
+  assert.match(used, /lang="en"/);
+  assert.ok(used.match(/title="([^"]+)"/)[1].length <= 55, 'used title <=55');
+  assert.ok(used.match(/description="([^"]+)"/)[1].length <= 140, 'used desc <=140');
+  assert.match(used, /<Price k=\{row\.k\}/, 'used sell rates live');
+  const ar24 = read('src/pages/24-karat.astro');
+  assert.ok(ar24.match(/title="([^"]+)"/)[1].length <= 55, 'AR 24K title <=55');
+  assert.ok(ar24.match(/description="([^"]+)"/)[1].length <= 140, 'AR 24K desc <=140');
+  const meth = read('src/pages/en/methodology.astro');
+  assert.match(meth, /Spot price provider: Gold API/, 'provider named');
+  assert.match(meth, /PRICE_SOURCE_HOST/, 'provider host from siteFacts');
+  assert.match(meth, /TROY_OUNCE_G/, '31.1035 constant in formula');
+  assert.match(read('src/lib/siteFacts.js'), /PRICE_SOURCE_HOST = 'api\.gold-api\.com'/, 'verified provider host');
+  assert.match(read('src/lib/siteFacts.js'), /TROY_OUNCE_G = 31\.1035/, 'formula constant');
+  assert.match(read('src/pages/about.astro'), /Gold API/, 'Arabic provider named');
 });

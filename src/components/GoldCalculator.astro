@@ -35,10 +35,10 @@ const T = lang === 'en' ? {
   total: 'Total purchase price', totalSell: 'Amount the shop pays you',
   cur: 'SAR',
   shareWa: 'Share this quote on WhatsApp',
-  alertH: '21K price alert (on this device)',
-  alertIntro: 'Save a target for the 21K gram buy price. Honest limits: this is stored only in your browser on this device and no message is sent to you. When you open this page and 21K has crossed your target, a notice appears here. You can also send the alert to yourself on WhatsApp.',
-  alertTarget: 'Target 21K price (SAR/g)', alertDir: 'Alert me when 21K is', alertAbove: 'At or above target', alertBelow: 'At or below target',
-  alertSave: 'Save alert on this device', alertClear: 'Remove alert', alertWa: 'Send to myself on WhatsApp',
+  alertH: '21K browser-only reminder (not a server alert)',
+  alertIntro: 'Browser-only reminder: save a target for the 21K gram buy price in this browser only. There is no server alert and no message is sent to you — the reminder is checked only when you open this page, and a notice appears here if 21K has crossed your target. You can also send the reminder to yourself on WhatsApp.',
+  alertTarget: 'Target 21K price (SAR/g)', alertDir: 'Remind me on this page when 21K is', alertAbove: 'At or above target', alertBelow: 'At or below target',
+  alertSave: 'Save browser-only reminder', alertClear: 'Remove reminder', alertWa: 'Send to myself on WhatsApp',
   alertNotify: 'Enable browser notifications',
   note: `* Buy: gram buy price × weight + making charge, then ${vatPct}% VAT on the full invoice (jewellery). Investment bars of 99% purity or more are zero-rated. Sell: gram sell price × weight only, no making charge or VAT.`,
 } : {
@@ -55,10 +55,10 @@ const T = lang === 'en' ? {
   total: 'السعر الإجمالي للشراء', totalSell: 'المبلغ الذي يدفعه لك المحل',
   cur: 'ر.س',
   shareWa: 'مشاركة هذا السعر عبر واتساب',
-  alertH: 'تنبيه سعر عيار 21 (على هذا الجهاز)',
-  alertIntro: 'احفظ سعراً مستهدفاً لشراء جرام عيار 21. بصراحة: يُحفظ التنبيه في متصفحك على هذا الجهاز فقط ولا تُرسل إليك أي رسالة. عند فتح هذه الصفحة وتجاوز عيار 21 لهدفك يظهر إشعار هنا. يمكنك أيضاً إرسال التنبيه لنفسك عبر واتساب.',
-  alertTarget: 'السعر المستهدف لعيار 21 (ر.س/جرام)', alertDir: 'نبّهني عندما يكون عيار 21', alertAbove: 'عند الهدف أو أعلى', alertBelow: 'عند الهدف أو أدنى',
-  alertSave: 'حفظ التنبيه على هذا الجهاز', alertClear: 'حذف التنبيه', alertWa: 'إرساله لنفسي عبر واتساب',
+  alertH: 'تذكير عيار 21 في المتصفح فقط (ليس تنبيهاً من الخادم)',
+  alertIntro: 'تذكير في المتصفح فقط: احفظ سعراً مستهدفاً لشراء جرام عيار 21 في متصفحك فقط. لا يوجد تنبيه من الخادم ولا تُرسل إليك أي رسالة — يُفحص التذكير عند فتح هذه الصفحة فقط، ويظهر إشعار هنا إذا تجاوز عيار 21 هدفك. يمكنك أيضاً إرسال التذكير لنفسك عبر واتساب.',
+  alertTarget: 'السعر المستهدف لعيار 21 (ر.س/جرام)', alertDir: 'ذكّرني في هذه الصفحة عندما يكون عيار 21', alertAbove: 'عند الهدف أو أعلى', alertBelow: 'عند الهدف أو أدنى',
+  alertSave: 'حفظ التذكير في المتصفح فقط', alertClear: 'حذف التذكير', alertWa: 'إرساله لنفسي عبر واتساب',
   alertNotify: 'تفعيل إشعارات المتصفح',
   note: `* الشراء: سعر شراء الجرام × الوزن + المصنعية، ثم ضريبة ${vatPct}% على إجمالي الفاتورة (للمشغولات). السبائك الاستثمارية بنقاء 99% فأكثر معفاة. البيع: سعر بيع الجرام × الوزن فقط، بدون مصنعية أو ضريبة.`,
 };
@@ -66,9 +66,9 @@ const labels = JSON.stringify({
   tax: T.tax, taxSell: T.taxSell, total: T.total, totalSell: T.totalSell, makingAvg: T.makingAvg, makingSell: T.makingSell,
   lang, cur: T.cur, buy: T.buy, sell: T.sell, gold: T.gold, makingTotal: T.makingTotal,
   shareTitle: lang === 'en' ? 'Gold price quote (Saudi Arabia)' : 'عرض سعر ذهب (السعودية)',
-  alertSaved: lang === 'en' ? 'Alert saved on this device. No message will be sent; open this page to check.' : 'حُفظ التنبيه على هذا الجهاز. لن تُرسل رسالة؛ افتح هذه الصفحة للتحقق.',
+  alertSaved: lang === 'en' ? 'Browser-only reminder saved. No server alert, no message will be sent; open this page to check.' : 'حُفظ التذكير في المتصفح فقط. لا تنبيه من الخادم ولن تُرسل رسالة؛ افتح هذه الصفحة للتحقق.',
   alertHit: lang === 'en' ? 'Your 21K target has been reached.' : 'بلغ عيار 21 السعر المستهدف.',
-  alertNone: lang === 'en' ? 'No alert saved on this device.' : 'لا يوجد تنبيه محفوظ على هذا الجهاز.',
+  alertNone: lang === 'en' ? 'No browser-only reminder saved.' : 'لا يوجد تذكير محفوظ في المتصفح.',
   alertBad: lang === 'en' ? 'Enter a target price above zero.' : 'أدخل سعراً مستهدفاً أكبر من صفر.',
   alertNow: lang === 'en' ? '21K now' : 'عيار 21 الآن',
   alertTargetWord: lang === 'en' ? 'target' : 'الهدف',
@@ -146,7 +146,7 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
       class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md bg-[#128C4B] text-white text-sm font-semibold hover:bg-[#0E733D] transition-colors">{T.shareWa}</a>
   </div>
 
-  <!-- Round 12: 21K alert, client-side only (localStorage). No backend, no messages sent. -->
+  <!-- Round 14: 21K browser-only reminder (localStorage). No server alert backend exists (KV cannot notify); labelled honestly, no messages sent. -->
   <div class="mt-6 border-t border-line pt-5" data-rate-alert>
     <h3 class="text-base font-bold text-ink">{T.alertH}</h3>
     <p class="text-xs text-muted leading-relaxed mt-1">{T.alertIntro}</p>
@@ -248,7 +248,7 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
       const dir = ($('alert-dir') as unknown as HTMLSelectElement | null)?.value || a?.dir || 'above';
       if (wa && target > 0) {
         wa.href = 'https://wa.me/?text=' + encodeURIComponent(
-          `21K gold alert\n${alertText({ target, dir })}\n` + (L.lang === 'en' ? 'https://saudigoldrates.com/en/' : 'https://saudigoldrates.com/'));
+          `21K gold browser-only reminder\n${alertText({ target, dir })}\n` + (L.lang === 'en' ? 'https://saudigoldrates.com/en/' : 'https://saudigoldrates.com/'));
       }
     };
     let notifiedFor = '';

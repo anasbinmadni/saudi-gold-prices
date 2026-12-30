@@ -10,7 +10,6 @@ import BullionPoundsTable from '../../components/BullionPoundsTable.astro';
 import SourceLine from '../../components/SourceLine.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import AdBanner from '../../components/AdBanner.astro';
-import LangBadge from '../../components/LangBadge.astro';
 import StickyPriceBar from '../../components/StickyPriceBar.astro';
 import { VAT_RATE } from '../../lib/siteFacts.js';
 const vatPct = Math.round(VAT_RATE * 100);
@@ -78,7 +77,7 @@ const faqData = [
                 <Icon name="shield-check" class="text-accent" /> VAT zero rating for bars
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                According to the Zakat, Tax and Customs Authority (ZATCA), investment gold (of at least <span class="font-semibold text-ink">99%</span> purity and tradable on the market) is zero-rated for VAT. This covers all 24K bars. The Saudi gold pound is 21K (87.5% purity), so it does not qualify: {vatPct}% VAT applies to the full invoice. Its price is also on the <a href="/21-karat/" hreflang="ar" class="tap-inline font-semibold text-accent hover:underline"><LangBadge text="21 karat gold price today" /></a> page.
+                According to the Zakat, Tax and Customs Authority (ZATCA), investment gold (of at least <span class="font-semibold text-ink">99%</span> purity and tradable on the market) is zero-rated for VAT. This covers all 24K bars. The Saudi gold pound is 21K (87.5% purity), so it does not qualify: {vatPct}% VAT applies to the full invoice. Its price is also on the <a href="/en/21-karat/" class="tap-inline font-semibold text-accent hover:underline">21 karat gold price today</a> page.
               </p>
             </div>
             <div>
@@ -86,7 +85,7 @@ const faqData = [
                 <Icon name="scale" class="text-accent" /> Best bar weights for investing
               </h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                Investors are advised to buy bars of <span class="font-semibold text-ink">50 to 100 grams</span> (or the 31.1-gram ounce). The heavier the bar, the lower its minting premium per gram, which improves your return when you sell compared with small 1-gram bars. When you sell, the shop pays the gram sell price, which is below the buy price (see <a href="/used-gold/" hreflang="ar" class="tap-inline font-semibold text-accent hover:underline"><LangBadge text="used gold and bar selling prices" /></a>), and remember that bar savings count towards zakat once they reach the nisab (<a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">gold zakat calculator</a>).
+                Investors are advised to buy bars of <span class="font-semibold text-ink">50 to 100 grams</span> (or the 31.1-gram ounce). The heavier the bar, the lower its minting premium per gram, which improves your return when you sell compared with small 1-gram bars. When you sell, the shop pays the gram sell price, which is below the buy price (see <a href="/en/used-gold/" class="tap-inline font-semibold text-accent hover:underline">used gold and bar selling prices</a>), and remember that bar savings count towards zakat once they reach the nisab (<a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">gold zakat calculator</a>).
               </p>
             </div>
           </div>

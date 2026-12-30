@@ -14,6 +14,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /18-karat/
   Cache-Control: public, max-age=0, must-revalidate
+/24-karat/
+  Cache-Control: public, max-age=0, must-revalidate
 /bullion/
   Cache-Control: public, max-age=0, must-revalidate
 /used-gold/
@@ -42,6 +44,16 @@
 /en/methodology/
   Cache-Control: public, max-age=0, must-revalidate
 /en/zakat/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/21-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/22-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/18-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/24-karat/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/used-gold/
   Cache-Control: public, max-age=0, must-revalidate
 # City pages (AR /gold-price-in-<city>/ and EN /en/gold-price-in-<city>/, src/lib/cities.js).
 /gold-price-in-*

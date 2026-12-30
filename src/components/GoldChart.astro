@@ -5,7 +5,9 @@ import { USD_SAR_PEG } from '../lib/siteFacts.js';
 export interface Props { lang?: 'ar' | 'en'; id?: string; }
 const { lang = 'ar', id = 'gold-chart' } = Astro.props;
 const isEn = lang === 'en';
-// Round 13: SAR/g chart 1D/7D/30D/1Y with 21K/24K toggle (default 30D, 21K),
+// Round 14: honest range gating — 30D disabled until >=20 stored daily records,
+// 1Y until >=180 (daily.js RANGE_MIN_RECORDS); default = longest enabled (7D at
+// launch). Round 13: SAR/g chart 1D/7D/30D/1Y with 21K/24K toggle (21K default),
 // own SVG bound to recorded data only: 7D/30D/1Y = stored daily records
 // (/api/gold-daily history, 365d) + today's live data-p price; 1D = recorded
 // intraday points (15-min slots) + live. Below: verified last-30-days closing
@@ -21,7 +23,8 @@ const T = isEn
       histH: 'Daily closing prices, last 30 days (SAR/g)', histDate: 'Date', histPrice: 'Close, buy (SAR/g)', histClose: 'close', histRecorded: 'recorded',
       histHigh: 'Period high', histLow: 'Period low', histEmpty: 'Daily records are building; recorded days will appear here. No day is estimated.',
       histSource: 'Source: this site’s recorded daily feed (global spot price converted at 3.75 SAR/USD, before making charge and VAT). Each row is the last price recorded that Riyadh day (the daily close). Days with no record are left out — nothing is estimated.',
-      chartAria: 'Line chart of the daily gold gram price in Saudi riyals' }
+      chartAria: 'Line chart of the daily gold gram price in Saudi riyals',
+      rangeNote: 'Longer ranges unlock as real daily closes are recorded: 30D at 20 recorded days, 1Y at 180. The chart only draws recorded prices.' }
   : { h: 'الرسم البياني لسعر الذهب (ريال/جرام)', karatAria: 'عيار الرسم البياني', rangeAria: 'مدة الرسم البياني',
       karat: (k: number) => `عيار ${k}`, range: (d: number) => (d === 365 ? 'سنة' : d === 1 ? 'يوم' : `${d} يوم`),
       note1: 'أسعار شراء الجرام اليومية المسجلة بالريال السعودي (ر.س/جرام)، قبل المصنعية والضريبة. السعر الفوري و',
@@ -31,7 +34,8 @@ const T = isEn
       histH: 'أسعار الإغلاق اليومية، آخر 30 يوماً (ر.س/جرام)', histDate: 'التاريخ', histPrice: 'الإغلاق، شراء (ر.س/جرام)', histClose: 'إغلاق', histRecorded: 'سُجّل',
       histHigh: 'أعلى سعر في الفترة', histLow: 'أدنى سعر في الفترة', histEmpty: 'السجل اليومي قيد البناء؛ ستظهر الأيام المسجلة هنا. لا يُقدَّر أي يوم.',
       histSource: 'المصدر: السجل اليومي لهذا الموقع (السعر الفوري العالمي محوّلاً بسعر 3.75 ريال للدولار، قبل المصنعية والضريبة). كل صف هو آخر سعر سُجّل في ذلك اليوم بتوقيت الرياض (إغلاق اليوم). الأيام بلا سجل تُترك فارغة — لا يُقدَّر أي سعر.',
-      chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي' };
+      chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي',
+      rangeNote: 'تُفتح المدد الأطول مع تسجيل إغلاقات يومية حقيقية: 30 يوماً عند 20 يوماً مسجلاً، والسنة عند 180. الرسم يعرض الأسعار المسجلة فقط.' };
 const karats = [21, 24];
 const ranges = [1, 7, 30, 365];
 const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
@@ -57,11 +61,14 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       </div>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.rangeAria} data-chart-ranges>
         {ranges.map((d) => (
-          <button type="button" data-chart-range={d} aria-pressed={d === 30 ? 'true' : 'false'}
-            class:list={[pill, d === 30 ? 'border-accent/50 bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink']}>{T.range(d)}</button>
+          <button type="button" data-chart-range={d} aria-pressed={d === 7 ? 'true' : 'false'}
+            disabled={d === 30 || d === 365}
+            title={d === 30 ? (isEn ? 'Unlocks at 20 recorded days' : 'يُفتح عند 20 يوماً مسجلاً') : d === 365 ? (isEn ? 'Unlocks at 180 recorded days' : 'يُفتح عند 180 يوماً مسجلاً') : undefined}
+            class:list={[pill, d === 7 ? 'border-accent/50 bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink', (d === 30 || d === 365) && 'opacity-50 cursor-not-allowed']}>{T.range(d)}</button>
         ))}
       </div>
     </div>
+    <p class="mt-1.5 text-xs text-muted leading-relaxed tabular-nums" data-range-note>{T.rangeNote}</p>
   </div>
   <div class="relative w-full h-[300px] md:h-[340px]" data-chart-box data-chart-lang={lang} data-chart-now={T.now} data-chart-building={T.building}>
     <svg data-chart-svg class="absolute inset-0 w-full h-full" viewBox="0 0 720 320" preserveAspectRatio="none" dir="ltr" role="img" aria-label={T.chartAria}></svg>
@@ -98,7 +105,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     var svg = box.querySelector('[data-chart-svg]');
     var status = box.querySelector('[data-chart-status]');
     var lang = box.getAttribute('data-chart-lang') || 'ar';
-    var karat = 21, range = 30, history = null, intraday = [];
+    var karat = 21, range = 7, history = null, intraday = [];
     var ON = ['border-accent/50', 'bg-accent-soft', 'text-ink'];
     var OFF = ['border-line', 'bg-surface', 'text-muted'];
     function paintPills(attr, val) {
@@ -214,14 +221,43 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       b.addEventListener('click', function () { karat = Number(b.getAttribute('data-chart-karat')); paintPills('data-chart-karat', karat); plot(); });
     });
     document.querySelectorAll('[data-chart-range]').forEach(function (b) {
-      b.addEventListener('click', function () { range = Number(b.getAttribute('data-chart-range')); paintPills('data-chart-range', range); plot(); });
+      b.addEventListener('click', function () { if (b.disabled) return; range = Number(b.getAttribute('data-chart-range')); paintPills('data-chart-range', range); plot(); });
     });
+    // Round 14 gating: enable 30D at >=20 stored daily records, 1Y at >=180;
+    // default to the longest enabled range. Disabled pills stay visibly locked
+    // with the recorded-day count, never a chart implying missing history.
+    function applyRangeGating() {
+      var recorded = history ? history.length : 0;
+      var minFor = { 30: 20, 365: 180 };
+      document.querySelectorAll('[data-chart-range]').forEach(function (b) {
+        var d = Number(b.getAttribute('data-chart-range'));
+        var locked = minFor[d] !== undefined && recorded < minFor[d];
+        b.disabled = locked;
+        b.classList.toggle('opacity-50', locked);
+        b.classList.toggle('cursor-not-allowed', locked);
+        if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      });
+      var note = document.querySelector('[data-range-note]');
+      if (note) {
+        if (recorded >= 180) note.hidden = true;
+        else {
+          note.hidden = false;
+          note.textContent = lang === 'en'
+            ? 'Recorded days so far: ' + recorded + '. 30D unlocks at 20 recorded days, 1Y at 180 — the chart only draws recorded prices.'
+            : 'الأيام المسجلة حتى الآن: ' + recorded + '. يُفتح 30 يوماً عند 20 يوماً مسجلاً والسنة عند 180 — الرسم يعرض الأسعار المسجلة فقط.';
+        }
+      }
+      if (minFor[range] !== undefined && recorded < minFor[range]) range = recorded >= 20 ? 30 : 7;
+      else if (range === 7 && recorded >= 20) range = recorded >= 180 ? 365 : 30;
+      paintPills('data-chart-range', range);
+    }
     function load() {
       fetch('/api/gold-daily').then(function (r) { return r.json(); }).then(function (body) {
         history = Array.isArray(body && body.history) ? body.history : [];
         intraday = Array.isArray(body && body.intraday) ? body.intraday : [];
+        applyRangeGating();
         plot();
-      }).catch(function () { history = []; plot(); });
+      }).catch(function () { history = []; applyRangeGating(); plot(); });
     }
     if (!('IntersectionObserver' in window)) { load(); return; }
     var io = new IntersectionObserver(function (entries) {

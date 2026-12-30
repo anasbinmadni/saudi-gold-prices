@@ -1,0 +1,142 @@
+---
+// Round 14: English karat pages (/en/21-karat/ etc.), one shared component so
+// every karat uses the same live Price/data-p rates, formula and basis lines
+// as the Arabic pages. Prices: build snapshot, edge-rewritten, browser-refreshed.
+import Icon from './Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import Price from './Price.astro';
+import SourceLine from './SourceLine.astro';
+import BasisLine from './BasisLine.astro';
+import PageTitle from './PageTitle.astro';
+import AdBanner from './AdBanner.astro';
+import { MAKING_RANGE_EN, TOLA_G, TROY_OUNCE_G, USD_SAR_PEG, PRICE_SOURCE_HOST, VAT_RATE } from '../lib/siteFacts.js';
+import { UNIT_KEYS } from '../lib/prices.js';
+
+export interface Props { karat: 18 | 21 | 22 | 24; }
+const { karat } = Astro.props;
+const vatPct = Math.round(VAT_RATE * 100);
+const purity = karat === 24 ? '99.9% stamped fineness (24/24 in the price formula)' : `${(karat / 24 * 100).toFixed(1)}% pure gold (${karat}/24)`;
+const INFO: Record<number, { use: string; note: string; desc: string }> = {
+  24: { use: 'investment bars and coins', desc: 'Live 24K gold price in Saudi Arabia today: buy and sell per gram, tola and troy ounce in SAR, with VAT zero-rated bars explained.',
+    note: '24K is the pure-gold reference every other karat is scaled from. Bars of 99% purity or more are zero-rated for VAT, which is why 24K bars are the usual investment choice; a small minting premium may still apply.' },
+  22: { use: 'Gulf-style jewellery', desc: 'Live 22K gold price in Saudi Arabia today: buy and sell per gram, tola and troy ounce in SAR before making charge and VAT.',
+    note: '22K keeps a deep yellow colour with slightly more hardness than 24K, so it is common in Gulf jewellery. Finished pieces add a making charge, then VAT on the full invoice.' },
+  21: { use: 'the most traded jewellery karat in Saudi Arabia', desc: 'Live 21K gold price in Saudi Arabia today: buy and sell per gram, tola and Saudi gold pound in SAR before making charge and VAT.',
+    note: '21K is the most popular karat in Saudi Arabia: hard enough for daily wear, rich in colour, and the karat of the 8-gram Saudi gold pound. Finished pieces add a making charge, then VAT on the full invoice.' },
+  18: { use: 'stone-set and designer jewellery', desc: 'Live 18K gold price in Saudi Arabia today: buy and sell per gram, tola and troy ounce in SAR before making charge and VAT.',
+    note: '18K is harder and holds stones securely, so it is used for diamond and designer jewellery. When selling, stones and zircon weight are deducted and only the net gold weight is paid for.' },
+};
+const info = INFO[karat];
+const rows = [
+  { label: `1 gram ${karat}K`, buy: [`${karat}K.gram_buy`, 1], sell: [`${karat}K.gram_sell`, 1] },
+  { label: `5 grams ${karat}K`, buy: [`${karat}K.gram_buy`, 5], sell: [`${karat}K.gram_sell`, 5] },
+  { label: `10 grams ${karat}K`, buy: [`${karat}K.gram_buy`, 10], sell: [`${karat}K.gram_sell`, 10] },
+  { label: `Tola ${karat}K (11.66 g)`, buy: [`${karat}K.gram_buy`, TOLA_G], sell: [`${karat}K.gram_sell`, TOLA_G] },
+  { label: `Troy ounce ${karat}K (${TROY_OUNCE_G} g)`, buy: [`${karat}K.gram_buy`, TROY_OUNCE_G], sell: [`${karat}K.gram_sell`, TROY_OUNCE_G] },
+  ...(karat === 21 ? [{ label: 'Saudi gold pound (8 g, 21K)', buy: UNIT_KEYS.poundBuy, sell: UNIT_KEYS.poundSell, hl: true }] : []),
+  ...(karat === 24 ? [{ label: '1 kilogram 24K', buy: ['24K.gram_buy', 1000], sell: ['24K.gram_sell', 1000], hl: true }] : []),
+];
+const faqData = [
+  { question: `How much is 1 gram of ${karat}K gold in Saudi Arabia today?`,
+    answer: `The live ${karat}K gram buy and sell prices in Saudi riyals are shown in the first row of the table on this page, before making charge and VAT. They move with the international spot price from Gold API (${PRICE_SOURCE_HOST}), converted at the fixed ${USD_SAR_PEG} SAR per US dollar.` },
+  { question: `How is the ${karat}K gram price calculated?`,
+    answer: `Raw gram price = spot price in USD per troy ounce x ${USD_SAR_PEG} / ${TROY_OUNCE_G} grams x karat purity (${karat}/24). Buy is the raw price +0.5% and sell to a shop is -0.5%, before making charge and VAT. The full method is on the methodology page.` },
+  { question: `What making charge and VAT apply to ${karat}K gold?`,
+    answer: karat === 24
+      ? `Investment gold of 99% purity or more, such as 24K bars, is zero-rated for VAT; a minting premium may apply instead of a jewellery making charge. Jewellery making charges are typically ${MAKING_RANGE_EN}.`
+      : `Jewellery making charges are typically ${MAKING_RANGE_EN} depending on design and brand, then ${vatPct}% VAT applies to the full invoice (gold value plus making charge).` },
+  { question: `What do I receive when selling used ${karat}K gold to a shop?`,
+    answer: `You receive the net gold weight in grams multiplied by the ${karat}K gram sell price in the table. The making charge paid when the piece was new is not refunded, stone weight is deducted, and a private individual selling used gold to a shop is not charged VAT.` },
+];
+const others = [24, 22, 21, 18].filter((k) => k !== karat);
+---
+<Layout
+  title={`${karat}K Gold Price in Saudi Arabia Today | SAR/g`}
+  description={info.desc}
+  faq={faqData}
+  breadcrumb={`${karat}K gold price`}
+  lang="en"
+  pricesInHtml
+  speakable
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle lang="en" timeText={`Updated ${karat}K prices:`}>{karat}K gold price in Saudi Arabia today</PageTitle>
+      <p id="instant-answer" class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3 tabular-nums">
+        Today 1 gram of {karat}K gold ({purity}, used for {info.use}) costs
+        <strong class="text-ink whitespace-nowrap"><Price k={`${karat}K.gram_buy`} /> SAR</strong> to buy and
+        <strong class="text-ink whitespace-nowrap"><Price k={`${karat}K.gram_sell`} /> SAR</strong> when selling to a shop,
+        before making charge and VAT. Spot now: <span class="whitespace-nowrap">US$<Price k="spot_usd_oz" /></span> per troy ounce.
+      </p>
+      <SourceLine lang="en" />
+    </header>
+
+    <main class="space-y-10 max-w-4xl">
+      <AdBanner />
+      <section class="bg-surface rounded-lg border border-line overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+            <Icon name="table" class="text-accent" /> {karat}K gold prices by weight (no making charge)
+          </h2>
+          <span class="text-xs text-muted">Currency: Saudi riyal (SAR)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
+                <th class="py-3 px-2 md:px-4 align-bottom">Weight</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">Buy price (new, raw)</th>
+                <th class="py-3 px-2 md:px-4 align-bottom">Sell price (used)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              {rows.map((row) => (
+                <tr class:list={['hover:bg-canvas transition-colors', row.hl && 'bg-accent-soft']}>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.label}</td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap tabular-nums"><Price k={row.buy[0]} m={row.buy[1]} /> <span class="text-xs text-muted">SAR</span></td>
+                  <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap tabular-nums"><Price k={row.sell[0]} m={row.sell[1]} /> <span class="text-xs text-muted">SAR</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+          <BasisLine lang="en" class="mb-1" />
+          Raw gold only: finished {karat}K jewellery adds a making charge ({MAKING_RANGE_EN}) and {vatPct}% VAT on the full invoice{karat === 24 ? ', except investment bars of 99% purity or more, which are zero-rated' : ''}.
+        </div>
+      </section>
+
+      <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">About {karat}K gold in Saudi Arabia</h2>
+        <p class="text-sm text-gray-600 leading-relaxed mb-4">{info.note}</p>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          The price is worked out from the spot price provider Gold API ({PRICE_SOURCE_HOST}):
+          raw gram price = spot (USD per troy ounce) x {USD_SAR_PEG} / {TROY_OUNCE_G} grams x {karat}/24.
+          See the <a href="/en/methodology/" class="tap-inline font-semibold text-accent hover:underline">full methodology</a>,
+          compare <a href="/en/used-gold/" class="tap-inline font-semibold text-accent hover:underline">used gold selling prices</a>,
+          or check the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">live gold rate in Saudi Arabia</a> for every karat.
+        </p>
+        <p class="text-sm text-gray-600 leading-relaxed mt-4">
+          Other karats: {others.map((k, i) => (<>{i > 0 && ' · '}<a href={`/en/${k}-karat/`} class="tap-inline font-semibold text-accent hover:underline">{k}K gold price</a></>))}
+          {' · '}<a href="/en/bullion/" class="tap-inline font-semibold text-accent hover:underline">gold bars and pounds</a>
+          {' · '}<a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">zakat calculator</a>
+        </p>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">{karat}K gold questions, answered</h2>
+        <div class="space-y-4">
+          {faqData.map((faq) => (
+            <details class="group bg-surface border border-line rounded-lg">
+              <summary class="flex justify-between items-center font-semibold cursor-pointer list-none p-4 text-gray-900">
+                <span>{faq.question}</span>
+                <span class="transition group-open:rotate-180 text-muted"><Icon name="chevron-down" /></span>
+              </summary>
+              <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>
