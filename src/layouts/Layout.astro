@@ -149,19 +149,30 @@ if (faq && faq.length > 0) {
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
   
-  <!-- Fonts: IBM Plex Sans Arabic (Arabic pages, includes Latin digits) / IBM Plex Sans (/en/).
-       Non-blocking stylesheet, display=swap. -->
+  <!-- Fonts: IBM Plex Sans Arabic 400/500/600/700 (Arabic) / IBM Plex Sans (/en/).
+       Gemini competitor-font verdict 2026-12-30: rivals use generic Cairo/Tajawal-like
+       or Arial fallback; Plex wins for Saudi visitors on small-size readability, trust
+       and tabular price figures. Loaded as a normal stylesheet with preload: the old
+       media="print" onload swap left headings in a system Naskh fallback (Anas
+       screenshot, disconnected-looking letters). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href={fontHref} />
-  <link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'" />
-  <noscript>
-    <link rel="stylesheet" href={fontHref} />
-  </noscript>
-
+  <link rel="stylesheet" href={fontHref} />
   <style is:global>
     html { font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
     html[lang='en'] { font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    /* Arabic is a connected script: ANY letter-spacing (Tailwind tracking-tight/wide)
+       breaks letter joining and stretches words apart. Hard guard for all Arabic text,
+       present and future; English keeps its tracking. No uppercase transform on Arabic. */
+    html[lang='ar'] *, [lang='ar'], [lang='ar'] * { letter-spacing: 0 !important; text-transform: none !important; }
+    /* Arabic line-height: headings 1.35, body 1.8 (Arabic needs more vertical room
+       than Latin); tables stay compact at 1.5 so price rows do not balloon. */
+    html[lang='ar'] body { line-height: 1.8; }
+    html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { line-height: 1.35; }
+    html[lang='ar'] table { line-height: 1.5; }
+    /* Numbers inside Arabic text: isolate so bidi order never flips a price/karat. */
+    [data-p] { direction: ltr; unicode-bidi: isolate; }
     body { -webkit-text-size-adjust: 100%; }
     /* The header bar is sticky at every width: in-page anchors land below it. */
     html { scroll-padding-top: 4rem; }

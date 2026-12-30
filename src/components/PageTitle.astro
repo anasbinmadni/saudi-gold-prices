@@ -19,6 +19,6 @@ const { lang = 'ar', time = true, timeText, center = false, class: cls } = Astro
   center ? 'justify-center text-center' : 'justify-between',
   cls,
 ]}>
-  <h1 class="min-w-0 text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight"><slot /></h1>
+  <h1 class:list={['min-w-0 text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink', lang === 'en' && 'tracking-tight']}><slot /></h1>
   {time && <LiveTimeBadge lang={lang} text={timeText} />}
 </div>
