@@ -84,7 +84,7 @@ test('city pages: one pills nav replaces the two bottom card navs and the aside 
   assert.doesNotMatch(city, /citiesH|moreH|T\.more\b|zakatCta|others\.map/, 'old card navs / aside CTA');
   // EN karat pills are labelled Arabic pages with AR badge + hreflang
   assert.match(city, /pagesLabel: 'Arabic pages', pagesLabelAr: 'الصفحات العربية'/);
-  assert.match(city, /hreflang=\{isEn \? 'ar' : undefined\}[^>]*><span>\{isEn \? <LangBadge/);
+  assert.match(city, /hreflang=\{isEn && !l\.en \? 'ar' : undefined\}[^>]*><span>\{isEn && !l\.en \? <LangBadge/);
   // the other-language link appears once
   assert.equal(city.match(/\{T\.langLink\}/g).length, 1);
   // Placement (round 9): the compact CITY switcher sits directly under the H1 (before the
@@ -113,7 +113,7 @@ test('city pages: one pills nav replaces the two bottom card navs and the aside 
   assert.match(main.slice(navAt), /^<nav[\s\S]*?<\/nav>\s*$/, 'pills nav is the last block in <main>');
   assert.ok(main.indexOf('<GoldRatesTable') < navAt, 'rates table precedes the pills');
   // LangBadge pills keep their inner text box (no lost space inside inline-flex)
-  assert.match(tpl, /hover:border-gray-300`\}><span>\{isEn \? <LangBadge/);
+  assert.match(tpl, /hover:border-gray-300`\}><span>\{isEn && !l\.en \? <LangBadge/);
 });
 
 test('footer: every text link is a 48px tap target, lists not double-spaced, both languages', () => {
@@ -133,20 +133,23 @@ test('footer: every text link is a 48px tap target, lists not double-spaced, bot
 test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled in drawer and footer', () => {
   const h = read('src/components/SiteHeader.astro');
   const enDesktop = h.slice(h.indexOf('desktop: ['), h.indexOf('drawerLinks: ['));
-  assert.doesNotMatch(enDesktop, /21-karat|22-karat|18-karat|bullion|used-gold|zakat|about|ar: true/);
+  assert.doesNotMatch(enDesktop, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|zakat|about|ar: true/);
+  assert.match(enDesktop, /'\/en\/bullion\/'/, 'EN desktop bullion -> English bullion page');
   assert.match(enDesktop, /enCity\('riyadh'\)/);
   assert.match(enDesktop, /\/en\/#calculator/);
   const enDrawer = h.slice(h.indexOf('drawerLinks: ['), h.indexOf('arGroup: {'));
-  assert.doesNotMatch(enDrawer, /karat|bullion|used-gold|zakat/, 'English drawer section is English-only');
+  assert.doesNotMatch(enDrawer, /karat|'\/bullion\/'|used-gold|zakat/, 'English drawer section is English-only');
+  assert.match(enDrawer, /'\/en\/bullion\/'/);
   assert.match(h, /heading: 'Arabic pages', headingAr: 'الصفحات العربية'/);
   assert.match(h, /href=\{l\.href\} hreflang="ar"[^>]*><LangBadge/);
 
   const f = read('src/components/SiteFooter.astro');
   const enCol1 = f.slice(f.indexOf("col1: 'Gold prices in English'"), f.indexOf("col2: 'Arabic pages'"));
-  assert.doesNotMatch(enCol1, /21-karat|22-karat|18-karat|\/bullion\/|used-gold|zakat|ar: true/);
+  assert.doesNotMatch(enCol1, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|zakat|ar: true/);
+  assert.match(enCol1, /'\/en\/bullion\/'/, 'EN footer bullion -> English bullion page');
   assert.match(f, /col2: 'Arabic pages', col2Ar: 'الصفحات العربية'/);
-  for (const href of ['/about/', '/contact/', '/privacy-policy/', '/disclaimer/']) {
-    assert.match(f, new RegExp(`href: '${href}', text: '[^']+', ar: true`), `EN footer ${href} AR-badged`);
+  for (const href of ['/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/']) {
+    assert.match(f, new RegExp(`href: '${href}', text: '[^']+' \}`), `EN footer ${href} English, unbadged`);
   }
 });
 
@@ -159,18 +162,16 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
   assert.equal(en.match(/<CityLinks /g).length, 1, '/en/ has exactly one CityLinks block');
   assert.doesNotMatch(code('src/pages/index.astro'), /<RelatedLinks/);
   assert.match(read('src/pages/index.astro'), /<CityLinks \/>/);
-  const rl = read('src/components/RelatedLinks.astro');
-  assert.doesNotMatch(rl, /CityLinks|cities/);
   assert.doesNotMatch(read('src/components/CityLinks.astro'), /variant/);
-  // Every Arabic subpage still has its single related block.
-  for (const p of ['21-karat', '22-karat', '18-karat', 'bullion', 'used-gold', 'zakat-calculator']) {
-    assert.equal(read(`src/pages/${p}.astro`).match(/<RelatedLinks /g).length, 1, p);
-  }
+  // Round-10: duplicate pre-footer block deleted — no RelatedLinks anywhere; the footer
+  // is the one link block at page end (orphan test below proves pages stay linked).
+  assert.equal(existsSync(join(root, 'src/components/RelatedLinks.astro')), false);
+  for (const p of SRC) assert.doesNotMatch(code(p), /RelatedLinks/, `${p} still references RelatedLinks`);
 });
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -381,4 +382,24 @@ test('separators: no glued label+value in the DOM text (CSS-only colons / badges
   assert.match(read('src/layouts/Layout.astro'), /\.lang-badge::before \{ content: attr\(data-badge\); \}/);
   // Desktop header nav: whitespace between adjacent links ("Riyadh Jeddah").
   assert.match(read('src/components/SiteHeader.astro'), /\{l\.text\}<\/a>\{' '\}<\/>/);
+});
+
+test('round-10: EN trust + bullion pages exist, chart SSR summary, tabular pills', () => {
+  for (const s of ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion']) {
+    const page = read(`src/pages/en/${s}.astro`);
+    assert.match(page, /lang="en"/, `/en/${s}/ lang`);
+    const title = page.match(/title="([^"]+)"/)[1];
+    const desc = page.match(/description="([^"]+)"/)[1];
+    assert.ok(title.length <= 55, `/en/${s}/ title ${title.length} > 55`);
+    assert.ok(desc.length <= 140, `/en/${s}/ description ${desc.length} > 140`);
+  }
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /data-chart-summary/, 'SSR chart summary line');
+  for (const k of ['spot_usd_oz', '24K.gram_buy', '21K.gram_buy']) {
+    assert.ok(chart.includes(`<Price k="${k}"`), `chart summary hook ${k}`);
+  }
+  // Tabular figures on pill surfaces (delta pill, city pills) + root rule.
+  assert.match(read('src/components/HeroPrices.astro'), /chg-line font-medium tabular-nums/);
+  assert.match(read('src/components/CityPage.astro'), /rounded-full border text-sm font-medium tabular-nums/);
+  assert.match(read('src/components/Price.astro'), /'tabular-nums'/);
 });

@@ -7,6 +7,7 @@
 // (rates table above, #rates-heading on every page that renders this chart) via the
 // fixed peg from siteFacts.js. The TradingView symbol is unchanged.
 import Icon from './Icon.astro';
+import Price from './Price.astro';
 import { USD_SAR_PEG } from '../lib/siteFacts.js';
 
 export interface Props {
@@ -21,12 +22,14 @@ const T = isEn
       note1: 'International spot price in US dollars (USD) per troy ounce. Saudi riyal (SAR) prices per gram are in the',
       link: 'rates table above',
       note2: `, converted at the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
+      sumSpot: 'Spot now: US$', sumOz: ' per troy ounce · 24K: ', sum21: ' SAR/g · 21K: ', sumEnd: ' SAR/g (buy).',
     }
   : {
       h: 'الرسم البياني لسعر الذهب (أونصة/دولار)', locale: 'ar_AE',
       note1: 'سعر الأونصة العالمي الفوري بالدولار الأمريكي (USD). أسعار الجرام بالريال السعودي (ر.س) في',
       link: 'جدول الأسعار أعلاه',
       note2: `، محوّلة بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
+      sumSpot: 'السعر الفوري الآن: ', sumOz: ' دولار للأونصة · عيار 24: ', sum21: ' ر.س/جرام · عيار 21: ', sumEnd: ' ر.س/جرام (شراء).',
     };
 ---
 <section class="bg-surface rounded-lg border border-line overflow-hidden p-1" aria-labelledby={`${id}-heading`}>
@@ -37,6 +40,11 @@ const T = isEn
     </div>
     <p class="mt-1 text-xs text-muted leading-relaxed tabular-nums">
       {T.note1} <a href="#rates-heading" class="tap-inline font-semibold text-accent hover:underline">{T.link}</a>{T.note2}
+    </p>
+    <!-- SSR chart summary: real text without JS/TradingView (Price hooks: build snapshot ->
+         edge fill -> browser refresh, same data path as every price on the page). -->
+    <p data-chart-summary class="mt-1.5 text-sm font-medium text-ink leading-relaxed tabular-nums">
+      {T.sumSpot}<span class="whitespace-nowrap" dir="ltr"><Price k="spot_usd_oz" /></span>{T.sumOz}<span class="whitespace-nowrap"><Price k="24K.gram_buy" /></span>{T.sum21}<span class="whitespace-nowrap"><Price k="21K.gram_buy" /></span>{T.sumEnd}
     </p>
   </div>
   <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">

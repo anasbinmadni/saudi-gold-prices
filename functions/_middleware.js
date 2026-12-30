@@ -1,11 +1,14 @@
 // Cloudflare Pages Function (optional edge layer).
-// For the price pages only, rewrite the [data-p] price cells and the freshness <time>
-// in the static HTML with the Worker's current values, so crawlers / AI fetchers that
-// do not run JS still read today's prices between builds.
+// 1. Every path (public/_routes.json: /* minus static assets): mixed-case / slash variants
+//    of known routes and the public/_redirects aliases get ONE 301 to the lowercase
+//    canonical (redirectTarget, src/lib/routes.js; query string kept). Unknown paths pass
+//    through, so a real 404 stays a 404.
+// 2. For the price pages only (PRICE_PATHS), rewrite the [data-p] price cells and the
+//    freshness <time> in the static HTML with the Worker's current values, so crawlers /
+//    AI fetchers that do not run JS still read today's prices between builds. Every other
+//    path (trust pages, 404, /api/*) is returned exactly as the asset server sent it.
 // Fail-safe: any error, non-HTML response or bad API payload -> the static page is
 // returned untouched (which already carries the honestly-labelled build snapshot).
-// Scope is limited to the HTML routes (+ /api/*) by public/_routes.json, so static
-// assets, _redirects and the 404 page are not affected.
 // Optional KV binding GOLD_HISTORY (Pages project setting): records the daily price
 // and fills the today-vs-yesterday hooks (homepages + city pages, CHANGE_PATHS). Without it, nothing changes.
 import {
@@ -18,8 +21,19 @@ import { ratesFromPayload, defaultCalcText } from '../src/lib/calculator.js';
 // row ids 21K/24K/22K/18K.gram_buy, filled generically from changeView().rows below):
 // '/', '/en/' and every AR + EN city page, derived from src/lib/cities.js.
 import { CHANGE_PATHS } from '../src/lib/changePaths.js';
+import { PRICE_PATHS, redirectTarget } from '../src/lib/routes.js';
 
 export async function onRequest(context) {
+  // Case / alias redirect first, for any path. Fail-safe: on error, carry on normally.
+  try {
+    const url = new URL(context.request.url);
+    const target = redirectTarget(url.pathname, url.search);
+    if (target) return new Response(null, { status: 301, headers: { Location: target } });
+    // Not a price page: serve the asset response untouched (no rewrite, no header change).
+    if (!PRICE_PATHS.has(url.pathname)) return context.next();
+  } catch (err) {
+    console.error('gold middleware: redirect check skipped', err);
+  }
   // The rewritten HTML differs from the static asset, so its ETag must never be used to
   // answer a revalidation with 304 (that would hand the browser its old rewritten copy).
   // Drop conditional headers on GET so the asset server always returns the full 200 page.

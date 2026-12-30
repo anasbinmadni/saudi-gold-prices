@@ -41,11 +41,13 @@ const nav: {
         enCity('riyadh'),
         enCity('jeddah'),
         enCity('dammam'),
+        { href: '/en/bullion/', text: 'Bullion' },
         { href: '/en/#calculator', text: 'Calculator' },
       ],
       drawerLinks: [
         { href: '/en/', text: 'Gold rate today' },
         ...CITIES.map((c) => ({ href: cityPath(c, 'en'), text: `Gold price in ${c.name.en}` })),
+        { href: '/en/bullion/', text: 'Gold bars and gold pounds' },
         { href: '/en/#calculator', text: 'Gold price calculator' },
       ],
       arGroup: {
@@ -54,7 +56,6 @@ const nav: {
           { href: '/21-karat/', text: '21K gold price' },
           { href: '/22-karat/', text: '22K gold price' },
           { href: '/18-karat/', text: '18K gold price' },
-          { href: '/bullion/', text: 'Bullion and gold pounds' },
           { href: '/used-gold/', text: 'Used gold price' },
           { href: '/zakat-calculator/', text: 'Zakat calculator' },
         ],

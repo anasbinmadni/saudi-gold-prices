@@ -1,0 +1,91 @@
+---
+// English version of /about/ (hreflang pair, src/lib/routes.js). Same facts as the Arabic
+// page; the method / margin / units wording is the shared siteFacts *_EN constants.
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import { METHOD_EN, MARGIN_EN, UNITS_EN, VAT_RATE } from '../../lib/siteFacts.js';
+const vatPct = Math.round(VAT_RATE * 100);
+---
+
+<Layout
+  title="About Us and Our Data Sources | Saudi Gold Rates"
+  description="About the Saudi gold price website: who runs it, where the prices come from and how each karat price is calculated."
+  breadcrumb="About us"
+  lang="en"
+>
+  <div class="max-w-4xl mx-auto px-4 pt-6 md:pt-10 pb-16">
+    <header class="border-b border-gray-200 pb-8 mb-10 text-center">
+      <h1 class="text-3xl md:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
+        About us and our data sources
+      </h1>
+      <p class="text-gray-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+        We are not just a website that lists prices: we are a <span class="font-semibold text-ink">financial technology (FinTech) tool</span> built for consumers and investors in the Saudi market, to keep gold prices fully transparent.
+      </p>
+    </header>
+
+    <div class="space-y-12">
+
+      <section class="bg-surface rounded-lg border border-line p-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Who runs this website</h2>
+        <p class="text-gray-600 leading-relaxed mb-4">
+          This website is developed and run by <strong class="text-gray-900">Abraaj Growth Labs</strong>, a technology agency that specialises in digital solutions, fast web applications and data tools.
+        </p>
+        <p class="text-gray-600 leading-relaxed">
+          It is under the direct technical supervision of its founder, <strong class="text-gray-900">Muhammad Anas Rasool</strong>, who makes sure the data-fetching code (APIs) runs and updates automatically with no manual intervention, so the figures stay neutral and free of any commercial bias.
+        </p>
+      </section>
+
+      <section class="bg-surface rounded-lg border border-line p-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Data method and sources (transparency)</h2>
+        <p class="text-gray-600 leading-relaxed mb-6">
+          We do not own any gold shops, so our only commitment is to <span class="font-semibold text-ink">accurate figures for the consumer</span>. Our prices are calculated with the following method:
+        </p>
+
+        <div class="space-y-6">
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-lg font-bold text-gray-700">1</div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 mb-2">The live international price (spot price)</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                We fetch the international gold price per ounce in US dollars automatically through an API, and the price on the page is refreshed each time the page is opened.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-lg font-bold text-gray-700">2</div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 mb-2">Conversion and karat formula</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                {METHOD_EN} {MARGIN_EN} {UNITS_EN}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-lg font-bold text-gray-700">3</div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 mb-2">VAT explained</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                We explain the VAT rules as we understand them from the published guidance of the <strong class="text-gray-800">Zakat, Tax and Customs Authority (ZATCA)</strong>, including which items are zero-rated for VAT (such as 24K bars of 99% purity) and which items are taxable.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-gray-50 rounded-lg border border-gray-200 p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <Icon name="shield-check" class="text-accent" /> Disclaimer and site policy
+        </h2>
+        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+          We provide this data to the public completely free of charge. To keep the website running and cover the cost of fast servers (Cloudflare), we show ads (Google AdSense). We take no commission from gold shops and do not promote any particular dealer.
+        </p>
+        <p class="text-sm text-gray-500 leading-relaxed italic">
+          Note: the prices shown are an indicator of market prices (raw gold). When you visit a jeweller, the making charge for the piece you choose is added, then {vatPct}% VAT on the total invoice (except investment gold of 99% purity or more).
+        </p>
+      </section>
+
+    </div>
+  </div>
+</Layout>

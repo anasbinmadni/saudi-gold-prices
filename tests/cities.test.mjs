@@ -13,9 +13,14 @@ test('ten city routes, AR + EN, trailing slash', () => {
   for (const p of CITY_PATHS) assert.match(p, /^\/(en\/)?gold-price-in-[a-z]+\/$/);
 });
 
-test('_routes.json runs the middleware on every city route', () => {
-  const routes = JSON.parse(read('public/_routes.json')).include;
-  for (const p of CITY_PATHS) assert.ok(routes.includes(p), `missing in _routes.json: ${p}`);
+test('middleware runs on every city route and rewrites its prices', async () => {
+  const { include, exclude } = JSON.parse(read('public/_routes.json'));
+  const { PRICE_PATHS } = await import('../src/lib/routes.js');
+  assert.deepEqual(include, ['/*']);
+  for (const p of CITY_PATHS) {
+    assert.ok(!exclude.some((e) => e === p || (e.endsWith('*') && p.startsWith(e.slice(0, -1)))), `excluded: ${p}`);
+    assert.ok(PRICE_PATHS.has(p), `city route not price-rewritten: ${p}`);
+  }
 });
 
 test('_redirects 301s the no-slash form of every city route', () => {

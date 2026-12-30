@@ -11,11 +11,13 @@
 // traffic, outage) the newest record of the previous LOOKBACK_DAYS days is used and the
 // block says "previous price" with that record's real date instead of "yesterday".
 // If none exists (KV not bound, first day after setup) the page says so; nothing is
-// estimated or back-filled. Records have no TTL (kept indefinitely).
+// back-filled. The one derived value: 22K / 18K of a record that predates those keys is
+// its stored 24K gram_buy x karat/24 (the site's pricing basis, see PURITY_BASIS).
+// Records have no TTL (kept indefinitely).
 //
 // Plain JS, no Node APIs: imported by functions/ (edge) and src/scripts (browser).
 import {
-  CHANGE_KEYS, CHANGE_ROWS, OPTIONAL_CHANGE_KEYS, OPTIONAL_CHANGE_ROWS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
+  CHANGE_KEYS, CHANGE_ROWS, OPTIONAL_CHANGE_KEYS, OPTIONAL_CHANGE_ROWS, PURITY_BASIS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
   formatAmount, formatRiyadhDay, formatRiyadhTime,
 } from './prices.js';
 
@@ -136,11 +138,18 @@ export function changeView(data, yesterday, lang = 'ar', now = new Date()) {
     const f = formatChange(c);
     rows[id] = { dir: c.dir, yday: formatAmount(prev * m), abs: f.abs, pct: f.pct };
   }
-  // 22K / 18K (hero cards): only when the previous record holds that value. Missing ->
-  // no row -> the fillers leave that pill hidden (data-dir stays "none").
+  // 22K / 18K (hero cards): the previous record's stored value when it holds one;
+  // otherwise (record predates OPTIONAL_CHANGE_KEYS) that record's stored 24K gram_buy x
+  // karat/24 — the site's pricing basis (every Worker karat = 24K x karat/24), not a guess.
+  // Only today's payload missing that karat leaves the row out (pill stays hidden).
   for (const [id, [k, m]] of Object.entries(OPTIONAL_CHANGE_ROWS)) {
     const cur = readPrice(data, k);
-    const prev = yesterday.values[k];
+    let prev = yesterday.values[k];
+    if (!Number.isFinite(prev) || prev <= 0) {
+      const [bk, bm] = PURITY_BASIS[k] || [];
+      const base = bk ? yesterday.values[bk] : NaN;
+      prev = Number.isFinite(base) && base > 0 ? base * bm : NaN;
+    }
     if (cur === null || !Number.isFinite(prev) || prev <= 0) continue;
     const c = computeChange(cur * m, prev * m);
     if (!c) continue;

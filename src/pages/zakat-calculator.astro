@@ -1,7 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { readPrice } from '../lib/prices.js';
@@ -184,8 +183,6 @@ const faqData = [
             </li>
           </ol>
         </section>
-
-        <RelatedLinks current="/zakat-calculator/" />
 
         <!-- FAQ Section for Zakat (Rendered from array) -->
         <section class="mb-8">

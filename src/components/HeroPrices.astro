@@ -6,7 +6,8 @@
 // the same delta-vs-yesterday line (identical markup -> identical card heights; the grid
 // stretches each row), using the ChangeBlock hooks (data-chg-*, row id = `${karat}.gram_buy`;
 // same daily endpoint / edge fill on every CHANGE_PATHS page). 21K / 24K rows come from
-// CHANGE_ROWS, 22K / 18K from OPTIONAL_CHANGE_ROWS (src/lib/prices.js). The static HTML
+// CHANGE_ROWS, 22K / 18K from OPTIONAL_CHANGE_ROWS (src/lib/prices.js; a previous record
+// without them uses its 24K x karat/24, PURITY_BASIS, so all 4 pills fill). The static HTML
 // carries no placeholder text: the line height is reserved and the line stays invisible
 // (.chg-fill) until data-state="ok" AND its own row is filled (data-dir != "none").
 // Currency: the delta pill and the sell line carry SAR / ر.س as static text beside the

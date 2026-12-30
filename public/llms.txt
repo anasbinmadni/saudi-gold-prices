@@ -7,7 +7,7 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 ## Market Data & Rates
 - [Homepage / Live Rates](https://saudigoldrates.com/)
 - [Gold Rate in Saudi Arabia Today (English)](https://saudigoldrates.com/en/)
-- [24-Karat & Bullion Rates](https://saudigoldrates.com/bullion/)
+- [24-Karat & Bullion Rates](https://saudigoldrates.com/bullion/) / [English](https://saudigoldrates.com/en/bullion/)
 - [22-Karat Gold Rates (Gulf/Indian)](https://saudigoldrates.com/22-karat/)
 - [21-Karat Gold Rates](https://saudigoldrates.com/21-karat/)
 - [18-Karat Gold Rates](https://saudigoldrates.com/18-karat/)
@@ -24,7 +24,7 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/)
 
 ## Transparency & E-E-A-T
-- [About Us & Methodology](https://saudigoldrates.com/about/)
-- [Contact & Support](https://saudigoldrates.com/contact/)
-- [Privacy Policy](https://saudigoldrates.com/privacy-policy/)
-- [Disclaimer](https://saudigoldrates.com/disclaimer/)
+- [About Us & Methodology](https://saudigoldrates.com/about/) / [English](https://saudigoldrates.com/en/about/)
+- [Contact & Support](https://saudigoldrates.com/contact/) / [English](https://saudigoldrates.com/en/contact/)
+- [Privacy Policy](https://saudigoldrates.com/privacy-policy/) / [English](https://saudigoldrates.com/en/privacy-policy/)
+- [Disclaimer](https://saudigoldrates.com/disclaimer/) / [English](https://saudigoldrates.com/en/disclaimer/)

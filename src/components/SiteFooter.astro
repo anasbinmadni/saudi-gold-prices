@@ -36,7 +36,7 @@ const T: {
       links: [
         { href: '/en/', text: 'Gold rate in Saudi Arabia today' },
         { href: '/en/#calculator', text: 'Gold price calculator' },
-        { href: '/en/#bullion-heading', text: 'Gold bar and gold pound prices' },
+        { href: '/en/bullion/', text: 'Gold bar and gold pound prices' },
       ],
       col2: 'Arabic pages', col2Ar: 'الصفحات العربية',
       pricesLead: 'Gold prices',
@@ -44,17 +44,16 @@ const T: {
         { href: '/21-karat/', text: '21 karat gold price', ar: true },
         { href: '/22-karat/', text: '22 karat gold price', ar: true },
         { href: '/18-karat/', text: '18 karat gold price', ar: true },
-        { href: '/bullion/', text: 'Gold bars and gold pounds', ar: true },
         { href: '/used-gold/', text: 'Used gold selling price', ar: true },
         { href: '/zakat-calculator/', text: 'Gold zakat calculator', ar: true },
         { href: '/', text: 'أسعار الذهب اليوم في السعودية', lang: 'ar' },
       ],
       trustLead: 'About this site',
       trust: [
-        { href: '/about/', text: 'About and methodology', ar: true },
-        { href: '/contact/', text: 'Contact', ar: true },
-        { href: '/privacy-policy/', text: 'Privacy policy', ar: true },
-        { href: '/disclaimer/', text: 'Disclaimer', ar: true },
+        { href: '/en/about/', text: 'About and methodology' },
+        { href: '/en/contact/', text: 'Contact' },
+        { href: '/en/privacy-policy/', text: 'Privacy policy' },
+        { href: '/en/disclaimer/', text: 'Disclaimer' },
       ],
       discLabel: 'Disclaimer:',
       disc: 'The prices shown are indicative market prices for raw gold based on the international spot price and do not include making charges. This website is a data tool; it does not buy or sell gold, and the information is provided for general information only, not as financial advice.',
@@ -132,7 +131,7 @@ const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colo
           <p class="text-xs font-semibold uppercase tracking-wide mt-2">{T.trustLead}</p>
           <ul class="text-sm">
             {T.trust.map((l) => (
-              <li><a href={l.href} hreflang="ar" class={fl}><span><LangBadge text={l.text} /></span></a></li>
+              <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
             ))}
           </ul>
         </>

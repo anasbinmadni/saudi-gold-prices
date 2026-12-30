@@ -1,0 +1,41 @@
+---
+// English version of /disclaimer/ (hreflang pair, src/lib/routes.js). Same terms as the
+// Arabic page; the conversion rate comes from siteFacts (USD_SAR_PEG).
+import Layout from '../../layouts/Layout.astro';
+import { USD_SAR_PEG } from '../../lib/siteFacts.js';
+---
+
+<Layout
+  title="Disclaimer | Saudi Gold Rates"
+  description="Legal disclaimer on the use of the data and gold prices shown on Saudi Gold Rates."
+  breadcrumb="Disclaimer"
+  lang="en"
+>
+  <div class="max-w-4xl mx-auto px-4 py-16">
+    <div class="bg-surface rounded-lg border border-line p-8 md:p-12">
+      <h1 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-4 tracking-tight">Legal disclaimer</h1>
+
+      <div class="space-y-6 text-gray-700 leading-relaxed">
+        <p>
+          All information and prices on <strong>Saudi Gold Rates</strong> are provided in good faith and for general information purposes only.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Accuracy of data and prices</h2>
+        <p>
+          We calculate prices from the international gold price per ounce (the screen price), which we fetch automatically through an API, converted to riyals ({USD_SAR_PEG} riyals per dollar) according to the purity of each karat. These prices are updated automatically by software. However, we <strong>do not guarantee</strong> that this data is 100% accurate or complete.
+        </p>
+        <p>
+          The prices shown on the website are "indicative raw prices". Actual prices in Saudi gold shops differ depending on local market factors, the making charge, supply and demand, and VAT.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Financial and investment decisions</h2>
+        <p>
+          The information on this website does not in any way constitute financial, investment or trading advice. Any action you take based on the information you find on this website is strictly at your own risk.
+        </p>
+        <p>
+          Saudi Gold Rates and its management are not responsible for any losses or damages related to the use of our website. We always advise you to confirm prices directly with gold markets and jewellers before completing any purchase or sale.
+        </p>
+      </div>
+    </div>
+  </div>
+</Layout>

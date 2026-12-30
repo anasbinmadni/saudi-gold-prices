@@ -65,17 +65,25 @@ test('a record stored under the wrong key or malformed is skipped', async () => 
   assert.equal((await readYesterday(kv, NOW)).date, '2026-12-26');
 });
 
-test('22K / 18K hero rows: compared only when the previous record stores them', () => {
+test('22K / 18K hero rows: stored value preferred, else purity basis 24K x karat/24', () => {
   const full = {
     spot_usd_oz: 3610,
     rates: { '21K': { gram_buy: 381 }, '24K': { gram_buy: 435 }, '22K': { gram_buy: 399 }, '18K': { gram_buy: 325 } },
   };
-  // Old record (before 2026-12-30): no 22K / 18K -> still valid, required rows only.
+  // Old record (before 2026-12-30): no 22K / 18K -> still valid, and both rows are
+  // derived from its stored 24K gram_buy (434) on the site's purity basis:
+  // 22K = 434 x 22/24 = 397.8333..., 18K = 434 x 18/24 = 325.50.
   const old = changeView(full, rec('2026-12-28'), 'ar', NOW);
   assert.ok(old.rows['21K.gram_buy'] && old.rows['24K.gram_buy'] && old.rows.ounce_buy);
-  assert.equal(old.rows['22K.gram_buy'], undefined, 'never estimated from another karat');
-  assert.equal(old.rows['18K.gram_buy'], undefined);
-  // New record carries them -> real deltas on the same gram-buy basis.
+  assert.deepEqual(old.rows['22K.gram_buy'], { dir: 'up', yday: '397.83', abs: '+1.17', pct: '+0.29%' });
+  assert.deepEqual(old.rows['18K.gram_buy'], { dir: 'down', yday: '325.50', abs: '−0.50', pct: '−0.15%' });
+  // Every hero row id has a row whenever a previous record exists -> no empty pill.
+  for (const id of ['24K.gram_buy', '22K.gram_buy', '21K.gram_buy', '18K.gram_buy']) assert.ok(old.rows[id], id);
+  // A non-positive stored 22K falls back to the purity basis too (KV is untrusted).
+  const bad = rec('2026-12-28');
+  bad.values['22K.gram_buy'] = 0;
+  assert.equal(changeView(full, bad, 'ar', NOW).rows['22K.gram_buy'].yday, '397.83');
+  // New record carries them -> the stored values win over the derived basis.
   const r = rec('2026-12-28');
   r.values['22K.gram_buy'] = 400;
   r.values['18K.gram_buy'] = 325;
