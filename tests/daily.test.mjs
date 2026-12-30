@@ -122,3 +122,28 @@ test('readHistory: stored records only, ascending, gaps absent (round-11 chart)'
   assert.deepEqual(h.map((r) => r.date), ['2026-12-27', '2026-12-29']);
   assert.deepEqual(await readHistory(null, 7, NOW), []);
 });
+
+test('round-13: close flag at/after 23:45 Riyadh, intraday points recorded + read', async () => {
+  const { isCloseTime, recordDay, readIntraday, intraKey } = await import('../src/lib/daily.js');
+  assert.equal(isCloseTime(new Date('2026-12-30T20:44:00Z')), false); // 23:44 Riyadh
+  assert.equal(isCloseTime(new Date('2026-12-30T20:50:00Z')), true);  // 23:50 Riyadh
+  const store = {};
+  const kv = {
+    async get(key) { return store[key] ?? null; },
+    async put(key, val) { store[key] = JSON.parse(val); },
+  };
+  const full = { spot_usd_oz: 3610, rates: { '21K': { gram_buy: 381 }, '24K': { gram_buy: 435 }, '22K': { gram_buy: 399 }, '18K': { gram_buy: 325 } } };
+  await recordDay(kv, full, new Date('2026-12-30T20:50:00Z'));
+  assert.equal(store[dayKey('2026-12-30')].close, true, 'nightly record marked close');
+  const intra = await readIntraday(kv, new Date('2026-12-30T20:55:00Z'));
+  assert.equal(intra.length, 1);
+  assert.equal(intra[0].values['21K.gram_buy'], 381);
+  // Same 15-minute slot again -> no duplicate day/intraday write.
+  await recordDay(kv, full, new Date('2026-12-30T20:52:00Z'));
+  assert.equal((await readIntraday(kv, new Date('2026-12-30T20:55:00Z'))).length, 1);
+  // Malformed intraday content is filtered, never thrown.
+  store[intraKey('2026-12-29')] = [{ t: 'bad', values: {} }, null];
+  assert.equal((await readIntraday(kv, new Date('2026-12-30T20:55:00Z'))).length, 1);
+  const h = await readHistory(kv, 365, new Date('2026-12-30T20:55:00Z'));
+  assert.equal(h[0].close, true, 'close flag passes through history');
+});

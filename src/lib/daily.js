@@ -26,6 +26,18 @@ export const DAILY_ENDPOINT = '/api/gold-daily';
 const SLOT_MS = 15 * 60 * 1000;
 
 export const dayKey = (date) => `day:${date}`;
+export const intraKey = (date) => `intra:${date}`;
+
+// Round 13: a record observed at/after 23:45 Asia/Riyadh is that day's close
+// (the daily-close GitHub Actions cron visits at 23:50 Riyadh so a close is
+// recorded even on a no-traffic day). Earlier records are intraday observations;
+// the last one left at day end is still that day's final recorded price.
+export function isCloseTime(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const h = Number(parts.find((x) => x.type === 'hour').value);
+  const m = Number(parts.find((x) => x.type === 'minute').value);
+  return h * 60 + m >= 23 * 60 + 45;
+}
 
 /**
  * The values we keep per day, or null if the payload lacks any required one.
@@ -64,7 +76,20 @@ export async function recordDay(kv, data, now = new Date()) {
       const slot = (t) => Math.floor(t / SLOT_MS);
       if (slot(Date.parse(existing.observedAt)) === slot(now.getTime())) return;
     }
-    await kv.put(key, JSON.stringify({ date, observedAt: now.toISOString(), values }));
+    const close = isCloseTime(now);
+    await kv.put(key, JSON.stringify({ date, observedAt: now.toISOString(), values, ...(close ? { close: true } : {}) }));
+    // Intraday points for the chart's 1D range: one per 15-minute slot, real
+    // observed 21K/24K gram buy only, capped well above a day of slots (96).
+    try {
+      const ikey = intraKey(date);
+      const arr = await kv.get(ikey, { type: 'json', cacheTtl: 60 });
+      const pts = Array.isArray(arr) ? arr.filter(isValidIntraPoint) : [];
+      const slot = Math.floor(now.getTime() / SLOT_MS);
+      if (!pts.some((pt) => Math.floor(Date.parse(pt.t) / SLOT_MS) === slot)) {
+        pts.push({ t: now.toISOString(), values: { '21K.gram_buy': values['21K.gram_buy'], '24K.gram_buy': values['24K.gram_buy'] } });
+        await kv.put(ikey, JSON.stringify(pts.slice(-120)));
+      }
+    } catch (err) { console.error('gold daily: intraday skipped', err); }
   } catch (err) {
     console.error('gold daily: record skipped', err);
   }
@@ -180,10 +205,34 @@ export async function readHistory(kv, days = 90, now = new Date()) {
       kv.get(dayKey(date), { type: 'json', cacheTtl: 600 }).catch(() => null)));
     return recs
       .filter((rec, i) => isValidRecord(rec) && rec.date === dates[i])
-      .map((rec) => ({ date: rec.date, observedAt: rec.observedAt, values: rec.values }))
+      .map((rec) => ({ date: rec.date, observedAt: rec.observedAt, values: rec.values, ...(rec.close === true ? { close: true } : {}) }))
       .sort((a, b) => a.date.localeCompare(b.date));
   } catch (err) {
     console.error('gold daily: history read failed', err);
+    return [];
+  }
+}
+
+/** Shape check for one intraday point (KV content is untrusted). */
+export function isValidIntraPoint(pt) {
+  return !!pt && !Number.isNaN(Date.parse(pt.t)) && !!pt.values
+    && ['21K.gram_buy', '24K.gram_buy'].every((k) => Number.isFinite(pt.values[k]) && pt.values[k] > 0);
+}
+
+/**
+ * Recorded intraday points for today + yesterday (Riyadh), ascending, for the
+ * chart's 1D (last 24 hours) range. Only real recorded points; never throws.
+ */
+export async function readIntraday(kv, now = new Date()) {
+  try {
+    if (!kv) return [];
+    const dates = [riyadhDateKey(now), previousDateKey(riyadhDateKey(now))];
+    const arrs = await Promise.all(dates.map((d) =>
+      kv.get(intraKey(d), { type: 'json', cacheTtl: 60 }).catch(() => null)));
+    return arrs.flatMap((a) => (Array.isArray(a) ? a.filter(isValidIntraPoint) : []))
+      .sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  } catch (err) {
+    console.error('gold daily: intraday read failed', err);
     return [];
   }
 }
