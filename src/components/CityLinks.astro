@@ -1,0 +1,54 @@
+---
+// Links to the city pages in the page's language (src/lib/cities.js).
+//   variant 'cards' (homepages): full section with descriptive anchors + one-line notes.
+//   variant 'inline' (inside RelatedLinks on Arabic subpages): a compact row of links.
+import { CITIES, cityPath } from '../lib/cities.js';
+
+export interface Props {
+  lang?: 'ar' | 'en';
+  variant?: 'cards' | 'inline';
+  heading?: string;
+  exclude?: string; // city slug to leave out
+}
+const { lang = 'ar', variant = 'cards', heading, exclude } = Astro.props;
+const isEn = lang === 'en';
+const cities = CITIES.filter((c) => c.slug !== exclude);
+const T = isEn
+  ? {
+      heading: 'Gold price today in Saudi cities',
+      lead: 'The raw gold price is the same across the Kingdom; each city page covers its own gold souks, making charges and buying tips.',
+      link: (n: string) => `Gold price in ${n} today`,
+    }
+  : {
+      heading: 'سعر الذهب اليوم في مدن المملكة',
+      lead: 'سعر الذهب الخام واحد في كل المملكة، ولكل مدينة صفحة عن أسواق الذهب فيها والمصنعية ونصائح الشراء.',
+      link: (n: string) => `سعر الذهب اليوم في ${n}`,
+    };
+---
+{variant === 'cards' ? (
+  <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={heading ?? T.heading}>
+    <h2 class="text-lg font-bold text-gray-900 mb-1">{heading ?? T.heading}</h2>
+    <p class="text-sm text-gray-600 leading-relaxed mb-4">{T.lead}</p>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {cities.map((c) => (
+        <li>
+          <a href={cityPath(c, lang)} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
+            <span class="block font-semibold text-accent">{T.link(c.name[lang])}</span>
+            <span class="block text-xs text-gray-500 mt-0.5">{c[lang].linkNote}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : (
+  <div class="mt-5 pt-4 border-t border-gray-100">
+    <h3 class="text-sm font-bold text-gray-900 mb-2">{heading ?? T.heading}</h3>
+    <ul class="flex flex-wrap gap-2">
+      {cities.map((c) => (
+        <li>
+          <a href={cityPath(c, lang)} class="inline-flex items-center min-h-[44px] px-3 rounded-lg border border-gray-100 text-sm font-semibold text-accent hover:border-accent/50 transition">{T.link(c.name[lang])}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

@@ -1,11 +1,15 @@
 ---
 // Internal links between the intent-owner pages, with descriptive Arabic anchors.
 // Each page lists the others; subpages always link back to the main rates page.
+// Arabic city pages are listed as a compact row underneath (cities=false to omit, e.g.
+// on the homepage, which has its own city section).
+import CityLinks from './CityLinks.astro';
 export interface Props {
   current: string; // pathname of the page rendering this block, e.g. '/21-karat/'
   heading?: string;
+  cities?: boolean;
 }
-const { current, heading = 'صفحات أسعار الذهب ذات الصلة' } = Astro.props;
+const { current, heading = 'صفحات أسعار الذهب ذات الصلة', cities = true } = Astro.props;
 const links = [
   { href: '/', text: 'أسعار الذهب اليوم في السعودية', note: 'جدول جميع الأعيرة والأونصة والتولة' },
   { href: '/21-karat/', text: 'سعر الذهب عيار 21 اليوم', note: 'سعر الجرام والجنيه وأوزان عيار 21' },
@@ -28,4 +32,5 @@ const links = [
       </li>
     ))}
   </ul>
+  {cities && <CityLinks variant="inline" heading="سعر الذهب في المدن" />}
 </nav>

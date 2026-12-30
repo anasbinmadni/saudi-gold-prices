@@ -1,63 +1,75 @@
 ---
+// Gold price calculator (buy / sell). Maths: src/lib/calculator.js (pure, tested).
+// Rates = the displayed per-karat gram buy/sell prices (2 decimals), passed in
+// data-gold-rates: build snapshot -> edge rewrite (functions/_middleware.js) ->
+// live 'gold:prices' event (src/scripts/live-prices.js). Never computed from 24K x karat/24.
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
-import { readPrice, formatAmount } from '../lib/prices.js';
-import { MAKING_RANGE_AR, MAKING_RANGE_EN, VAT_RATE, VAT_ON_FULL_INVOICE } from '../lib/siteFacts.js';
+import { formatAmount } from '../lib/prices.js';
+import { ratesFromPayload, defaultCalcText } from '../lib/calculator.js';
+import { MAKING_RANGE_AR, MAKING_RANGE_EN, VAT_RATE } from '../lib/siteFacts.js';
 export interface Props {
-  lang?: 'ar' | 'en'; // labels only; the maths (script below) is the same for both
+  lang?: 'ar' | 'en';
 }
 const { lang = 'ar' } = Astro.props;
 const snap = await getSnapshot();
-// Build-time 24K gram price (or empty -> results show "—" until live data arrives).
-const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
+const rates = snap ? ratesFromPayload(snap.data) : null;
 const vatPct = Math.round(VAT_RATE * 100);
-// No-JS default results for the form defaults below (21K, 10 g, 25 SAR/g making); same
-// formula as the client script and functions/_middleware.js (which refreshes them live).
-const res = (() => {
-  if (!rate24) return { gold: '—', making: '—', tax: '—', total: '—' };
-  const gold = rate24 * 21 / 24 * 10;
-  const making = 25 * 10;
-  const tax = (VAT_ON_FULL_INVOICE ? gold + making : making) * VAT_RATE;
-  return { gold: formatAmount(gold), making: formatAmount(making), tax: formatAmount(tax), total: formatAmount(gold + making + tax) };
-})();
+// No-JS default results for the form defaults below (Buy, 21K, 10 g, 25 SAR/g making),
+// via the same calculate() as the client script; functions/_middleware.js refreshes
+// them live through the same defaultCalcText().
+const res = defaultCalcText(rates, formatAmount);
 const T = lang === 'en' ? {
-  title: 'Gold price calculator for Saudi Arabia (buying and selling)',
-  intro: `Estimate the value of gold by karat, weight in grams and making charge, including ${vatPct}% VAT.`,
+  title: 'Gold price calculator',
+  intro: `Value of gold by karat and weight: buying (with making charge and ${vatPct}% VAT) or selling to a shop.`,
+  mode: 'Calculation', buy: 'Buy', sell: 'Sell',
   karat: 'Karat',
   k24: '24K (pure gold)', k22: '22K', k21: '21K (most popular)', k18: '18K',
   weight: 'Weight (grams)',
   making: 'Making charge per gram (optional)',
   makingAvg: `Typical in shops: ${MAKING_RANGE_EN}`,
-  gold: 'Gold value', makingTotal: 'Total making charge', tax: `VAT (${vatPct}%)`, total: 'Total purchase price',
+  makingSell: 'Not paid when selling',
+  gold: 'Gold value', makingTotal: 'Total making charge', tax: `VAT (${vatPct}%)`, taxSell: 'VAT: not charged',
+  total: 'Total purchase price', totalSell: 'Amount the shop pays you',
   cur: 'SAR',
-  note: `* VAT is calculated at ${vatPct}% on the full invoice (gold value + making charge) for jewellery. Investment bars of 99% purity or more are zero-rated. When you sell used gold to a gold shop, only the net gold value is paid, with no making charge or VAT.`,
-  noteAlign: 'text-left',
+  note: `* Buy: gram buy price × weight + making charge, then ${vatPct}% VAT on the full invoice (jewellery). Investment bars of 99% purity or more are zero-rated. Sell: gram sell price × weight only, no making charge or VAT.`,
 } : {
-  title: 'حاسبة أسعار الذهب في السعودية (شراء وبيع)',
-  intro: 'احسب القيمة التقديرية للذهب بناءً على العيار، الوزن بالجرام، والمصنعية مع ضريبة القيمة المضافة (15%).',
+  title: 'حاسبة سعر الذهب',
+  intro: `قيمة الذهب حسب العيار والوزن: عند الشراء (مع المصنعية وضريبة ${vatPct}%) أو عند البيع للمحل.`,
+  mode: 'نوع الحساب', buy: 'شراء', sell: 'بيع',
   karat: 'العيار المطلوب',
   k24: 'عيار 24 (ذهب خالص)', k22: 'عيار 22', k21: 'عيار 21 (الأكثر تداولاً)', k18: 'عيار 18',
   weight: 'الوزن (بالجرام)',
   making: 'المصنعية للجرام (اختياري)',
   makingAvg: `المتوسط في المحلات: ${MAKING_RANGE_AR}`,
-  gold: 'قيمة الذهب الصافي', makingTotal: 'إجمالي المصنعية', tax: 'ضريبة القيمة المضافة (15%)', total: 'السعر الإجمالي للشراء',
+  makingSell: 'لا تُدفع المصنعية عند البيع',
+  gold: 'قيمة الذهب الصافي', makingTotal: 'إجمالي المصنعية', tax: `ضريبة القيمة المضافة (${vatPct}%)`, taxSell: 'الضريبة: لا تُحتسب',
+  total: 'السعر الإجمالي للشراء', totalSell: 'المبلغ الذي يدفعه لك المحل',
   cur: 'ر.س',
-  note: '* الضريبة محسوبة 15% على إجمالي الفاتورة (قيمة الذهب + المصنعية) للمشغولات. السبائك الاستثمارية بنقاء 99% فأكثر معفاة. عند بيع الذهب المستعمل لمحلات الصاغة، يتم احتساب قيمة الذهب الصافي فقط بدون مصنعية أو ضريبة.',
-  noteAlign: 'text-right',
+  note: `* الشراء: سعر شراء الجرام × الوزن + المصنعية، ثم ضريبة ${vatPct}% على إجمالي الفاتورة (للمشغولات). السبائك الاستثمارية بنقاء 99% فأكثر معفاة. البيع: سعر بيع الجرام × الوزن فقط، بدون مصنعية أو ضريبة.`,
 };
+const labels = JSON.stringify({
+  tax: T.tax, taxSell: T.taxSell, total: T.total, totalSell: T.totalSell, makingAvg: T.makingAvg, makingSell: T.makingSell,
+});
+const btn = 'min-h-[44px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md transition-colors aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40';
 ---
-<section class="bg-surface rounded-lg border border-line p-4 sm:p-6" id="calculator" data-gold-consumer data-rate24={rate24 ?? ''}>
-  <div class="border-b border-line pb-4 mb-6">
+<section class="bg-surface rounded-lg border border-line p-4 sm:p-6" id="calculator" data-gold-consumer data-gold-rates={rates ? JSON.stringify(rates) : ''} data-labels={labels}>
+  <div class="border-b border-line pb-4 mb-5">
     <h2 class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
       <Icon name="calculator" class="text-accent" /> {T.title}
     </h2>
-    <p class="text-sm text-muted mt-1">
-      {T.intro}
-    </p>
+    <p class="text-sm text-muted mt-1">{T.intro}</p>
+  </div>
+
+  <div class="mb-4 flex items-center gap-3">
+    <span id="calc-mode-label" class="text-xs font-medium text-muted">{T.mode}</span>
+    <div role="group" aria-labelledby="calc-mode-label" class="inline-flex p-1 gap-1 rounded-lg bg-canvas border border-line">
+      <button type="button" data-calc-mode="buy" aria-pressed="true" class={btn}>{T.buy}</button>
+      <button type="button" data-calc-mode="sell" aria-pressed="false" class={btn}>{T.sell}</button>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-    <!-- Karat Selection -->
     <div>
       <label for="calc-karat" class="block text-xs font-medium text-muted mb-1.5">{T.karat}</label>
       <select id="calc-karat" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
@@ -68,89 +80,96 @@ const T = lang === 'en' ? {
       </select>
     </div>
 
-    <!-- Weight in Grams -->
     <div>
       <label for="calc-weight" class="block text-xs font-medium text-muted mb-1.5">{T.weight}</label>
-      <input type="number" id="calc-weight" value="10" min="0.1" step="0.1" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
+      <input type="number" id="calc-weight" value="10" min="0.1" step="0.1" inputmode="decimal" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
     </div>
 
-    <!-- Workmanship Fee -->
-    <div>
+    <div id="calc-making-wrap" class="transition-opacity">
       <label for="calc-making" class="block text-xs font-medium text-muted mb-1.5">{T.making}</label>
-      <input type="number" id="calc-making" value="25" min="0" step="1" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
-      <span class="block mt-1 text-[11px] text-muted">{T.makingAvg}</span>
+      <input type="number" id="calc-making" value="25" min="0" step="1" inputmode="decimal" class="w-full min-h-[44px] bg-surface border border-gray-300 rounded-md p-2.5 text-sm text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted" />
+      <span id="calc-making-hint" class="block mt-1 text-[11px] text-muted">{T.makingAvg}</span>
     </div>
   </div>
 
-  <!-- Calculation Results Output -->
-  <div class="border border-line rounded-lg grid grid-cols-2 md:grid-cols-4 text-center divide-line overflow-hidden">
+  <div class="border border-line rounded-lg grid grid-cols-2 md:grid-cols-4 text-center overflow-hidden" aria-live="polite">
     <div class="p-3">
       <span class="block text-xs text-muted mb-1">{T.gold}</span>
-      <span id="res-gold-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="gold">{res.gold}</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-gold-val" class="tabular-nums font-semibold text-ink text-lg whitespace-nowrap" data-calc="gold">{res.gold}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3">
       <span class="block text-xs text-muted mb-1">{T.makingTotal}</span>
-      <span id="res-making-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="making">{res.making}</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-making-val" class="tabular-nums font-semibold text-ink text-lg whitespace-nowrap" data-calc="making">{res.making}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3">
-      <span class="block text-xs text-muted mb-1">{T.tax}</span>
-      <span id="res-tax-val" class="tabular-nums font-semibold text-ink text-lg" data-calc="tax">{res.tax}</span> <span class="text-xs text-muted">{T.cur}</span>
+      <span id="res-tax-label" class="block text-xs text-muted mb-1">{T.tax}</span>
+      <span id="res-tax-val" class="tabular-nums font-semibold text-ink text-lg whitespace-nowrap" data-calc="tax">{res.tax}</span> <span class="text-xs text-muted">{T.cur}</span>
     </div>
     <div class="p-3 bg-accent-soft">
-      <span class="block text-xs text-ink font-medium mb-1">{T.total}</span>
-      <span id="res-total-val" class="tabular-nums font-semibold text-accent text-xl" data-calc="total">{res.total}</span> <span class="text-xs text-ink">{T.cur}</span>
+      <span id="res-total-label" class="block text-xs text-ink font-medium mb-1">{T.total}</span>
+      <span id="res-total-val" class="tabular-nums font-semibold text-accent text-xl whitespace-nowrap" data-calc="total">{res.total}</span> <span class="text-xs text-ink">{T.cur}</span>
     </div>
   </div>
-  
-  <p class={`text-xs text-muted leading-relaxed mt-3 ${T.noteAlign}`}>
-    {T.note}
-  </p>
+
+  <p class="text-xs text-muted leading-relaxed mt-3 text-start">{T.note}</p>
 </section>
 
 <script>
-  import { VAT_RATE, VAT_ON_FULL_INVOICE } from '../lib/siteFacts.js';
-  // 24K gram price: build-time snapshot first, replaced by live data (gold:prices event).
-  const calcRoot = document.getElementById('calculator');
-  let baseRate24K = parseFloat(calcRoot?.dataset.rate24 || '') || 0;
-  const karatRatios = { '24': 1, '22': 22/24, '21': 21/24, '18': 18/24 };
-  // Display only: thousand separators + 2 decimals, Latin digits (e.g. 4,664.89). Values unchanged.
-  const numFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmt = (n) => numFmt.format(n);
-  const out = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  import { calculate, parseRates, ratesFromPayload } from '../lib/calculator.js';
+  import { formatAmount } from '../lib/prices.js';
 
-  function calculateGold() {
-    if (!baseRate24K) {
-      // No price available yet: never compute with a made-up rate.
-      ['res-gold-val', 'res-making-val', 'res-tax-val', 'res-total-val'].forEach((id) => out(id, '—'));
-      return;
-    }
-    const karat = document.getElementById('calc-karat').value;
-    const weight = parseFloat(document.getElementById('calc-weight').value) || 0;
-    const makingPerGram = parseFloat(document.getElementById('calc-making').value) || 0;
+  const root = document.getElementById('calculator');
+  if (root) {
+    const L = JSON.parse(root.dataset.labels || '{}');
+    let rates = parseRates(root.dataset.goldRates);
+    let mode: 'buy' | 'sell' = 'buy';
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement | null;
+    const out = (id: string, text: string) => { const el = $(id); if (el) el.textContent = text; };
 
-    const gramRate = baseRate24K * karatRatios[karat];
-    const rawGoldTotal = gramRate * weight;
-    const makingTotal = makingPerGram * weight;
-    const taxTotal = (VAT_ON_FULL_INVOICE ? rawGoldTotal + makingTotal : makingTotal) * VAT_RATE;
-    const grandTotal = rawGoldTotal + makingTotal + taxTotal;
+    const render = () => {
+      const r = calculate({
+        rates,
+        karat: $('calc-karat')?.value ?? '21',
+        weight: parseFloat($('calc-weight')?.value ?? '') || 0,
+        makingPerGram: parseFloat($('calc-making')?.value ?? '') || 0,
+        mode,
+      });
+      out('res-tax-label', mode === 'sell' ? L.taxSell : L.tax);
+      out('res-total-label', mode === 'sell' ? L.totalSell : L.total);
+      if (!r) {
+        // No price yet: never compute with a made-up rate.
+        ['res-gold-val', 'res-making-val', 'res-tax-val', 'res-total-val'].forEach((id) => out(id, '—'));
+        return;
+      }
+      out('res-gold-val', formatAmount(r.gold));
+      out('res-making-val', formatAmount(r.making));
+      out('res-tax-val', formatAmount(r.vat));
+      out('res-total-val', formatAmount(r.total));
+    };
 
-    out('res-gold-val', fmt(rawGoldTotal));
-    out('res-making-val', fmt(makingTotal));
-    out('res-tax-val', fmt(taxTotal));
-    out('res-total-val', fmt(grandTotal));
+    const setMode = (m: 'buy' | 'sell') => {
+      mode = m;
+      root.querySelectorAll<HTMLButtonElement>('[data-calc-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.calcMode === m));
+      });
+      const making = $('calc-making');
+      if (making) making.disabled = m === 'sell';
+      $('calc-making-wrap')?.classList.toggle('opacity-50', m === 'sell');
+      out('calc-making-hint', m === 'sell' ? L.makingSell : L.makingAvg);
+      render();
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-calc-mode]').forEach((b) => {
+      b.addEventListener('click', () => setMode(b.dataset.calcMode === 'sell' ? 'sell' : 'buy'));
+    });
+    ['calc-karat', 'calc-weight', 'calc-making'].forEach((id) => $(id)?.addEventListener('input', render));
+
+    const useLive = (data: unknown) => {
+      const live = ratesFromPayload(data);
+      if (live) { rates = live; render(); }
+    };
+    window.addEventListener('gold:prices', (e) => useLive((e as CustomEvent).detail));
+    if ((window as any).goldData) useLive((window as any).goldData);
+    render();
   }
-
-  ['calc-karat', 'calc-weight', 'calc-making'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', calculateGold);
-  });
-
-  window.addEventListener('gold:prices', (e) => {
-    const live = parseFloat(e.detail?.rates?.['24K']?.gram_buy);
-    if (live > 0) { baseRate24K = live; calculateGold(); }
-  });
-  if (window.goldData) {
-    const live = parseFloat(window.goldData?.rates?.['24K']?.gram_buy);
-    if (live > 0) baseRate24K = live;
-  }
-  calculateGold();
 </script>

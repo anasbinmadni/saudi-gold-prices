@@ -14,3 +14,15 @@
 /privacy-policy  /privacy-policy/  301
 /used-gold  /used-gold/  301
 /zakat-calculator  /zakat-calculator/  301
+
+# City pages (src/lib/cities.js), Arabic + English
+/gold-price-in-riyadh  /gold-price-in-riyadh/  301
+/gold-price-in-jeddah  /gold-price-in-jeddah/  301
+/gold-price-in-dammam  /gold-price-in-dammam/  301
+/gold-price-in-makkah  /gold-price-in-makkah/  301
+/gold-price-in-madinah  /gold-price-in-madinah/  301
+/en/gold-price-in-riyadh  /en/gold-price-in-riyadh/  301
+/en/gold-price-in-jeddah  /en/gold-price-in-jeddah/  301
+/en/gold-price-in-dammam  /en/gold-price-in-dammam/  301
+/en/gold-price-in-makkah  /en/gold-price-in-makkah/  301
+/en/gold-price-in-madinah  /en/gold-price-in-madinah/  301

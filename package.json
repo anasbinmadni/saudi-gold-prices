@@ -7,7 +7,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test tests/zakat.test.mjs",
+    "test": "node --test tests/zakat.test.mjs tests/daily.test.mjs tests/cities.test.mjs tests/calculator.test.mjs tests/prices-basis.test.mjs",
     "prebuild": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

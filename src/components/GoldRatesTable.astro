@@ -1,70 +1,92 @@
 ---
+// Rates table, shared by the Arabic and English homepages and the city pages (same rows,
+// same order, incl. 14K). Values come from the build-time snapshot and are refreshed in
+// place by live-prices.js (and the edge middleware). `heading` overrides the title.
+// ONE basis: every SAR cell is a gram buy / gram sell price x weight (UNIT_KEYS), and the
+// USD column is the gram BUY price / 3.75. The Worker's midpoint ounce/tola/usd values
+// are not used (see src/lib/prices.js).
+// Phones (< sm): short column headers and the secondary USD column hidden, so each
+// price + unit stays on one line with no horizontal scroll down to 360px.
 import Icon from './Icon.astro';
-// src/components/GoldRatesTable.astro
-// Values come from the build-time snapshot and are refreshed in place by live-prices.js.
 import Price from './Price.astro';
-import { MAKING_RANGE_AR } from '../lib/siteFacts.js';
-const rows = [
-  { carat: 'عيار 24 (ذهب خالص)', key: '24K' },
-  { carat: 'عيار 22 (تداول الخليج)', key: '22K' },
-  { carat: 'عيار 21 (الأكثر تداولاً)', key: '21K' },
-  { carat: 'عيار 18 (مشغولات عصرية)', key: '18K' },
-];
+import BasisLine from './BasisLine.astro';
+import { UNIT_KEYS, usdBuy } from '../lib/prices.js';
+import { TROY_OUNCE_G, TOLA_G, MAKING_RANGE_AR, MAKING_RANGE_EN, VAT_RATE } from '../lib/siteFacts.js';
+
+export interface Props {
+  lang?: 'ar' | 'en';
+  heading?: string;
+}
+const { lang = 'ar', heading } = Astro.props;
+const isEn = lang === 'en';
+const vatPct = `${Math.round(VAT_RATE * 100)}%`;
+
 // 14k is not in the Worker payload. Every karat the Worker returns is 24k x (karat/24)
-// (checked on the live payload: 21k/24k = 0.875, 22k = 0.9167, 18k = 0.75, same for
-// buy, sell and USD), so 14k uses the identical purity method: 24k x 14/24 (58.3%).
+// (checked on the live payload), so 14k uses the same purity method: 24k x 14/24 (58.3%).
 const K14 = 14 / 24;
 
+type Cell = [string, number];
+const karatRow = (key: string): { buy: Cell; sell: Cell; usd: Cell } => ({
+  buy: [`${key}.gram_buy`, 1], sell: [`${key}.gram_sell`, 1], usd: usdBuy(key) as Cell,
+});
+const T = isEn
+  ? {
+      h: 'Gold price per gram by karat', cur: 'Currency: Saudi riyal', unit: 'SAR',
+      head: [['Karat', 'Karat and purity'], ['Buy', 'Buy from shop'], ['Sell', 'Sell to shop'], ['USD', 'Buy price in USD']],
+      rows: ['24K (99.9% pure gold)', '22K (91.7%)', '21K (87.5%, most popular)', '18K (75%)', '14K (58.3%)', 'Gold tola (11.66 g, 24K)', 'Gold ounce (31.10 g, 24K)'],
+      making: `Shops add a making charge (${MAKING_RANGE_EN}) on new jewellery, then ${vatPct} VAT on the total. 14K = 24K × 14 ÷ 24.`,
+    }
+  : {
+      h: 'سعر جرام الذهب اليوم حسب العيار', cur: 'العملة: ريال سعودي', unit: 'ر.س',
+      head: [['العيار', 'العيار والنقاء'], ['شراء', 'سعر الشراء من المحل'], ['بيع', 'سعر البيع للمحل'], ['$', 'سعر الشراء بالدولار']],
+      rows: ['عيار 24 (ذهب خالص)', 'عيار 22 (91.7%)', 'عيار 21 (الأكثر تداولاً)', 'عيار 18 (75%)', 'عيار 14 (58.3%)', 'تولة الذهب (11.66 جرام، عيار 24)', 'أونصة الذهب (31.10 جرام، عيار 24)'],
+      making: `يُضاف على المشغولات الجديدة مصنعية (${MAKING_RANGE_AR}) ثم ضريبة القيمة المضافة ${vatPct} على الإجمالي. عيار 14 = عيار 24 × 14 ÷ 24.`,
+    };
+const rows = [
+  { ...karatRow('24K') },
+  { ...karatRow('22K') },
+  { ...karatRow('21K'), hl: true },
+  { ...karatRow('18K') },
+  { buy: ['24K.gram_buy', K14] as Cell, sell: ['24K.gram_sell', K14] as Cell, usd: usdBuy('24K', K14) as Cell },
+  { buy: UNIT_KEYS.tolaBuy as Cell, sell: UNIT_KEYS.tolaSell as Cell, usd: usdBuy('24K', TOLA_G) as Cell, unitRow: true },
+  { buy: UNIT_KEYS.ounceBuy as Cell, sell: UNIT_KEYS.ounceSell as Cell, usd: usdBuy('24K', TROY_OUNCE_G) as Cell, unitRow: true },
+].map((r, i) => ({ ...r, label: T.rows[i] }));
+const td = 'py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap';
+const usdCol = 'hidden sm:table-cell';
 ---
 
-<section class="bg-surface rounded-lg border border-line overflow-hidden">
+<section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="rates-heading">
   <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-    <h2 class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
-      <Icon name="table" class="text-accent" /> أسعار جرام الذهب في محلات الصاغة (بدون مصنعية)
+    <h2 id="rates-heading" class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
+      <Icon name="table" class="text-accent" /> {heading ?? T.h}
     </h2>
-    <span class="text-xs text-muted">العملة: ريال سعودي</span>
+    <span class="text-xs text-muted">{T.cur}</span>
   </div>
   <div class="overflow-x-auto">
-    <table class="w-full text-right border-collapse tabular-nums">
+    <table class="w-full text-start border-collapse">
       <thead>
         <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
-          <th class="py-3 px-2 md:px-4 align-bottom">العيار والنقاء</th>
-          <th class="py-3 px-2 md:px-4 align-bottom">سعر الشراء من المحل (جديد خام)</th>
-          <th class="py-3 px-2 md:px-4 align-bottom">سعر البيع للمحل (مستعمل)</th>
-          <th class="hidden sm:table-cell py-3 px-2 md:px-4 align-bottom">السعر بالدولار ($)</th>
+          {T.head.map(([short, full], i) => (
+            <th scope="col" class:list={['py-2.5 px-2 md:px-4 align-bottom text-start', i === 3 && usdCol]}>
+              <span class="sm:hidden">{short}</span><span class="hidden sm:inline">{full}</span>
+            </th>
+          ))}
         </tr>
       </thead>
-      <tbody id="rates-table-body" class="divide-y divide-line text-sm">
-        {rows.map((row) => (
-          <tr class="border-b border-line hover:bg-canvas transition-colors">
-            <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.carat}</td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_buy`} /> <span class="text-xs text-muted">ر.س</span></td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={`${row.key}.gram_sell`} /> <span class="text-xs text-muted">ر.س</span></td>
-            <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k={`${row.key}.usd`} /></td>
+      <tbody id="rates-table-body" class="divide-y divide-gray-200 text-sm">
+        {rows.map((r) => (
+          <tr class:list={['hover:bg-canvas transition-colors', r.hl && 'bg-accent-soft', r.unitRow && 'bg-gray-50']}>
+            <th scope="row" class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900 text-start">{r.label}</th>
+            <td class={`${td} text-ink font-semibold`}><Price k={r.buy[0]} m={r.buy[1]} /> <span class="text-xs text-muted">{T.unit}</span></td>
+            <td class={`${td} text-gray-800 font-semibold`}><Price k={r.sell[0]} m={r.sell[1]} /> <span class="text-xs text-muted">{T.unit}</span></td>
+            <td class={`${td} ${usdCol} text-gray-500 tabular-nums`}><span dir="ltr">$<Price k={r.usd[0]} m={r.usd[1]} /></span></td>
           </tr>
         ))}
-        <tr class="border-b border-line hover:bg-canvas transition-colors">
-          <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">عيار 14 (نقاء 58.3%)</td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="24K.gram_buy" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k="24K.gram_sell" m={K14} /> <span class="text-xs text-muted">ر.س</span></td>
-          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k="24K.usd" m={K14} /></td>
-        </tr>
-        <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
-          <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">تولة الذهب (11.66 جرام)</td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.tola_sar" /> <span class="text-xs text-muted">ر.س</span></td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">-</td>
-        </tr>
-        <tr class="border-b border-line hover:bg-canvas transition-colors bg-gray-50">
-          <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">أوقية / أونصة الذهب</td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k="units.ounce_sar" /> <span class="text-xs text-muted">ر.س</span></td>
-          <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap">-</td>
-          <td class="hidden sm:table-cell py-3 px-2 md:py-3.5 md:px-4 text-muted tabular-nums whitespace-nowrap" dir="ltr">$<Price k="spot_usd_oz" /></td>
-        </tr>
       </tbody>
     </table>
   </div>
-  <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs text-muted border-t border-gray-100 leading-relaxed">
-    * سعر الشراء هو سعر جرام الذهب الخام عند الشراء من المحل، ويضاف عليه <span class="font-semibold text-gray-700">مصنعية ({MAKING_RANGE_AR})</span> حسب التصميم ثم ضريبة القيمة المضافة 15% على الإجمالي. سعر البيع هو السعر الصافي التقريبي لبيع ذهبك المستعمل. السعران تقديريان محسوبان من سعر الأونصة العالمي، وقد يختلف سعر المحل الفعلي. عيار 14 محسوب بنفس طريقة النقاء (سعر عيار 24 × 14 ÷ 24).
+  <div class="px-4 md:px-6 py-3 bg-gray-50 border-t border-gray-100 space-y-1">
+    <BasisLine lang={lang} />
+    <p class="text-xs text-muted leading-relaxed">{T.making}</p>
   </div>
 </section>

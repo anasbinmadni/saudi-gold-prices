@@ -2,7 +2,8 @@
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
-import Price from '../components/Price.astro';
+import BullionPoundsTable from '../components/BullionPoundsTable.astro';
+import SourceLine from '../components/SourceLine.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -33,17 +34,9 @@ const faqData = [
   }
 ];
 
-// Rows are rendered from the build-time price snapshot and refreshed in place by live-prices.js.
-const bullions = [
-  { item: 'سبيكة 1 جرام (عيار 24)', k: '24K.gram_buy', m: 1, purity: '99.9%' },
-  { item: 'سبيكة 5 جرام (عيار 24)', k: '24K.gram_buy', m: 5, purity: '99.9%' },
-  { item: 'سبيكة 10 جرام (عيار 24)', k: '24K.gram_buy', m: 10, purity: '99.9%' },
-  { item: 'أونصة الذهب (31.1 جرام)', k: 'units.ounce_sar', m: 1, purity: '99.9%', hl: true },
-  { item: 'سبيكة 50 جرام (عيار 24)', k: '24K.gram_buy', m: 50, purity: '99.9%' },
-  { item: 'سبيكة 100 جرام (عيار 24)', k: '24K.gram_buy', m: 100, purity: '99.9%' },
-  { item: 'كيلو ذهب (1000 جرام)', k: 'units.kilo_sar', m: 1, purity: '99.9%', hl: true },
-  { item: 'جنيه ذهب سعودي (8 جرام)', k: 'units.pound_21k_sar', m: 1, purity: 'عيار 21', sep: true }
-];
+// The price table is the shared BullionPoundsTable (bars 1g–1kg, ounce, pound; buy + sell
+// from the gram basis, VAT per row): build-time snapshot, refreshed in place by the edge
+// middleware and live-prices.js.
 ---
 
 <Layout 
@@ -70,10 +63,7 @@ const bullions = [
       </p>
 
       <!-- Source Citation (E-E-A-T) -->
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
-        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
-      </p>
+      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -83,38 +73,8 @@ const bullions = [
         
         <AdBanner />
 
-        <!-- Bullion Live Rates Table -->
-        <section class="bg-surface rounded-lg border border-line overflow-hidden">
-          <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
-              <Icon name="coins" class="text-accent" /> جدول أسعار السبائك والجنيهات (تحديث مباشر)
-            </h2>
-            <span class="text-xs font-semibold text-ink px-2 py-1 rounded border border-line">السبائك عيار 24 معفاة من الضريبة</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-right border-collapse">
-              <thead>
-                <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
-                  <th class="py-3 px-2 md:px-4 align-bottom">الصنف والوزن</th>
-                  <th class="py-3 px-2 md:px-4 align-bottom">السعر التقديري للمستهلك (SAR)</th>
-                  <th class="py-3 px-2 md:px-4 align-bottom">درجة النقاء</th>
-                </tr>
-              </thead>
-              <tbody id="bullion-table-body" class="divide-y divide-gray-200 text-sm">
-                {bullions.map((b) => (
-                  <tr class:list={['hover:bg-canvas transition-colors', b.hl && 'bg-accent-soft', b.sep && 'border-t-2 border-gray-200']}>
-                    <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{b.item}</td>
-                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> <span class="text-xs text-muted">ر.س</span></td>
-                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-600 font-medium whitespace-nowrap">{b.purity}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
-            * السعر الموضح هو تقدير مبني على سعر الشاشة اللحظي للذهب الخام. عند الشراء من المحلات، يتم إضافة "أجرة تصنيع" (مصنعية) بسيطة جداً للسبائك تختلف حسب الشركة المصنعة. سعر البيع للمحل أقل قليلاً من هذا السعر، كما هو موضح في دليل الاستثمار أدناه.
-          </div>
-        </section>
+        <!-- Bullion Live Rates Table (shared component; the only bar/pound rows on this page) -->
+        <BullionPoundsTable ounce link={false} heading="جدول أسعار السبائك والجنيهات (تحديث مباشر)" />
 
         <AdBanner />
 

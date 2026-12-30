@@ -2,8 +2,11 @@
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
-import { MAKING_RANGE_AR } from '../lib/siteFacts.js';
+import { MAKING_RANGE_AR, TOLA_G } from '../lib/siteFacts.js';
+import { UNIT_KEYS } from '../lib/prices.js';
 import Price from '../components/Price.astro';
+import SourceLine from '../components/SourceLine.astro';
+import BasisLine from '../components/BasisLine.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -39,8 +42,8 @@ const rows21k = [
   { label: '1 جرام عيار 21', buy: ['21K.gram_buy', 1], sell: ['21K.gram_sell', 1] },
   { label: '5 جرام عيار 21', buy: ['21K.gram_buy', 5], sell: ['21K.gram_sell', 5] },
   { label: '10 جرام عيار 21', buy: ['21K.gram_buy', 10], sell: ['21K.gram_sell', 10] },
-  { label: 'تولة عيار 21 (11.66 جرام)', buy: ['21K.gram_buy', 11.66], sell: ['21K.gram_sell', 11.66] },
-  { label: 'جنيه ذهب سعودي (8 جرام)', buy: ['units.pound_21k_sar', 1], sell: ['21K.gram_sell', 8], hl: true }
+  { label: 'تولة عيار 21 (11.66 جرام)', buy: ['21K.gram_buy', TOLA_G], sell: ['21K.gram_sell', TOLA_G] },
+  { label: 'جنيه ذهب سعودي (8 جرام)', buy: UNIT_KEYS.poundBuy, sell: UNIT_KEYS.poundSell, hl: true }
 ];
 ---
 
@@ -68,10 +71,7 @@ const rows21k = [
       </p>
 
       <!-- Source Citation (E-E-A-T) -->
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
-        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
-      </p>
+      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -110,6 +110,7 @@ const rows21k = [
             </table>
           </div>
           <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+            <BasisLine class="mb-1" />
             * السعر الموضح أعلاه هو سعر الذهب الخام فقط. عند شراء مشغولات عيار 21، يضيف التاجر "المصنعية" وضريبة القيمة المضافة 15% على إجمالي الفاتورة.
           </div>
         </section>

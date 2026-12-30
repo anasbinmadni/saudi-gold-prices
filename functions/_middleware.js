@@ -12,11 +12,27 @@ import {
   GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey, langForPath,
   formatAmount,
 } from '../src/lib/prices.js';
-import { VAT_RATE, VAT_ON_FULL_INVOICE } from '../src/lib/siteFacts.js';
 import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
+import { ratesFromPayload, defaultCalcText } from '../src/lib/calculator.js';
+
+// Pages that carry the today-vs-yesterday hooks (change block + 21K hero delta).
+const CHANGE_PATHS = new Set(['/', '/en/']);
 
 export async function onRequest(context) {
-  const response = await context.next();
+  // The rewritten HTML differs from the static asset, so its ETag must never be used to
+  // answer a revalidation with 304 (that would hand the browser its old rewritten copy).
+  // Drop conditional headers on GET so the asset server always returns the full 200 page.
+  let next;
+  try {
+    const req = context.request;
+    if (req.method === 'GET' && (req.headers.has('if-none-match') || req.headers.has('if-modified-since'))) {
+      const h = new Headers(req.headers);
+      h.delete('if-none-match');
+      h.delete('if-modified-since');
+      next = new Request(req, { headers: h });
+    }
+  } catch { next = undefined; }
+  const response = await (next ? context.next(next) : context.next());
   try {
     const { request } = context;
     if (request.method !== 'GET' || response.status !== 200) return response;
@@ -32,25 +48,36 @@ export async function onRequest(context) {
     const lang = langForPath(pathname); // '/en/' gets English date/time wording
     const stamp = formatRiyadh(now, lang);
     const rate24 = readPrice(data, '24K.gram_buy');
-    // Calculator default results (21K, 10 g, 25 SAR/g making) — same formula as
-    // GoldCalculator.astro, so the no-JS HTML shows today's figures, not the build's.
-    let calc = null;
-    if (rate24 !== null) {
-      const gold = rate24 * 21 / 24 * 10;
-      const making = 25 * 10;
-      const tax = (VAT_ON_FULL_INVOICE ? gold + making : making) * VAT_RATE;
-      calc = { gold: formatAmount(gold), making: formatAmount(making), tax: formatAmount(tax), total: formatAmount(gold + making + tax) };
-    }
+    // Calculator: displayed per-karat buy/sell rates + the no-JS default results
+    // (Buy, 21K, 10 g, 25 SAR/g) via the same calculate() as GoldCalculator.astro,
+    // so the HTML shows today's figures, not the build's.
+    const calcRates = ratesFromPayload(data);
+    const calc = calcRates ? defaultCalcText(calcRates, formatAmount) : null;
 
-    // Daily record + today-vs-yesterday (only when the KV namespace is bound).
+    // Daily record + today-vs-previous-day (only when the KV namespace is bound).
     const kv = context.env?.[DAILY_BINDING];
     let chg = null;
     if (kv) {
       context.waitUntil(recordDay(kv, data, now));
-      if (pathname === '/') chg = changeView(data, await readYesterday(kv, now));
+      if (CHANGE_PATHS.has(pathname)) chg = changeView(data, await readYesterday(kv, now), lang, now);
     }
 
+    // JSON-LD dateModified -> the time of this edge fetch (the moment the prices now in
+    // the HTML were read), never the build-snapshot time. The script text may arrive in
+    // several chunks: buffer them, rewrite once at the end of the text node.
+    const nowIso = now.toISOString();
+    let ld = '';
+
     let rw = new HTMLRewriter()
+      .on('script[type="application/ld+json"]', {
+        element() { ld = ''; },
+        text(t) {
+          ld += t.text;
+          if (!t.lastInTextNode) { t.remove(); return; }
+          t.replace(ld.replace(/"dateModified":"[^"]*"/g, `"dateModified":"${nowIso}"`), { html: true });
+          ld = '';
+        },
+      })
       .on('[data-p]', {
         element(el) {
           const m = el.getAttribute('data-m');
@@ -86,6 +113,11 @@ export async function onRequest(context) {
           if (rate24 !== null) el.setAttribute('data-rate24', String(rate24));
         },
       })
+      .on('[data-gold-rates]', {
+        element(el) {
+          if (calcRates) el.setAttribute('data-gold-rates', JSON.stringify(calcRates));
+        },
+      })
       .on('[data-calc]', {
         element(el) {
           const text = calc?.[el.getAttribute('data-calc')];
@@ -105,12 +137,23 @@ export async function onRequest(context) {
         .on('[data-chg-abs]', row('data-chg-abs', (el, r) => el.setInnerContent(r.abs)))
         .on('[data-chg-pct]', row('data-chg-pct', (el, r) => el.setInnerContent(r.pct)))
         .on('[data-chg-yday]', row('data-chg-yday', (el, r) => el.setInnerContent(r.yday)))
+        .on('[data-chg-heading]', { element(el) { el.setInnerContent(chg.labels.heading); } })
+        .on('[data-chg-ylabel]', { element(el) { el.setInnerContent(chg.labels.card); } })
+        .on('[data-chg-nlabel]', { element(el) { el.setInnerContent(chg.labels.note); } })
         .on('[data-chg-ydate]', { element(el) { el.setInnerContent(chg.ydateText); } })
         .on('[data-chg-yclock]', { element(el) { el.setInnerContent(chg.yclock); } })
         .on('[data-chg-note]', { element(el) { el.removeAttribute('hidden'); } })
         .on('[data-chg-status]', { element(el) { el.setAttribute('hidden', ''); } });
     }
-    return rw.transform(response);
+    // Rewritten price HTML is only as fresh as this request: browsers / the CDN must
+    // revalidate every time (each revalidation re-runs this rewrite), so no stale copy
+    // is served from cache or indexed.
+    const out = rw.transform(response);
+    const headers = new Headers(out.headers);
+    headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    headers.delete('ETag');
+    headers.delete('Last-Modified');
+    return new Response(out.body, { status: out.status, statusText: out.statusText, headers });
   } catch (err) {
     console.error('gold middleware: serving static page', err);
     return response;

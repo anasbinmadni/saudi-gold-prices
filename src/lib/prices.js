@@ -1,11 +1,31 @@
 // Shared by build-time rendering (Astro frontmatter) and the browser refresher.
 // Plain JS on purpose: no Node-only APIs, so it bundles for the client too.
 
+import { TROY_OUNCE_G, TOLA_G, POUND_21K_G, USD_SAR_PEG } from './siteFacts.js';
+
 export const GOLD_API_URL = 'https://saudi-gold-api.2019ag138.workers.dev';
+
+// ONE pricing basis. Every ounce / tola / pound / bar / USD figure is a [key, multiplier]
+// pair on the displayed gram buy or sell price (data-p + data-m), so the build snapshot,
+// the edge rewrite and the browser refresh all compute it the same way. The Worker's
+// units.* and per-karat .usd values are midpoint-based (no +/-0.5% margin) and are
+// deliberately not used anywhere on the site.
+export const SAR_TO_USD = 1 / USD_SAR_PEG;
+export const UNIT_KEYS = {
+  ounceBuy: ['24K.gram_buy', TROY_OUNCE_G],
+  ounceSell: ['24K.gram_sell', TROY_OUNCE_G],
+  tolaBuy: ['24K.gram_buy', TOLA_G],
+  tolaSell: ['24K.gram_sell', TOLA_G],
+  poundBuy: ['21K.gram_buy', POUND_21K_G],
+  poundSell: ['21K.gram_sell', POUND_21K_G],
+};
+/** [key, multiplier] of a buy price in USD: `${karat}.gram_buy` x mult / 3.75. */
+export const usdBuy = (karat, mult = 1) => [`${karat}.gram_buy`, mult * SAR_TO_USD];
 
 /**
  * Read one numeric value from the Worker payload.
- * key forms: '21K.gram_buy' (rates), 'units.ounce_sar' (units), 'spot_usd_oz' (top level).
+ * key forms: '21K.gram_buy' (rates), 'spot_usd_oz' (top level). 'units.<name>' is still
+ * readable, but no page shows those midpoint values (see UNIT_KEYS).
  * Returns null for anything missing / non-numeric / non-positive (never a made-up number).
  */
 export function readPrice(data, key) {
@@ -85,9 +105,17 @@ export function previousDateKey(key) {
   return d.toISOString().slice(0, 10);
 }
 
-// Values kept per day by the daily-history function (functions/lib/daily.js) and
-// compared today-vs-yesterday on the homepage. Keys are readPrice() keys.
-export const CHANGE_KEYS = ['21K.gram_buy', '24K.gram_buy', 'units.ounce_sar', 'spot_usd_oz'];
+// Values kept per day by the daily-history record (src/lib/daily.js); readPrice() keys.
+// Records stored before 2026-12-29 also carry a midpoint ounce value; it is ignored, and
+// those records still validate (they hold every key below).
+export const CHANGE_KEYS = ['21K.gram_buy', '24K.gram_buy', 'spot_usd_oz'];
+// Rows compared today vs yesterday: row id -> [stored key, multiplier]. The ounce row is
+// 24K gram_buy x 31.1035 on BOTH days, so its delta stays on the buy basis.
+export const CHANGE_ROWS = {
+  '21K.gram_buy': ['21K.gram_buy', 1],
+  '24K.gram_buy': ['24K.gram_buy', 1],
+  ounce_buy: UNIT_KEYS.ounceBuy,
+};
 
 /**
  * Change of one value vs a stored previous value. Returns null when either side is

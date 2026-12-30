@@ -2,8 +2,12 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getSnapshot } from '../lib/snapshot.js';
+import { CITY_LANGUAGE_VERSIONS } from '../lib/cities.js';
 
 interface Props {
+  // First BreadcrumbList item (defaults to the Arabic homepage). English subpages
+  // pass the English homepage.
+  homeCrumb?: { name: string; href: string };
   title: string;
   description: string;
   faq?: { question: string; answer: string }[];
@@ -16,7 +20,7 @@ interface Props {
   // rather than claiming every build as a content change.
   modifiedDate?: string;
   noindex?: boolean;
-  // Page language. 'ar' (default) = Arabic RTL; 'en' = English LTR (the /en/ page only).
+  // Page language. 'ar' (default) = Arabic RTL; 'en' = English LTR (/en/ and /en/<city>/).
   lang?: 'ar' | 'en';
   // Marks the page's #instant-answer block as speakable in the WebPage JSON-LD.
   speakable?: boolean;
@@ -32,6 +36,7 @@ const {
   noindex = false,
   lang = 'ar',
   speakable = false,
+  homeCrumb,
 } = Astro.props;
 const isEn = lang === 'en';
 const fontHref = isEn
@@ -42,11 +47,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const siteURL = new URL('/', Astro.site);
 const isHome = canonicalURL.pathname === '/';
 
-// Language versions of the same page (hreflang, both directions). Only the homepage has
-// an English counterpart; x-default stays on the Arabic homepage (the site's main page).
+// Language versions of the same page (hreflang, both directions): the homepage and every
+// city page (pairs generated from src/lib/cities.js). x-default = the Arabic version.
 const LANGUAGE_VERSIONS: Record<string, { ar: string; en: string }> = {
   '/': { ar: '/', en: '/en/' },
   '/en/': { ar: '/', en: '/en/' },
+  ...CITY_LANGUAGE_VERSIONS,
 };
 const versions = noindex ? undefined : LANGUAGE_VERSIONS[canonicalURL.pathname];
 const alternates = versions
@@ -90,7 +96,13 @@ if (!isHome) {
   schemaGraph.push({
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": isEn ? "Saudi Gold Rates" : "الرئيسية", "item": siteURL.href },
+      // homeCrumb (city pages) overrides position 1; otherwise English pages point to the
+      // English home (/en/), not the Arabic site root.
+      homeCrumb
+        ? { "@type": "ListItem", "position": 1, "name": homeCrumb.name, "item": new URL(homeCrumb.href, Astro.site).href }
+        : isEn
+          ? { "@type": "ListItem", "position": 1, "name": "Home", "item": new URL('/en/', Astro.site).href }
+          : { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": siteURL.href },
       { "@type": "ListItem", "position": 2, "name": breadcrumb ?? title, "item": canonicalURL.href }
     ]
   });
@@ -152,14 +164,30 @@ if (faq && faq.length > 0) {
       outline: 2px solid #B45309; outline-offset: 2px; border-radius: 4px;
     }
     /* Data tables at phone widths (down to 360px): compact cells. Secondary columns (USD) are
-       hidden below sm, so price + unit stay on one line without a horizontal scroll. */
-    @media (max-width: 640px) {
-      table th, table td { padding-left: 0.5rem !important; padding-right: 0.5rem !important; font-size: 0.8125rem; }
+       hidden below sm and headers use short labels, so price + unit stay on one line
+       without a horizontal scroll. */
+    @media (max-width: 639.98px) {
+      table th, table td { padding-left: 0.375rem !important; padding-right: 0.375rem !important; font-size: 0.8125rem; }
     }
-    /* Room for the fixed price bar (shown below lg) so it never covers the last content. */
-    @media (max-width: 1023px) {
-      body:has(#sticky-price-bar) { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+    /* Room for the slim fixed price bar (shown below lg) so it never covers the last content. */
+    @media (max-width: 1023.98px) {
+      body:has(#sticky-price-bar) { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
     }
+    /* Today-vs-yesterday direction (ChangeBlock cards + 21K hero delta). Muted success /
+       danger for up/down only; arrow drawn in CSS (no glyphs). */
+    .chg-arrow { display: inline-block; width: 0.9em; height: 0.5em; vertical-align: 0.1em; }
+    .chg-card[data-dir='up'] .chg-line { color: #3F6F52; }
+    .chg-card[data-dir='down'] .chg-line { color: #9F3A32; }
+    .chg-card[data-dir='flat'] .chg-line,
+    .chg-card[data-dir='none'] .chg-line { color: #57534E; }
+    .chg-card .chg-arrow::before { content: ''; display: block; margin-inline: auto; width: 0; height: 0; }
+    .chg-card[data-dir='up'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-bottom: 0.45em solid currentColor; }
+    .chg-card[data-dir='down'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-top: 0.45em solid currentColor; }
+    .chg-card[data-dir='flat'] .chg-arrow::before { width: 0.55em; height: 0.12em; margin-top: 0.2em; background: currentColor; }
+    /* "AR" marker after links to Arabic-only pages (LangBadge.astro). */
+    .lang-badge { display: inline-block; margin-inline-start: 0.375rem; vertical-align: middle; white-space: nowrap;
+      font-size: 0.625rem; line-height: 1; font-weight: 600; letter-spacing: 0.02em; padding: 0.2em 0.35em;
+      border: 1px solid #E7E5E4; border-radius: 0.25rem; color: #57534E; }
   </style>
 
   <!-- Open Graph -->

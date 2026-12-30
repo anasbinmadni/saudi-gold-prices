@@ -1,0 +1,14 @@
+---
+// One short pricing-basis line under each price table (wording: siteFacts.js).
+import { MARGIN_AR, MARGIN_EN, UNITS_AR, UNITS_EN } from '../lib/siteFacts.js';
+export interface Props {
+  lang?: 'ar' | 'en';
+  units?: boolean; // add the "ounce/tola/pound from the gram price" sentence
+  class?: string;
+}
+const { lang = 'ar', units = true, class: cls } = Astro.props;
+const text = lang === 'en'
+  ? `${MARGIN_EN}${units ? ` ${UNITS_EN}` : ''}`
+  : `${MARGIN_AR}${units ? ` ${UNITS_AR}` : ''}`;
+---
+<p class:list={['text-xs text-muted leading-relaxed', cls]}>{text}</p>

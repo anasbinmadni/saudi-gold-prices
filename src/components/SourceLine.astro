@@ -1,15 +1,22 @@
 ---
 import Icon from './Icon.astro';
-// Price source + refresh cadence + conversion method (one line, facts from siteFacts).
+// Price source + conversion method, one line (wording: siteFacts METHOD_AR / METHOD_EN,
+// the same text the FAQ and the about page use). The buy/sell basis is in BasisLine under
+// each table; the "may differ" disclaimer lives once, in the footer.
 // The upstream host (siteFacts PRICE_SOURCE_HOST) is deliberately not shown in the UI.
-import { PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
+import { METHOD_AR, METHOD_EN } from '../lib/siteFacts.js';
+import LangBadge from './LangBadge.astro';
+export interface Props {
+  lang?: 'ar' | 'en';
+}
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
 ---
 
 <p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
-  <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
+  <Icon name="circle-check" size={16} class="mt-0.5 shrink-0 text-muted" />
   <span>
-    مصدر السعر: سعر أونصة الذهب الفوري المباشر بالدولار، يُحدَّث كل {PRICE_REFRESH_MIN} دقيقة.
-    طريقة التحويل: الأونصة × {USD_SAR_PEG} ريال للدولار ÷ {TROY_OUNCE_G} جرام × نقاء العيار، مع هامش شراء/بيع تقديري نحو 0.5% حول السعر الخام.
-    الأسعار استرشادية وقد يختلف سعر المحل الفعلي. <a href="/about/" class="font-semibold text-accent hover:underline">طريقة الحساب</a>
+    {isEn ? 'Source and method:' : 'المصدر وطريقة الحساب:'} {isEn ? METHOD_EN : METHOD_AR}
+    <a href="/about/" class="font-semibold text-accent hover:underline">{isEn ? <LangBadge text="Calculation method" /> : 'طريقة الحساب'}</a>
   </span>
 </p>
