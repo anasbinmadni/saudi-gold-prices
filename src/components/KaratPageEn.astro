@@ -32,11 +32,11 @@ const rows = [
   { label: `10 grams of ${karat}K gold`, w: 10 },
   { label: `Gold tola (11.66 grams, ${karat}K)`, w: TOLA_G },
   ...(karat === 21 ? [{ label: 'Saudi gold pound (8 grams, 21K)', w: POUND_21K_G, hl: true }] : []),
-  ...(karat === 24 ? [{ label: 'Gold ounce (31.10 grams, 24K)', w: TROY_OUNCE_G, hl: true }] : []),
+  ...(karat === 24 ? [{ label: `Gold ounce (${TROY_OUNCE_G} grams, 24K)`, w: TROY_OUNCE_G, hl: true }] : []),
 ].map((r) => ({ ...r, buy: cell(gramBuy, r.w), sell: cell(gramSell, r.w) }));
 
 const others = EN_KARATS.filter((x) => x.k !== karat);
-const arPath = [18, 21, 22].includes(karat) ? `/${karat}-karat/` : null;
+const arPath = [18, 21, 22, 24].includes(karat) ? `/${karat}-karat/` : null;
 const vatClause = karat === 24
   ? 'before any minting premium; 24K investment bars are zero-rated for VAT'
   : `before making charges and ${vatPct}% VAT`;

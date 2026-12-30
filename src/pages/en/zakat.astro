@@ -10,6 +10,7 @@ import PageTitle from '../../components/PageTitle.astro';
 import { getSnapshot } from '../../lib/snapshot.js';
 import { readPrice } from '../../lib/prices.js';
 import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../../lib/zakat.js';
+import { USD_SAR_PEG, TROY_OUNCE_G, PRICE_SOURCE_HOST } from '../../lib/siteFacts.js';
 
 const snap = await getSnapshot();
 const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
@@ -65,7 +66,7 @@ const faqData = [
       </p>
 
       <p class="text-xs text-gray-500 leading-relaxed">
-        This calculator uses the indicative 24K gram buy price worked out from the international spot ounce price (3.75 SAR per US dollar), and converts each karat to pure gold by its purity (karat / 24).
+        This calculator uses the indicative 24K gram buy price worked out from the international spot ounce price from provider Gold API ({PRICE_SOURCE_HOST}): spot x {USD_SAR_PEG} / {TROY_OUNCE_G} grams x karat purity (karat / 24).
       </p>
     </header>
 

@@ -4,8 +4,7 @@
 // carry their own slim visible breadcrumb in CityPage.astro).
 // Arabic (default) on every page; English labels on /en/ only.
 // /en/ rule: the desktop bar holds ONLY English destinations. The drawer lists the English
-// pages first, then the Arabic-only pages under one labelled group ("Arabic pages —
-// الصفحات العربية"), each with the "AR" LangBadge + hreflang="ar". Never mixed silently.
+// pages first, then the Arabic-only pages under one labelled group ("Arabic pages"; round 15 removed the duplicated Arabic half), each with the "AR" LangBadge + hreflang="ar". Never mixed silently.
 // Drawer: from the inline-start side (right in RTL Arabic, left in English), overlay,
 // closes on overlay / Esc / link click, focus returns to the button, body scroll locked
 // while open, Tab kept inside. Small inline script, no framework.
@@ -27,7 +26,7 @@ type NavLink = { href: string; text: string };
 const nav: {
   home: string; brand: string; aria: string; open: string; close: string; drawer: string;
   desktop: NavLink[]; drawerLinks: NavLink[];
-  arGroup?: { heading: string; headingAr: string; links: NavLink[] };
+  arGroup?: { heading: string; links: NavLink[] };
   switchHref: string; switchText: string; switchLang: string; switchDir: string;
 } = isEn
   ? {
@@ -64,7 +63,7 @@ const nav: {
         { href: '/en/about/', text: 'About us' },
       ],
       arGroup: {
-        heading: 'Arabic pages', headingAr: 'الصفحات العربية',
+        heading: 'Arabic pages',
         links: [
           { href: '/', text: 'Gold prices today (Arabic)' },
         ],
@@ -139,7 +138,7 @@ const current = Astro.url.pathname;
     {nav.arGroup && (
       <div class="mt-2 pt-2 border-t border-line" role="group" aria-labelledby="nav-ar-group">
         <p id="nav-ar-group" class="px-4 pt-1 pb-1 text-xs font-semibold text-ink">
-          {nav.arGroup.heading} — <span lang="ar" dir="rtl">{nav.arGroup.headingAr}</span>
+          {nav.arGroup.heading}
         </p>
         <ul>
           {nav.arGroup.links.map((l) => (

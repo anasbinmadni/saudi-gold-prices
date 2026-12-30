@@ -146,7 +146,16 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
       class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md bg-[#128C4B] text-white text-sm font-semibold hover:bg-[#0E733D] transition-colors">{T.shareWa}</a>
   </div>
 
-  <!-- Round 14: 21K browser-only reminder (localStorage). No server alert backend exists (KV cannot notify); labelled honestly, no messages sent. -->
+  <!-- Round 14/15: 21K browser-only reminder (localStorage), labelled honestly, no
+       messages sent. Server web-push assessed round 15 and NOT built: it needs
+       (a) a VAPID private key held as a Cloudflare Pages secret - no dashboard/API
+       token access in this workflow and a key in this repo would let anyone push
+       to subscribers; (b) subscription storage (KV could hold it); (c) a scheduled
+       sender - Pages Functions have no cron, the GitHub App lacks workflows
+       permission (403, round 13), and the Muse cron budget was full (round 13).
+       Traffic-piggyback sending would fire only when someone visits, so calling
+       it a server alert would overpromise. Unblock: Cloudflare secret access +
+       a Worker cron (or workflows permission / 1 cron run) + abuse controls. -->
   <div class="mt-6 border-t border-line pt-5" data-rate-alert>
     <h3 class="text-base font-bold text-ink">{T.alertH}</h3>
     <p class="text-xs text-muted leading-relaxed mt-1">{T.alertIntro}</p>

@@ -10,6 +10,7 @@ const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
 // Naye SEO & UI Components
 import PageTitle from '../components/PageTitle.astro';
 import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../lib/zakat.js';
+import { USD_SAR_PEG, TROY_OUNCE_G, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 
 // One basis everywhere (src/lib/siteFacts.js): nisab in pure gold, karats by purity.
 const NISAB = NISAB_PURE_G;
@@ -66,7 +67,7 @@ const faqData = [
       </p>
 
       <p class="text-xs text-gray-500 leading-relaxed">
-        تعتمد حاسبة زكاة الذهب على سعر شراء جرام عيار 24 الاسترشادي المحسوب من سعر أونصة الذهب العالمي (3.75 ريال لكل دولار)، وتحوّل كل عيار إلى ذهب خالص بنسبة نقائه (العيار ÷ 24).
+        تعتمد حاسبة زكاة الذهب على سعر شراء جرام عيار 24 الاسترشادي المحسوب من سعر أونصة الذهب العالمي من مزود Gold API ({PRICE_SOURCE_HOST}): السعر الفوري × {USD_SAR_PEG} ÷ {TROY_OUNCE_G} جرام × نقاء العيار (العيار ÷ 24).
       </p>
     </header>
 

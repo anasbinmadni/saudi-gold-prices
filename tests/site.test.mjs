@@ -128,7 +128,9 @@ test('footer: every text link is a 48px tap target, lists not double-spaced, bot
   for (const a of anchors) assert.match(a, /class=\{fl\}/, `footer link without 48px target: ${a}`);
   assert.doesNotMatch(tpl, /space-y-2\.5/, 'list gap on top of 44px rows balloons the footer');
   // Grouped Arabic structure on /en/ kept: one "Arabic pages" heading, two sub-groups.
-  assert.match(tpl, /\{T\.col2\} — <span lang="ar" dir="rtl">\{T\.col2Ar\}<\/span>/);
+  // Round 15: duplicated Arabic half of the heading removed.
+  assert.match(tpl, /<h3 class="text-ink font-semibold text-sm mb-1">\{T\.col2\}<\/h3>/);
+  assert.doesNotMatch(f, /col2Ar/);
   assert.match(tpl, /\{T\.pricesLead\}[\s\S]*\{T\.trustLead\}/);
 });
 
@@ -145,7 +147,8 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
   assert.match(enDrawer, /'\/en\/24-karat\/'/, 'EN drawer 24K -> English karat page');
   assert.match(enDrawer, /'\/en\/zakat\/'/, 'EN drawer zakat -> English zakat page');
   assert.match(enDrawer, /'\/en\/bullion\/'/);
-  assert.match(h, /heading: 'Arabic pages', headingAr: 'الصفحات العربية'/);
+  assert.match(h, /heading: 'Arabic pages',/);
+  assert.doesNotMatch(h, /headingAr/, 'round-15 duplicate Arabic heading half removed');
   assert.match(h, /href=\{l\.href\} hreflang="ar"[^>]*><LangBadge/);
 
   const f = read('src/components/SiteFooter.astro');
@@ -154,7 +157,7 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
   assert.match(enCol1, /'\/en\/used-gold\/'/, 'EN footer used gold -> English page');
   assert.match(enCol1, /'\/en\/zakat\/'/, 'EN footer zakat -> English zakat page');
   assert.match(enCol1, /'\/en\/bullion\/'/, 'EN footer bullion -> English bullion page');
-  assert.match(f, /col2: 'Arabic pages', col2Ar: 'الصفحات العربية'/);
+  assert.match(f, /col2: 'Arabic pages',/);
   for (const href of ['/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/']) {
     assert.match(f, new RegExp(`href: '${href}', text: '[^']+' \}`), `EN footer ${href} English, unbadged`);
   }
@@ -553,4 +556,25 @@ test('round-14: range gating, SSR history, browser-only reminder, EN karat/used 
   assert.match(read('src/lib/siteFacts.js'), /PRICE_SOURCE_HOST = 'api\.gold-api\.com'/, 'verified provider host');
   assert.match(read('src/lib/siteFacts.js'), /TROY_OUNCE_G = 31\.1035/, 'formula constant');
   assert.match(read('src/pages/about.astro'), /Gold API/, 'Arabic provider named');
+});
+
+test('round-15: EN karat ad label + Arabic link, provider everywhere, alerts honest', () => {
+  const karat = read('src/components/EnKaratPage.astro');
+  assert.match(karat, /<AdBanner lang="en" \/>/, 'EN karat ad label in English, not Arabic');
+  assert.doesNotMatch(karat, /<AdBanner \/>/, 'no default Arabic ad label on EN karat');
+  assert.match(karat, /hreflang="ar" lang="ar" dir="rtl"/, 'EN karat Arabic counterpart link');
+  assert.match(read('src/pages/en/used-gold.astro'), /<AdBanner lang="en" \/>/, 'EN used-gold ad label English');
+  const src = read('src/components/SourceLine.astro');
+  assert.match(src, /spot price provider Gold API \(\$\{PRICE_SOURCE_HOST\}\)/, 'provider named on every SourceLine page');
+  assert.match(src, /مزود السعر الفوري Gold API/, 'provider named in Arabic SourceLine');
+  const city = read('src/components/CityPage.astro');
+  assert.match(city, /provider Gold API \(\$\{PRICE_SOURCE_HOST\}\)/, 'city EN provider');
+  assert.match(city, /من مزود Gold API/, 'city AR provider');
+  assert.match(read('src/pages/en/zakat.astro'), /PRICE_SOURCE_HOST/, 'EN zakat provider constant');
+  assert.match(read('src/pages/zakat-calculator.astro'), /PRICE_SOURCE_HOST/, 'AR zakat provider constant');
+  assert.doesNotMatch(read('src/components/KaratPageEn.astro'), /31\.10 grams/, 'no rounded 31.10 inconsistency');
+  const calc = read('src/components/GoldCalculator.astro');
+  assert.match(calc, /Server web-push assessed round 15 and NOT built/, 'push blockers documented');
+  assert.match(calc, /browser-only reminder \(not a server alert\)/, 'reminder still honestly labelled');
+  assert.doesNotMatch(calc, /serviceWorker|PushManager/, 'no half-built push code');
 });

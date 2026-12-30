@@ -22,7 +22,7 @@ const T = isEn
       now: 'Now', today: 'Today (live)', building: 'The daily chart is building from recorded prices; the current price is shown above.',
       histH: 'Daily closing prices, last 30 days (SAR/g)', histDate: 'Date', histPrice: 'Close, buy (SAR/g)', histClose: 'close', histRecorded: 'recorded',
       histHigh: 'Period high', histLow: 'Period low', histEmpty: 'Daily records are building; recorded days will appear here. No day is estimated.',
-      histSource: 'Source: this site’s recorded daily feed (global spot price converted at 3.75 SAR/USD, before making charge and VAT). Each row is the last price recorded that Riyadh day (the daily close). Days with no record are left out — nothing is estimated.',
+      histSource: 'Source: this site’s recorded daily feed (global spot price from Gold API, api.gold-api.com, converted at 3.75 SAR/USD and divided by 31.1035, the grams in a troy ounce, before making charge and VAT). Each row is the last price recorded that Riyadh day (the daily close). Days with no record are left out — nothing is estimated.',
       chartAria: 'Line chart of the daily gold gram price in Saudi riyals',
       rangeNote: 'Longer ranges unlock as real daily closes are recorded: 30D at 20 recorded days, 1Y at 180. The chart only draws recorded prices.' }
   : { h: 'الرسم البياني لسعر الذهب (ريال/جرام)', karatAria: 'عيار الرسم البياني', rangeAria: 'مدة الرسم البياني',
@@ -33,7 +33,7 @@ const T = isEn
       now: 'الآن', today: 'اليوم (مباشر)', building: 'يُبنى الرسم اليومي من الأسعار المسجلة؛ السعر الحالي موضح أعلاه.',
       histH: 'أسعار الإغلاق اليومية، آخر 30 يوماً (ر.س/جرام)', histDate: 'التاريخ', histPrice: 'الإغلاق، شراء (ر.س/جرام)', histClose: 'إغلاق', histRecorded: 'سُجّل',
       histHigh: 'أعلى سعر في الفترة', histLow: 'أدنى سعر في الفترة', histEmpty: 'السجل اليومي قيد البناء؛ ستظهر الأيام المسجلة هنا. لا يُقدَّر أي يوم.',
-      histSource: 'المصدر: السجل اليومي لهذا الموقع (السعر الفوري العالمي محوّلاً بسعر 3.75 ريال للدولار، قبل المصنعية والضريبة). كل صف هو آخر سعر سُجّل في ذلك اليوم بتوقيت الرياض (إغلاق اليوم). الأيام بلا سجل تُترك فارغة — لا يُقدَّر أي سعر.',
+      histSource: 'المصدر: السجل اليومي لهذا الموقع (السعر الفوري العالمي من مزود Gold API (api.gold-api.com) محوّلاً بسعر 3.75 ريال للدولار ومقسوماً على 31.1035، وهو وزن الأونصة بالجرام، قبل المصنعية والضريبة). كل صف هو آخر سعر سُجّل في ذلك اليوم بتوقيت الرياض (إغلاق اليوم). الأيام بلا سجل تُترك فارغة — لا يُقدَّر أي سعر.',
       chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي',
       rangeNote: 'تُفتح المدد الأطول مع تسجيل إغلاقات يومية حقيقية: 30 يوماً عند 20 يوماً مسجلاً، والسنة عند 180. الرسم يعرض الأسعار المسجلة فقط.' };
 const karats = [21, 24];
