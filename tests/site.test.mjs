@@ -503,5 +503,5 @@ test('round-13: 1D/7D/30D/1Y chart, 21/24 toggle, verified 30-day closes, daily 
   assert.match(cron, /cron: '50 20 \* \* \*'/, 'daily 20:50 UTC = 23:50 Riyadh');
   assert.match(cron, /saudigoldrates\.com\/\?daily-close=1/, 'cron visits price page to record close');
   assert.match(cron, /api\/gold-daily/, 'cron verifies the record');
-  assert.match(read('src/pages/en/methodology.astro'), /daily close|day's close/, 'methodology states daily close');
+  assert.match(read('src/pages/en/methodology.astro'), /daily close|day’s close/, 'methodology states daily close');
 });
