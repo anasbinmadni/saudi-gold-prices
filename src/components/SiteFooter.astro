@@ -18,28 +18,43 @@ const cityLinks = CITIES.map((c) => ({
 }));
 const cityCol = isEn ? 'Gold price by city' : 'سعر الذهب في المدن';
 
-const T = isEn
+// English footer: column 1 = English pages, column 2 = English city pages, column 3 = every
+// Arabic-only page under ONE heading that says so ("Arabic pages — الصفحات العربية"), split
+// into prices and site information; each link AR-badged + hreflang="ar".
+type FLink = { href: string; text: string; ar?: boolean; lang?: string };
+const T: {
+  brand: string; about: string; dev: string;
+  col1: string; links: FLink[];
+  col2: string; col2Ar?: string; trustLead?: string; pricesLead?: string; arPrices?: FLink[]; trust: FLink[];
+  discLabel: string; disc: string; rights: string;
+} = isEn
   ? {
       brand: 'Saudi Gold Rates',
       about: `An independent website showing live indicative gold prices in Saudi Arabia. Prices are calculated automatically from the international spot gold price, with notes on ${vatPct}% VAT and the zero rating of investment gold.`,
       dev: 'Developed by',
-      col1: 'Gold prices',
+      col1: 'Gold prices in English',
       links: [
         { href: '/en/', text: 'Gold rate in Saudi Arabia today' },
+        { href: '/en/#calculator', text: 'Gold price calculator' },
+        { href: '/en/#bullion-heading', text: 'Gold bar and gold pound prices' },
+      ],
+      col2: 'Arabic pages', col2Ar: 'الصفحات العربية',
+      pricesLead: 'Gold prices',
+      arPrices: [
         { href: '/21-karat/', text: '21 karat gold price', ar: true },
         { href: '/22-karat/', text: '22 karat gold price', ar: true },
         { href: '/18-karat/', text: '18 karat gold price', ar: true },
         { href: '/bullion/', text: 'Gold bars and gold pounds', ar: true },
         { href: '/used-gold/', text: 'Used gold selling price', ar: true },
         { href: '/zakat-calculator/', text: 'Gold zakat calculator', ar: true },
+        { href: '/', text: 'أسعار الذهب اليوم في السعودية', lang: 'ar' },
       ],
-      col2: 'Transparency',
+      trustLead: 'About this site',
       trust: [
         { href: '/about/', text: 'About and methodology', ar: true },
         { href: '/contact/', text: 'Contact', ar: true },
         { href: '/privacy-policy/', text: 'Privacy policy', ar: true },
         { href: '/disclaimer/', text: 'Disclaimer', ar: true },
-        { href: '/', text: 'أسعار الذهب اليوم في السعودية', hreflang: 'ar', lang: 'ar' },
       ],
       discLabel: 'Disclaimer:',
       disc: 'The prices shown are indicative market prices for raw gold based on the international spot price and do not include making charges. This website is a data tool; it does not buy or sell gold, and the information is provided for general information only, not as financial advice.',
@@ -70,6 +85,10 @@ const T = isEn
       disc: 'الأسعار المعروضة هي مؤشر لأسعار السوق (الذهب الخام) بناءً على الشاشة العالمية، ولا تشمل أجور المصنعية. الموقع أداة تقنية لعرض البيانات ولا يبيع أو يشتري الذهب، كما أن البيانات مقدمة لأغراض معلوماتية فقط وليست استشارة مالية.',
       rights: 'جميع الحقوق محفوظة.',
     };
+// Every footer text link is a 44px tap target; rows touch (no list gap) so the 44px height
+// replaces the old spacing instead of adding to it. The inner <span> keeps the text one inline
+// box, so inline-flex never drops the space before LangBadge's last word.
+const fl = 'inline-flex items-center min-h-[44px] hover:text-ink transition-colors';
 ---
 <footer class="bg-surface border-t border-line text-muted mt-16">
   <div class="max-w-content mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -83,30 +102,50 @@ const T = isEn
     </div>
 
     <div class="md:col-span-3">
-      <h3 class="text-ink font-semibold text-sm mb-4">{T.col1}</h3>
-      <ul class="space-y-2.5 text-sm">
-        {T.links.map((l: any) => (
-          <li><a href={l.href} class="hover:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
+      <h3 class="text-ink font-semibold text-sm mb-1">{T.col1}</h3>
+      <ul class="text-sm">
+        {T.links.map((l) => (
+          <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
         ))}
       </ul>
     </div>
 
     <div class="md:col-span-2">
-      <h3 class="text-ink font-semibold text-sm mb-4">{cityCol}</h3>
-      <ul class="space-y-2.5 text-sm">
+      <h3 class="text-ink font-semibold text-sm mb-1">{cityCol}</h3>
+      <ul class="text-sm">
         {cityLinks.map((l) => (
-          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}</a></li>
+          <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
         ))}
       </ul>
     </div>
 
     <div class="md:col-span-3">
-      <h3 class="text-ink font-semibold text-sm mb-4">{T.col2}</h3>
-      <ul class="space-y-2.5 text-sm">
-        {T.trust.map((l: any) => (
-          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
-        ))}
-      </ul>
+      {isEn ? (
+        <>
+          <h3 class="text-ink font-semibold text-sm mb-1">{T.col2} — <span lang="ar" dir="rtl">{T.col2Ar}</span></h3>
+          <p class="text-xs font-semibold uppercase tracking-wide mt-2">{T.pricesLead}</p>
+          <ul class="text-sm mb-2">
+            {(T.arPrices ?? []).map((l) => (
+              <li><a href={l.href} hreflang="ar" lang={l.lang} dir={l.lang === 'ar' ? 'rtl' : undefined} class={fl}><span>{l.ar ? <LangBadge text={l.text} /> : l.text}</span></a></li>
+            ))}
+          </ul>
+          <p class="text-xs font-semibold uppercase tracking-wide mt-2">{T.trustLead}</p>
+          <ul class="text-sm">
+            {T.trust.map((l) => (
+              <li><a href={l.href} hreflang="ar" class={fl}><span><LangBadge text={l.text} /></span></a></li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <h3 class="text-ink font-semibold text-sm mb-1">{T.col2}</h3>
+          <ul class="text-sm">
+            {T.trust.map((l) => (
+              <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   </div>
 

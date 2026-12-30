@@ -1,15 +1,13 @@
 ---
-// Internal links between the intent-owner pages, with descriptive Arabic anchors.
-// Each page lists the others; subpages always link back to the main rates page.
-// Arabic city pages are listed as a compact row underneath (cities=false to omit, e.g.
-// on the homepage, which has its own city section).
-import CityLinks from './CityLinks.astro';
+// Internal links between the Arabic intent-owner pages, with descriptive Arabic anchors:
+// ONE card block per subpage (current page excluded); subpages always link back to the
+// main rates page. No city row: the city pages are in the footer's city column (a second
+// copy here was a verbatim repeat).
 export interface Props {
   current: string; // pathname of the page rendering this block, e.g. '/21-karat/'
   heading?: string;
-  cities?: boolean;
 }
-const { current, heading = 'صفحات أسعار الذهب ذات الصلة', cities = true } = Astro.props;
+const { current, heading = 'صفحات أسعار الذهب ذات الصلة' } = Astro.props;
 // Anchor for the link back to the homepage, varied per page (descriptive, not one
 // exact-match phrase everywhere). Pages not listed use the default.
 const HOME_ANCHOR: Record<string, string> = {
@@ -35,12 +33,11 @@ const links = [
   <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     {links.map((l) => (
       <li>
-        <a href={l.href} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 hover: transition">
+        <a href={l.href} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
           <span class="block font-semibold text-accent">{l.text}</span>
           <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
         </a>
       </li>
     ))}
   </ul>
-  {cities && <CityLinks variant="inline" heading="سعر الذهب في المدن" />}
 </nav>

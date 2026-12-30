@@ -6,6 +6,9 @@
 // and flips data-state to "ok". With no previous record nothing is shown and nothing is
 // estimated. Fixed card heights + one note cell -> filling shifts nothing (no CLS).
 // Ounce = 24K gram buy x 31.1035 (CHANGE_ROWS), today and yesterday alike.
+// Currency: SAR / ر.س is static text beside data-chg-abs and data-chg-yday (the hooks stay
+// number-only, so functions/_middleware.js and live-prices.js are unchanged); it sits in
+// the same .chg-fill line, so it is invisible until the numbers are filled.
 // Direction colours/arrows: global .chg-card / .chg-line / .chg-arrow rules in Layout.astro.
 import Price from './Price.astro';
 import { getSnapshot } from '../lib/snapshot.js';
@@ -51,12 +54,13 @@ const cards = Object.entries(CHANGE_ROWS).map(([id, [k, m]]) => ({ id, k, m, lab
         <p class="text-xl md:text-2xl font-semibold text-ink tabular-nums leading-tight mt-1">
           <Price k={c.k} m={c.m} /> <span class="text-sm font-normal text-muted">{T.unit}</span>
         </p>
-        <p class="chg-line chg-fill text-sm font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
+        <p class="chg-line chg-fill text-sm sm:max-md:text-xs font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
           <span class="chg-arrow" aria-hidden="true"></span>
-          <span data-chg-abs={c.id} dir="ltr" class="inline-block min-w-[4.75rem] text-center"></span>
-          <span data-chg-pct={c.id} dir="ltr" class="chg-paren inline-block min-w-[4.25rem] text-center"></span>
+          <span data-chg-abs={c.id} dir="ltr"></span>
+          <span class="text-xs font-normal">{T.unit}</span>
+          <span data-chg-pct={c.id} dir="ltr" class="chg-paren"></span>
         </p>
-        <p class="chg-fill text-xs text-muted tabular-nums h-4 leading-4"><span data-chg-ylabel class="chg-colon"></span><span data-chg-yday={c.id} dir="ltr"></span></p>
+        <p class="chg-fill text-xs text-muted tabular-nums h-4 leading-4 whitespace-nowrap overflow-hidden"><span data-chg-ylabel class="chg-colon"></span><span data-chg-yday={c.id} dir="ltr"></span> {T.unit}</p>
       </li>
     ))}
   </ul>

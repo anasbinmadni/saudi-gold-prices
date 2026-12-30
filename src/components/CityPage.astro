@@ -16,6 +16,7 @@ import GoldChart from './GoldChart.astro';
 import BullionPoundsTable from './BullionPoundsTable.astro';
 import StickyPriceBar from './StickyPriceBar.astro';
 import AdBanner from './AdBanner.astro';
+import LangBadge from './LangBadge.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
 import { USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE } from '../lib/siteFacts.js';
@@ -36,17 +37,7 @@ const day = snap ? formatRiyadhDay(snap.fetchedAt, lang) : '—';
 const dayKey = snap ? riyadhDateKey(snap.fetchedAt) : undefined;
 const clock = snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—';
 
-const others = CITIES.filter((o) => o.slug !== city.slug);
 const otherLang = isEn ? 'ar' : 'en';
-// Arabic city pages: the link back to the homepage uses a different descriptive anchor
-// per city (in CITIES order), so the site does not repeat one exact-match phrase.
-const AR_HOME_ANCHORS = [
-  'أسعار الذهب اليوم في السعودية',
-  'سعر الذهب اليوم بيع وشراء في المملكة',
-  'أسعار الذهب مباشر بالريال',
-  'أسعار الذهب اليوم في السعودية لكل العيارات',
-  'سعر الذهب اليوم في السعودية بالريال',
-];
 
 const T = isEn
   ? {
@@ -57,7 +48,7 @@ const T = isEn
       iaNote: `These are shop buying prices per gram of raw gold before making charges and ${vatPct}% VAT, the same in ${name} as in every Saudi city.`,
       tableHeading: `Gold price per gram in ${name} today by karat (without making charge)`,
       sameH: `Why the gold price in ${name} is the same as in every Saudi city`,
-      same1: `The raw gold price does not depend on the city. It is the international spot price in US dollars per troy ounce (now $`,
+      same1: `The raw gold price does not depend on the city. It is the international spot price in US dollars per troy ounce (now US$`,
       same2: `), converted at the fixed rate of ${USD_SAR_PEG} riyals per dollar, divided by ${TROY_OUNCE_G} grams per ounce and multiplied by the karat purity (21K = 21 ÷ 24 = 87.5%). A shop in ${name} and a shop in any other city start from the same gram price.`,
       same3: `What differs between shops is the making charge (workmanship, design and brand), the shop margin, and ${vatPct}% VAT on the total invoice for jewellery and gold pounds. That is why the table above is a fair reference in any ${name} shop.`,
       marketH: `The ${name} gold market`,
@@ -72,22 +63,19 @@ const T = isEn
         'Compare the raw gram price on the invoice with the price on this page on the same day, and keep the VAT invoice.',
       ],
       faqH: `Gold price in ${name}: frequently asked questions`,
-      citiesH: 'Gold price in other Saudi cities',
-      cityLink: (n: string) => `Gold price in ${n} today`,
-      moreH: 'More Saudi gold prices',
-      moreNote: 'The karat, bullion, used-gold and zakat pages are in Arabic.',
-      more: [
-        { href: '/en/', text: 'Gold rate in Saudi Arabia today', note: 'All karats, ounce, tola and the gold calculator', ar: false },
-        { href: '/21-karat/', text: '21 karat gold price today', note: 'Gram, gold pound and weights in 21K', ar: true },
-        { href: '/22-karat/', text: '22 karat gold price', note: 'Gulf and Indian gold (916)', ar: true },
-        { href: '/18-karat/', text: '18 karat gold price', note: 'Modern jewellery gold (750)', ar: true },
-        { href: '/bullion/', text: 'Gold bar and gold pound prices', note: '24K bars from 1 gram to 1 kilogram', ar: true },
-        { href: '/used-gold/', text: 'Used gold selling price', note: 'What a shop pays for your old gold', ar: true },
-        { href: '/zakat-calculator/', text: 'Gold zakat calculator', note: "Nisab and zakat due at today's price", ar: true },
+      crumbAria: 'Breadcrumb',
+      pillsAria: `Gold prices in ${name} and other pages`,
+      citiesLabel: 'Cities',
+      pagesLabel: 'Arabic pages', pagesLabelAr: 'الصفحات العربية',
+      pages: [
+        { href: '/21-karat/', text: '21K' },
+        { href: '/22-karat/', text: '22K' },
+        { href: '/18-karat/', text: '18K' },
+        { href: '/bullion/', text: 'Bullion' },
+        { href: '/used-gold/', text: 'Used gold' },
+        { href: '/zakat-calculator/', text: 'Zakat' },
       ],
       langLink: `هذه الصفحة بالعربية: سعر الذهب اليوم في ${city.name.ar}`,
-      zakatH: 'Has your gold reached the nisab?',
-      zakatCta: 'Use the free zakat calculator',
     }
   : {
       h1: `سعر الذهب اليوم في ${name}`,
@@ -112,23 +100,23 @@ const T = isEn
         'قارن سعر الجرام الخام في الفاتورة بالسعر في هذه الصفحة في اليوم نفسه، واحتفظ بالفاتورة الضريبية.',
       ],
       faqH: `أسئلة شائعة عن سعر الذهب في ${name}`,
-      citiesH: 'سعر الذهب في مدن المملكة الأخرى',
-      cityLink: (n: string) => `سعر الذهب اليوم في ${n}`,
-      moreH: 'صفحات أسعار الذهب ذات الصلة',
-      moreNote: '',
-      more: [
-        { href: '/', text: AR_HOME_ANCHORS[CITIES.indexOf(city) % AR_HOME_ANCHORS.length], note: 'جدول جميع الأعيرة والأونصة والتولة', ar: false },
-        { href: '/21-karat/', text: 'سعر الذهب عيار 21 اليوم', note: 'سعر الجرام والجنيه وأوزان عيار 21', ar: false },
-        { href: '/22-karat/', text: 'سعر الذهب عيار 22', note: 'الذهب الخليجي والهندي (916)', ar: false },
-        { href: '/18-karat/', text: 'سعر الذهب عيار 18', note: 'المجوهرات والمشغولات العصرية (750)', ar: false },
-        { href: '/bullion/', text: 'أسعار سبائك الذهب والجنيه الذهب', note: 'سبائك عيار 24 من 1 جرام إلى الكيلو', ar: false },
-        { href: '/used-gold/', text: 'سعر بيع الذهب المستعمل (الكسر)', note: 'كم تقبض عند بيع ذهبك للمحل', ar: false },
-        { href: '/zakat-calculator/', text: 'حاسبة زكاة الذهب بالريال', note: 'النصاب وقيمة الزكاة بسعر اليوم', ar: false },
+      crumbAria: 'مسار التنقل',
+      pillsAria: `أسعار الذهب في ${name} وصفحات أخرى`,
+      citiesLabel: 'المدن',
+      pagesLabel: 'حسب العيار والنوع', pagesLabelAr: '',
+      pages: [
+        { href: '/21-karat/', text: 'عيار 21' },
+        { href: '/22-karat/', text: 'عيار 22' },
+        { href: '/18-karat/', text: 'عيار 18' },
+        { href: '/bullion/', text: 'السبائك' },
+        { href: '/used-gold/', text: 'الذهب المستعمل' },
+        { href: '/zakat-calculator/', text: 'الزكاة' },
       ],
       langLink: `This page in English: gold price in ${city.name.en} today`,
-      zakatH: 'هل بلغ ذهبك النصاب؟',
-      zakatCta: 'استخدم حاسبة الزكاة مجاناً',
     };
+// Visible breadcrumb = the BreadcrumbList JSON-LD (Layout.astro): same two items, same names.
+const crumbHome = isEn ? { name: 'Gold Rate in Saudi Arabia Today', href: '/en/' } : { name: 'الرئيسية', href: '/' };
+const pill = 'inline-flex items-center min-h-[44px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
 ---
 
 <Layout
@@ -137,12 +125,23 @@ const T = isEn
   faq={c.faq}
   breadcrumb={c.crumb}
   lang={lang}
-  homeCrumb={isEn ? { name: 'Gold Rate in Saudi Arabia Today', href: '/en/' } : undefined}
+  homeCrumb={isEn ? crumbHome : undefined}
   pricesInHtml
   speakable
 >
-  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+  <div class="max-w-content mx-auto px-4 pt-3 md:pt-5 pb-16">
     <header class:list={['border-b border-line pb-8 mb-8', !isEn && 'text-right']}>
+      <!-- Slim visible breadcrumb (city pages only), same items as the BreadcrumbList JSON-LD -->
+      <!-- 44px tap height on the link, pulled in with negative margin so the line stays slim -->
+      <nav aria-label={T.crumbAria} class="mb-1 text-xs text-muted">
+        <ol class="flex flex-wrap items-center gap-x-1 -my-2.5">
+          <li class="inline-flex items-center gap-1">
+            <a href={crumbHome.href} class="inline-flex items-center min-h-[44px] hover:text-ink hover:underline">{crumbHome.name}</a>
+            <Icon name={isEn ? 'chevron-right' : 'chevron-left'} size={14} />
+          </li>
+          <li><span aria-current="page" class="font-medium text-ink">{c.crumb}</span></li>
+        </ol>
+      </nav>
       <PageTitle lang={lang}>{T.h1}</PageTitle>
 
       <!-- Direct answer (speakable): today's 21K + 24K gram buy price in this city -->
@@ -230,48 +229,43 @@ const T = isEn
           </div>
         </section>
 
-        <!-- Other cities (same language) -->
-        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={T.citiesH}>
-          <h2 class="text-lg font-bold text-gray-900 mb-4">{T.citiesH}</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {others.map((o) => (
-              <li>
-                <a href={cityPath(o, lang)} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
-                  <span class="block font-semibold text-accent">{T.cityLink(o.name[lang])}</span>
-                  <span class="block text-xs text-gray-500 mt-0.5">{o[lang].linkNote}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <!-- Karat / bullion / used gold / zakat / homepage -->
-        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={T.moreH}>
-          <h2 class="text-lg font-bold text-gray-900 mb-1">{T.moreH}</h2>
-          {T.moreNote && <p class="text-xs text-gray-500 mb-4">{T.moreNote}</p>}
-          <ul class:list={['grid grid-cols-1 sm:grid-cols-2 gap-3', !T.moreNote && 'mt-3']}>
-            {T.more.map((l) => (
-              <li>
-                <a href={l.href} hreflang={l.ar ? 'ar' : undefined} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
-                  <span class="block font-semibold text-accent">{l.text}</span>
-                  <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p class="text-sm mt-4">
-            <a href={cityPath(city, otherLang)} hreflang={otherLang} lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'} class="font-semibold text-accent hover:underline">{T.langLink}</a>
+        <!-- The page's ONE body navigation, at the END of the main column (after the FAQ, where the
+             old card navs were) so nothing sits between the answer and the rates table on a phone.
+             Same-language city pills (current city marked) and karat / section pills. On /en/ the
+             second group is labelled as Arabic pages and each pill carries the AR badge +
+             hreflang="ar" (no silent dead-ends). 44px pills, wrap at 360px, RTL via the page dir. -->
+        <nav aria-label={T.pillsAria} class:list={['space-y-3 border-t border-line pt-6', !isEn && 'text-right']}>
+          <div>
+            <p id={`pills-cities-${lang}`} class="text-xs font-semibold text-muted mb-1.5">{T.citiesLabel}</p>
+            <ul class="flex flex-wrap gap-2" aria-labelledby={`pills-cities-${lang}`}>
+              {CITIES.map((o) => (
+                o.slug === city.slug
+                  ? <li><a href={cityPath(o, lang)} aria-current="page" class={`${pill} border-accent/50 bg-accent-soft text-ink`}>{o.name[lang]}</a></li>
+                  : <li><a href={cityPath(o, lang)} class={`${pill} border-line bg-surface text-muted hover:text-ink hover:border-gray-300`}>{o.name[lang]}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p id={`pills-pages-${lang}`} class="text-xs font-semibold text-muted mb-1.5">
+              {T.pagesLabel}{T.pagesLabelAr && <> — <span lang="ar" dir="rtl">{T.pagesLabelAr}</span></>}
+            </p>
+            <ul class="flex flex-wrap gap-2" aria-labelledby={`pills-pages-${lang}`}>
+              {T.pages.map((l) => (
+                <li><a href={l.href} hreflang={isEn ? 'ar' : undefined} class={`${pill} border-line bg-surface text-muted hover:text-ink hover:border-gray-300`}><span>{isEn ? <LangBadge text={l.text} /> : l.text}</span></a></li>
+              ))}
+            </ul>
+          </div>
+          <p class="text-sm">
+            <a href={cityPath(city, otherLang)} hreflang={otherLang} lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'} class="inline-flex items-center min-h-[44px] font-semibold text-accent hover:underline">{T.langLink}</a>
           </p>
         </nav>
 
       </main>
 
+      <!-- Aside: ad only. The zakat CTA card is gone: zakat is already a pill in the page nav
+           (visible at every width; the aside is lg-only), so one link, not two. -->
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
-            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />{T.zakatH}</h3>
-            <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">{T.zakatCta}</a>
-          </div>
           <AdBanner variant="vertical" />
         </div>
       </aside>

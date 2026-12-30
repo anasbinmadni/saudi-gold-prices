@@ -56,15 +56,9 @@ const faqData = [
     answer: `${METHOD_EN} ${MARGIN_EN} The page refreshes the prices each time it is opened.`,
   },
 ];
-
-const links = [
-  { href: '/21-karat/', text: '21 karat gold price today', note: 'Gram, gold pound and tola prices for 21K' },
-  { href: '/bullion/', text: 'Gold bar and gold pound prices', note: '24K bars from 1 gram to 1 kilogram' },
-  { href: '/used-gold/', text: 'Used gold selling price', note: 'What a shop pays for your old gold' },
-  { href: '/zakat-calculator/', text: 'Gold zakat calculator', note: 'Nisab and zakat due at today\'s price' },
-  { href: '/22-karat/', text: '22 karat gold price', note: 'Gulf and Indian gold (916)' },
-  { href: '/18-karat/', text: '18 karat gold price', note: 'Modern jewellery gold (750)' },
-];
+// No "More Saudi gold prices" card block: those Arabic-only destinations live in the
+// grouped "Arabic pages" sections of the drawer and footer, plus the inline bullion /
+// zakat links below (AR-badged, hreflang="ar").
 ---
 
 <Layout
@@ -138,7 +132,7 @@ const links = [
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               The total for new jewellery is:
               <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">Total = [(weight × gram price) + (weight × making charge)] + {vatPct}% VAT on the total</strong>
-              VAT on bars and pounds is noted under the <a href="#bullion-heading" class="font-semibold text-accent hover:underline">bullion table</a>; see also <a href="/bullion/" class="font-semibold text-accent hover:underline"><LangBadge text="gold bar and gold pound prices" /></a>.
+              VAT on bars and pounds is noted under the <a href="#bullion-heading" class="font-semibold text-accent hover:underline">bullion table</a>; see also <a href="/bullion/" hreflang="ar" class="font-semibold text-accent hover:underline"><LangBadge text="gold bar and gold pound prices" /></a>.
             </p>
           </article>
 
@@ -147,32 +141,10 @@ const links = [
               <Icon name="scale" class="text-accent" /> Zakat on gold
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
-              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" class="font-semibold text-accent hover:underline"><LangBadge text="Work out zakat on your gold" /></a> at today's price.
+              The nisab for gold is <strong class="text-gray-900">{NISAB_PURE_G} grams of pure (24K) gold</strong>, which is about <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span> of 21K or <span class="whitespace-nowrap">{nisabGramsText(18)} grams</span> of 18K. <a href="/zakat-calculator/" hreflang="ar" class="font-semibold text-accent hover:underline"><LangBadge text="Work out zakat on your gold" /></a> at today's price.
             </p>
           </article>
         </section>
-
-        <!-- Internal links -->
-        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6 max-w-4xl mx-auto w-full" aria-label="More Saudi gold prices">
-          <h2 class="text-lg md:text-xl font-bold text-ink mb-1">More Saudi gold prices</h2>
-          <p class="text-xs text-gray-500 mb-4">Pages marked <span class="lang-badge !ms-0" aria-hidden="true">AR</span> are in Arabic.</p>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {links.map((l) => (
-              <li>
-                <a href={l.href} hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
-                  <span class="block font-semibold text-accent"><LangBadge text={l.text} /></span>
-                  <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="/" hreflang="ar" class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
-                <span class="block font-semibold text-accent" lang="ar" dir="rtl">أسعار الذهب اليوم في السعودية</span>
-                <span class="block text-xs text-gray-500 mt-0.5">This page in Arabic</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
 
         <!-- FAQ -->
         <section class="mb-8 max-w-4xl mx-auto w-full">
