@@ -1,0 +1,200 @@
+---
+// Standalone gold calculator page: EN /en/gold-calculator/ and AR /gold-calculator/
+// (hreflang pair, src/lib/routes.js PAIRED_SLUGS). The tool is the shared
+// GoldCalculator component (same maths and live rates as the homepages);
+// this page adds the direct answer, steps, basis and FAQ around it.
+import Icon from './Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import Price from './Price.astro';
+import PageTitle from './PageTitle.astro';
+import GoldCalculator from './GoldCalculator.astro';
+import SourceLine from './SourceLine.astro';
+import BasisLine from './BasisLine.astro';
+import AdBanner from './AdBanner.astro';
+import StickyPriceBar from './StickyPriceBar.astro';
+import { CALC_EN, CALC_AR, EN_KARATS, karatPathEn } from '../lib/toolPages.js';
+import { UNIT_KEYS } from '../lib/prices.js';
+import { MAKING_RANGE_EN, MAKING_RANGE_AR, VAT_RATE } from '../lib/siteFacts.js';
+
+export interface Props { lang?: 'ar' | 'en' }
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
+const d = isEn ? CALC_EN : CALC_AR;
+const vatPct = Math.round(VAT_RATE * 100);
+const k14Buy = UNIT_KEYS.k14Buy as [string, number];
+
+const T = isEn ? {
+  h1: 'Gold Calculator: Gold Price by Karat and Weight',
+  crumb: 'Gold calculator',
+  timeText: 'Gold prices updated:',
+  stepsH: 'How to use the gold calculator',
+  steps: [
+    'Choose Buy if you are pricing a purchase, or Sell if a shop is buying gold from you.',
+    'Pick the karat stamped on the piece: 24K, 22K, 21K, 18K or 14K.',
+    'Enter the weight in grams. When buying, add the making charge per gram the shop quotes; when selling, use the net gold weight without stones.',
+    `Read the breakdown: gold value, making charge, ${vatPct}% VAT and the total. Compare each line with the shop invoice before you pay.`,
+  ],
+  basisH: 'Buy and sell prices, making charge and VAT',
+  karatH: 'Gold price per gram by karat',
+  karatIntro: 'The calculator uses today\'s gram price for the karat you pick. Each karat page below shows the live buy and sell price per gram and for common weights:',
+  faqH: 'Gold calculator FAQ',
+  otherLang: 'هذه الصفحة بالعربية: حاسبة سعر الذهب اليوم في السعودية',
+  otherHref: '/gold-calculator/',
+} : {
+  h1: 'حاسبة سعر الذهب اليوم في السعودية',
+  crumb: 'حاسبة سعر الذهب',
+  timeText: 'آخر تحديث لأسعار الذهب:',
+  stepsH: 'طريقة استخدام حاسبة سعر الذهب',
+  steps: [
+    'اختر الشراء إذا كنت تحسب تكلفة شراء قطعة، أو البيع إذا كان المحل سيشتري الذهب منك.',
+    'اختر العيار المدموغ على القطعة: عيار 24 أو 22 أو 21 أو 18 أو 14.',
+    'أدخل الوزن بالجرام. عند الشراء أضف المصنعية لكل جرام التي يذكرها المحل، وعند البيع استخدم وزن الذهب الصافي بدون الفصوص.',
+    `راجع التفصيل: قيمة الذهب، والمصنعية، وضريبة القيمة المضافة ${vatPct}%، والإجمالي. وقارن كل بند بفاتورة المحل قبل الدفع.`,
+  ],
+  basisH: 'سعرا الشراء والبيع والمصنعية والضريبة',
+  karatH: 'سعر جرام الذهب حسب العيار',
+  karatIntro: 'تستخدم الحاسبة سعر جرام العيار الذي تختاره اليوم. صفحات الأعيرة التالية تعرض سعر الشراء والبيع المباشر للجرام ولأوزان شائعة:',
+  faqH: 'أسئلة شائعة عن حاسبة سعر الذهب',
+  otherLang: 'This page in English: gold calculator by karat and weight',
+  otherHref: '/en/gold-calculator/',
+};
+---
+
+<Layout
+  title={d.title}
+  description={d.description}
+  faq={d.faq}
+  breadcrumb={T.crumb}
+  lang={lang}
+  pricesInHtml
+  speakable
+  webApp={{ name: T.h1, description: d.description }}
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle lang={lang} timeText={T.timeText}>{T.h1}</PageTitle>
+
+      <!-- Direct answer (speakable): what the tool does + today's reference gram prices -->
+      {isEn ? (
+        <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-3">
+          This gold calculator values 24K, 22K, 21K, 18K and 14K gold by weight in Saudi riyals at today's live gram prices: 21K is <strong class="tabular-nums"><Price k="21K.gram_buy" /> SAR</strong> per gram to buy and 24K is <strong class="tabular-nums"><Price k="24K.gram_buy" /> SAR</strong> per gram, before making charges and {vatPct}% VAT. Enter a karat and weight below for the full buy or sell total.
+        </p>
+      ) : (
+        <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-3">
+          تحسب هذه الحاسبة قيمة الذهب عيار 24 و22 و21 و18 و14 حسب الوزن بالريال السعودي وبأسعار الجرام المباشرة اليوم: جرام عيار 21 بسعر شراء <strong class="tabular-nums"><Price k="21K.gram_buy" /> ر.س</strong> وجرام عيار 24 بسعر <strong class="tabular-nums"><Price k="24K.gram_buy" /> ر.س</strong>، قبل المصنعية وضريبة القيمة المضافة {vatPct}%. أدخل العيار والوزن أدناه لمعرفة إجمالي الشراء أو البيع.
+        </p>
+      )}
+
+      <SourceLine lang={lang} />
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main class="lg:col-span-8 space-y-10 min-w-0">
+        <GoldCalculator lang={lang} />
+
+        <AdBanner lang={lang} />
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{T.stepsH}</h2>
+          <ol class="list-decimal ps-5 space-y-2 text-sm text-gray-600 leading-relaxed">
+            {T.steps.map((s) => <li>{s}</li>)}
+          </ol>
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{T.basisH}</h2>
+          <BasisLine lang={lang} class="mb-3" />
+          {isEn ? (
+            <>
+              <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                Buying: total = (weight × gram buy price) + (weight × making charge), then {vatPct}% VAT on the whole invoice for jewellery. Making charges in Saudi shops usually run {MAKING_RANGE_EN}. Investment bars of 99% purity or more are zero-rated for VAT; see <a href="/en/bullion/" class="tap-inline font-semibold text-accent hover:underline">gold bar and gold pound prices</a>.
+              </p>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Selling: the shop pays weight × gram sell price only, with no making charge or VAT, and stones are deducted from the weight. The same raw gram price applies in every city, including <a href="/en/gold-price-in-riyadh/" class="tap-inline font-semibold text-accent hover:underline">Riyadh</a> and <a href="/en/gold-price-in-jeddah/" class="tap-inline font-semibold text-accent hover:underline">Jeddah</a>; compare all karats on the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">gold rate in Saudi Arabia today</a> page, check the <a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">gold zakat calculator</a>, and read <a href="/en/methodology/" class="tap-inline font-semibold text-accent hover:underline">how these prices are calculated</a>.
+              </p>
+            </>
+          ) : (
+            <>
+              <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                عند الشراء: الإجمالي = (الوزن × سعر شراء الجرام) + (الوزن × المصنعية)، ثم ضريبة {vatPct}% على إجمالي فاتورة المشغولات. مصنعية الذهب في المحلات السعودية عادة {MAKING_RANGE_AR}. السبائك الاستثمارية بنقاء 99% فأكثر معفاة من الضريبة؛ راجع <a href="/bullion/" class="tap-inline font-semibold text-accent hover:underline">أسعار سبائك الذهب والجنيه</a>.
+              </p>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                عند البيع: يدفع المحل الوزن × سعر بيع الجرام فقط، بدون مصنعية أو ضريبة، وتُخصم الفصوص من الوزن. سعر الجرام الخام واحد في كل المدن، ومنها <a href="/gold-price-in-riyadh/" class="tap-inline font-semibold text-accent hover:underline">الرياض</a> و<a href="/gold-price-in-jeddah/" class="tap-inline font-semibold text-accent hover:underline">جدة</a>؛ قارن كل الأعيرة في صفحة <a href="/" class="tap-inline font-semibold text-accent hover:underline">أسعار الذهب اليوم في السعودية</a>، وراجع <a href="/zakat-calculator/" class="tap-inline font-semibold text-accent hover:underline">حاسبة زكاة الذهب</a> و<a href="/used-gold/" class="tap-inline font-semibold text-accent hover:underline">سعر بيع الذهب المستعمل للمحل</a>.
+              </p>
+            </>
+          )}
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">{T.karatH}</h2>
+          <p class="text-sm text-gray-600 leading-relaxed mb-4">{T.karatIntro}</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start text-sm">
+              <thead class="bg-gray-50 border-b border-gray-200 text-gray-700">
+                <tr>
+                  <th class="py-3 px-4 text-start">{isEn ? 'Karat' : 'العيار'}</th>
+                  <th class="py-3 px-4 text-start">{isEn ? 'Purity' : 'النقاء'}</th>
+                  <th class="py-3 px-4 text-start">{isEn ? 'Buy price per gram (SAR)' : 'سعر شراء الجرام (ر.س)'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                {EN_KARATS.map((x) => {
+                  const b: [string, number] = x.k === 14 ? k14Buy : [`${x.k}K.gram_buy`, 1];
+                  return (
+                    <tr>
+                      <td class="py-3 px-4 font-semibold">
+                        {isEn
+                          ? <a href={karatPathEn(x.k)} class="tap-inline font-semibold text-accent hover:underline">{x.k}K gold price per gram</a>
+                          : [18, 21, 22, 24].includes(x.k)
+                            ? <a href={`/${x.k}-karat/`} class="tap-inline font-semibold text-accent hover:underline">سعر الذهب عيار {x.k} اليوم</a>
+                            : <a href={karatPathEn(x.k)} hreflang="en" class="tap-inline font-semibold text-accent hover:underline">سعر الذهب عيار {x.k} للجرام (بالإنجليزية)</a>}
+                      </td>
+                      <td class="py-3 px-4 tabular-nums">{x.purity}</td>
+                      <td class="py-3 px-4 font-semibold whitespace-nowrap"><Price k={b[0]} m={b[1]} /> <span class="text-xs text-muted">{isEn ? 'SAR' : 'ر.س'}</span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{T.faqH}</h2>
+          <div class="space-y-4">
+            {d.faq.map((faq) => (
+              <details class="group bg-surface border border-line rounded-lg">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 text-gray-900">
+                  <span>{faq.question}</span>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
+                  </span>
+                </summary>
+                <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <p class="text-sm">
+          <a href={T.otherHref} hreflang={isEn ? 'ar' : 'en'} lang={isEn ? 'ar' : 'en'} dir={isEn ? 'rtl' : 'ltr'} class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">{T.otherLang}</a>
+        </p>
+      </main>
+
+      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
+        <div class="sticky top-24">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />{isEn ? 'Work out zakat on your gold' : 'هل بلغ ذهبك النصاب؟'}</h3>
+            <a href={isEn ? '/en/zakat/' : '/zakat-calculator/'} class="block w-full min-h-[48px] bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
+              {isEn ? 'Use the gold zakat calculator' : 'استخدم حاسبة الزكاة مجاناً'}
+            </a>
+          </div>
+          <AdBanner variant="vertical" lang={lang} />
+        </div>
+      </aside>
+    </div>
+  </div>
+  <StickyPriceBar lang={lang} />
+</Layout>

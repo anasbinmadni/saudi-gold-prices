@@ -14,7 +14,7 @@ import { CITY_PATHS } from './cities.js';
 // directions). City pages + homepages are paired in Layout via CITY_LANGUAGE_VERSIONS.
 export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion',
   // Round 14: English karat + used-gold pages paired with their Arabic versions.
-  '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold'];
+  '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold', 'gold-calculator'];
 export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
   ...PAIRED_SLUGS.flatMap((s) => {
     const v = { ar: `/${s}/`, en: `/en/${s}/` };
@@ -26,9 +26,11 @@ export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
 
 export const AR_PAGES = [
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
+  '/gold-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
 ];
-export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/', '/en/zakat/'];
+// 14K is English-only (no Arabic counterpart): per-gram URL matching its query.
+export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/', '/en/zakat/',
+  '/en/14k-gold-price-per-gram/'];
 /** Every canonical HTML route (lowercase, trailing slash). */
 export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 
@@ -37,8 +39,9 @@ export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 // trust pages, the 404 page and every asset pass through untouched.
 export const PRICE_PATHS = new Set([
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/en/', '/en/bullion/', '/en/zakat/',
-  '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', ...CITY_PATHS,
+  '/gold-calculator/', '/en/', '/en/bullion/', '/en/zakat/', '/en/gold-calculator/',
+  '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/',
+  '/en/14k-gold-price-per-gram/', ...CITY_PATHS,
 ]);
 
 // public/_redirects aliases, keyed WITHOUT a trailing slash (both forms redirect the same).
@@ -59,6 +62,12 @@ export const LEGACY_ALIASES = new Map([
   ...alias('/en/18-karat/', '/en/18k'),
   ...alias('/en/24-karat/', '/en/24k'),
   ...alias('/en/used-gold/', '/en/used-gold-price', '/en/scrap-gold'),
+  // Calculator + 14K per-gram page (short / guessed forms). The per-gram slug for
+  // 18/21/22/24K lands on the round-14 English karat page for that karat.
+  ...alias('/en/14k-gold-price-per-gram/', '/14k', '/14-karat', '/en/14k', '/en/14k-gold-price'),
+  ...[18, 21, 22, 24].flatMap((k) => alias(`/en/${k}-karat/`, `/en/${k}k-gold-price-per-gram`, `/en/${k}k-gold-price`)),
+  ...alias('/gold-calculator/', '/gold-price-calculator'),
+  ...alias('/en/gold-calculator/', '/en/gold-price-calculator', '/en/calculator'),
   ...alias('/bullion/', '/gold-bullion', '/gold-bars', '/gold-pound'),
   ...alias('/used-gold/', '/used-gold-price', '/scrap-gold'),
   ...alias('/zakat-calculator/', '/zakat', '/gold-zakat-calculator'),

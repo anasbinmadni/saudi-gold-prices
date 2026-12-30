@@ -1,0 +1,198 @@
+---
+// English 14K per-gram page (/en/14k-gold-price-per-gram/); content from
+// src/lib/toolPages.js. 18K/21K/22K/24K English pages are round-14 EnKaratPage.
+// Prices: build snapshot -> edge rewrite (PRICE_PATHS) -> browser refresh, all
+// via <Price> data-p hooks. 14K is not in the Worker payload: UNIT_KEYS.k14Buy /
+// k14Sell (24K gram price x 14/24), the rates-table and calculator figure.
+import Icon from './Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import Price from './Price.astro';
+import PageTitle from './PageTitle.astro';
+import SourceLine from './SourceLine.astro';
+import BasisLine from './BasisLine.astro';
+import AdBanner from './AdBanner.astro';
+import StickyPriceBar from './StickyPriceBar.astro';
+import { EN_KARATS, karatPathEn } from '../lib/toolPages.js';
+import { UNIT_KEYS } from '../lib/prices.js';
+import { TOLA_G, POUND_21K_G, TROY_OUNCE_G, VAT_RATE } from '../lib/siteFacts.js';
+
+export interface Props { karat: number }
+const { karat } = Astro.props;
+const d = EN_KARATS.find((x) => x.k === karat)!;
+const vatPct = Math.round(VAT_RATE * 100);
+
+// [payload key, multiplier] for one gram of this karat, buy and sell.
+const gramBuy: [string, number] = karat === 14 ? UNIT_KEYS.k14Buy as [string, number] : [`${karat}K.gram_buy`, 1];
+const gramSell: [string, number] = karat === 14 ? UNIT_KEYS.k14Sell as [string, number] : [`${karat}K.gram_sell`, 1];
+const cell = (base: [string, number], w: number): [string, number] => [base[0], base[1] * w];
+
+const rows = [
+  { label: `1 gram of ${karat}K gold`, w: 1 },
+  { label: `5 grams of ${karat}K gold`, w: 5 },
+  { label: `10 grams of ${karat}K gold`, w: 10 },
+  { label: `Gold tola (11.66 grams, ${karat}K)`, w: TOLA_G },
+  ...(karat === 21 ? [{ label: 'Saudi gold pound (8 grams, 21K)', w: POUND_21K_G, hl: true }] : []),
+  ...(karat === 24 ? [{ label: 'Gold ounce (31.10 grams, 24K)', w: TROY_OUNCE_G, hl: true }] : []),
+].map((r) => ({ ...r, buy: cell(gramBuy, r.w), sell: cell(gramSell, r.w) }));
+
+const others = EN_KARATS.filter((x) => x.k !== karat);
+const arPath = [18, 21, 22].includes(karat) ? `/${karat}-karat/` : null;
+const vatClause = karat === 24
+  ? 'before any minting premium; 24K investment bars are zero-rated for VAT'
+  : `before making charges and ${vatPct}% VAT`;
+---
+
+<Layout
+  title={d.title}
+  description={d.description}
+  faq={d.faq}
+  breadcrumb={`${karat}K gold price per gram`}
+  lang="en"
+  pricesInHtml
+  speakable
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle lang="en" timeText={`${karat}K prices updated:`}>{karat}K Gold Price per Gram Today in Saudi Arabia</PageTitle>
+
+      <!-- Direct answer (speakable): today's buy + sell gram price for this karat -->
+      <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-3">
+        {karat}K gold price per gram today in Saudi Arabia is <strong class="tabular-nums"><Price k={gramBuy[0]} m={gramBuy[1]} /> SAR</strong> to buy from a shop and <strong class="tabular-nums"><Price k={gramSell[0]} m={gramSell[1]} /> SAR</strong> to sell to a shop, {vatClause}. {karat}K is {d.purity} pure gold, stamped {d.hallmark}.
+      </p>
+
+      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">{d.intro}</p>
+
+      <SourceLine lang="en" />
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main class="lg:col-span-8 space-y-10 min-w-0">
+        <AdBanner lang="en" />
+
+        <section class="bg-surface rounded-lg border border-line overflow-hidden">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+            <h2 class="font-semibold text-base md:text-lg text-ink flex items-center gap-2">
+              <Icon name="table" class="text-accent" /> {karat}K gold price table today (without making charge)
+            </h2>
+            <span class="text-xs text-muted">Currency: Saudi riyal (SAR)</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start border-collapse">
+              <thead>
+                <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
+                  <th class="py-3 px-2 md:px-4 align-bottom text-start">Weight</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom text-start">Buy from shop (SAR)</th>
+                  <th class="py-3 px-2 md:px-4 align-bottom text-start">Sell to shop (SAR)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 text-sm">
+                {rows.map((row) => (
+                  <tr class:list={['hover:bg-canvas transition-colors', row.hl && 'bg-accent-soft']}>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{row.label}</td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-semibold whitespace-nowrap"><Price k={row.buy[0]} m={row.buy[1]} /> <span class="text-xs text-muted">SAR</span></td>
+                    <td class="py-3 px-2 md:py-3.5 md:px-4 text-gray-800 font-semibold whitespace-nowrap"><Price k={row.sell[0]} m={row.sell[1]} /> <span class="text-xs text-muted">SAR</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+            <BasisLine lang="en" class="mb-1" />
+            {karat === 14 && <p class="mb-1">14K is calculated from the live 24K gram price at 58.3% purity (24K × 14 ÷ 24), the same figure as the rates table and the gold calculator on this site.</p>}
+            <p>* The prices above are raw gold only. Value any weight with the <a href="/en/gold-calculator/" class="tap-inline font-semibold text-accent hover:underline">gold calculator</a>, and compare all karats on the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">gold rate in Saudi Arabia today</a> page.</p>
+          </div>
+        </section>
+
+        <AdBanner lang="en" />
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{d.useH}</h2>
+          {d.use.map((p) => <p class="text-sm text-gray-600 leading-relaxed mb-3">{p}</p>)}
+          <p class="text-sm text-gray-600 leading-relaxed">
+            The raw gram price is the same in every Saudi city, including <a href="/en/gold-price-in-riyadh/" class="tap-inline font-semibold text-accent hover:underline">Riyadh</a> and <a href="/en/gold-price-in-jeddah/" class="tap-inline font-semibold text-accent hover:underline">Jeddah</a>; what changes between shops is the making charge. See also <a href="/en/bullion/" class="tap-inline font-semibold text-accent hover:underline">gold bar and gold pound prices</a>, the <a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">gold zakat calculator</a> and <a href="/en/methodology/" class="tap-inline font-semibold text-accent hover:underline">how these prices are calculated</a>.
+          </p>
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">Gold price per gram by karat compared</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start text-sm">
+              <thead class="bg-gray-50 border-b border-gray-200 text-gray-700">
+                <tr>
+                  <th class="py-3 px-4 text-start">Karat</th>
+                  <th class="py-3 px-4 text-start">Purity</th>
+                  <th class="py-3 px-4 text-start">Hallmark</th>
+                  <th class="py-3 px-4 text-start">Buy price per gram (SAR)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                {EN_KARATS.map((x) => {
+                  const b: [string, number] = x.k === 14 ? UNIT_KEYS.k14Buy as [string, number] : [`${x.k}K.gram_buy`, 1];
+                  return (
+                    <tr class:list={[x.k === karat && 'bg-accent-soft']}>
+                      <td class="py-3 px-4 font-semibold">
+                        {x.k === karat
+                          ? <span aria-current="page">{x.k}K gold price per gram</span>
+                          : <a href={karatPathEn(x.k)} class="tap-inline font-semibold text-accent hover:underline">{x.k}K gold price per gram</a>}
+                      </td>
+                      <td class="py-3 px-4 tabular-nums">{x.purity}</td>
+                      <td class="py-3 px-4 tabular-nums">{x.hallmark}</td>
+                      <td class="py-3 px-4 font-semibold whitespace-nowrap"><Price k={b[0]} m={b[1]} /> <span class="text-xs text-muted">SAR</span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed mt-4">
+            Every karat is the pure-gold gram price scaled by its purity (karat ÷ 24), so the rows above always keep exact ratios to each other. Other karats: {others.map((x, i) => <>{i > 0 && ', '}<a href={karatPathEn(x.k)} class="tap-inline font-semibold text-accent hover:underline">{x.k}K per gram</a></>)}.
+          </p>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{karat}K gold price FAQ</h2>
+          <div class="space-y-4">
+            {d.faq.map((faq) => (
+              <details class="group bg-surface border border-line rounded-lg">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 text-gray-900">
+                  <span>{faq.question}</span>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
+                  </span>
+                </summary>
+                <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {arPath && (
+          <p class="text-sm">
+            <a href={arPath} hreflang="ar" lang="ar" dir="rtl" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">هذه الصفحة بالعربية: سعر الذهب عيار {karat} اليوم في السعودية</a>
+          </p>
+        )}
+      </main>
+
+      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
+        <div class="sticky top-24">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="calculator" class="inline-block align-[-0.25em] me-1.5 text-accent" />Value your {karat}K gold</h3>
+            <a href="/en/gold-calculator/" class="block w-full min-h-[48px] bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">
+              Use the gold calculator
+            </a>
+          </div>
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />Work out zakat on your gold</h3>
+            <a href="/en/zakat/" class="block w-full min-h-[48px] border border-line bg-surface hover:border-gray-300 text-ink font-bold py-3 px-4 rounded-lg transition">
+              Use the gold zakat calculator
+            </a>
+          </div>
+          <AdBanner variant="vertical" lang="en" />
+        </div>
+      </aside>
+    </div>
+  </div>
+  <StickyPriceBar lang="en" />
+</Layout>

@@ -12,6 +12,7 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [21-Karat Gold Rates](https://saudigoldrates.com/21-karat/)
 - [18-Karat Gold Rates](https://saudigoldrates.com/18-karat/)
 - [Used Gold (Scrap) Rates](https://saudigoldrates.com/used-gold/)
+- [14K Gold Price per Gram (English)](https://saudigoldrates.com/en/14k-gold-price-per-gram/)
 
 ## Gold Price by City (same raw price nationwide; local gold souqs and making-charge guidance)
 - [Gold price in Riyadh (Arabic)](https://saudigoldrates.com/gold-price-in-riyadh/) / [English](https://saudigoldrates.com/en/gold-price-in-riyadh/)
@@ -21,6 +22,7 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [Gold price in Madinah (Arabic)](https://saudigoldrates.com/gold-price-in-madinah/) / [English](https://saudigoldrates.com/en/gold-price-in-madinah/)
 
 ## Financial Tools
+- [Gold Price Calculator](https://saudigoldrates.com/gold-calculator/) / [English](https://saudigoldrates.com/en/gold-calculator/)
 - [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/) / [English](https://saudigoldrates.com/en/zakat/)
 
 ## Transparency & E-E-A-T

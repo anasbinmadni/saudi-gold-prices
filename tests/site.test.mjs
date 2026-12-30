@@ -139,7 +139,7 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
   assert.match(enDesktop, /'\/en\/21-karat\/'/, 'EN desktop 21K -> English karat page');
   assert.match(enDesktop, /'\/en\/bullion\/'/, 'EN desktop bullion -> English bullion page');
   assert.match(enDesktop, /enCity\('riyadh'\)/);
-  assert.match(enDesktop, /\/en\/#calculator/);
+  assert.match(enDesktop, /'\/en\/gold-calculator\/'/, 'EN desktop calculator -> calculator page');
   const enDrawer = h.slice(h.indexOf('drawerLinks: ['), h.indexOf('arGroup: {'));
   assert.doesNotMatch(enDrawer, /'\/(21|22|18|24)-karat\/'|'\/bullion\/'|'\/used-gold\/'|'\/zakat-calculator\/'/, 'English drawer section is English-only');
   assert.match(enDrawer, /'\/en\/24-karat\/'/, 'EN drawer 24K -> English karat page');
@@ -178,7 +178,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', '/gold-calculator/', '/en/gold-calculator/', '/en/14k-gold-price-per-gram/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
