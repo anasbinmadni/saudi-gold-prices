@@ -20,7 +20,7 @@ import AdBanner from './AdBanner.astro';
 import LangBadge from './LangBadge.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
-import { USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE } from '../lib/siteFacts.js';
+import { USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 import { CITIES, cityPath } from '../lib/cities.js';
 
 export interface Props {
@@ -49,7 +49,7 @@ const T = isEn
       iaNote: `These are shop buying prices per gram of raw gold before making charges and ${vatPct}% VAT, the same in ${name} as in every Saudi city.`,
       tableHeading: `Gold price per gram in ${name} today by karat (without making charge)`,
       sameH: `Why the gold price in ${name} is the same as in every Saudi city`,
-      same1: `The raw gold price does not depend on the city. It is the international spot price in US dollars per troy ounce (now US$`,
+      same1: `The raw gold price does not depend on the city. It is the international spot price from provider Gold API (${PRICE_SOURCE_HOST}) in US dollars per troy ounce (now US$`,
       same2: `), converted at the fixed rate of ${USD_SAR_PEG} riyals per dollar, divided by ${TROY_OUNCE_G} grams per ounce and multiplied by the karat purity (21K = 21 ÷ 24 = 87.5%). A shop in ${name} and a shop in any other city start from the same gram price.`,
       same3: `What differs between shops is the making charge (workmanship, design and brand), the shop margin, and ${vatPct}% VAT on the total invoice for jewellery and gold pounds. That is why the table above is a fair reference in any ${name} shop.`,
       marketH: `The ${name} gold market`,
@@ -90,7 +90,7 @@ const T = isEn
       iaNote: `أسعار شراء جرام الذهب الخام من المحل قبل المصنعية وضريبة القيمة المضافة ${vatPct}%، وهي نفسها في ${name} وفي كل مدن المملكة.`,
       tableHeading: `أسعار جرام الذهب في ${name} اليوم حسب العيار (بدون مصنعية)`,
       sameH: `لماذا سعر الذهب في ${name} هو نفسه في كل مدن المملكة؟`,
-      same1: 'سعر الذهب الخام لا يرتبط بالمدينة. أساسه سعر الأونصة العالمي الفوري بالدولار (الآن',
+      same1: `سعر الذهب الخام لا يرتبط بالمدينة. أساسه سعر الأونصة العالمي الفوري بالدولار من مزود Gold API (${PRICE_SOURCE_HOST}) (الآن`,
       same2: ` دولار)، يُحوَّل بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار، ثم يُقسم على ${TROY_OUNCE_G} جرام (وزن الأونصة)، ويُضرب في نقاء العيار (عيار 21 = 21 ÷ 24 = 87.5%). لذلك يبدأ أي محل في ${name} وأي محل في مدينة أخرى من سعر الجرام نفسه.`,
       same3: `ما يختلف بين محل وآخر هو المصنعية (أجرة الصنعة والتصميم والعلامة التجارية) وهامش المحل، ثم ضريبة القيمة المضافة ${vatPct}% على إجمالي فاتورة المشغولات والجنيهات. ولهذا يصلح الجدول أعلاه مرجعاً للمقارنة في أي محل في ${name}.`,
       marketH: `سوق الذهب في ${name}`,

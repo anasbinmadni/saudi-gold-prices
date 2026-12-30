@@ -3,9 +3,11 @@ import Icon from './Icon.astro';
 // Price source + conversion method, one line (wording: siteFacts METHOD_AR / METHOD_EN,
 // the same text the FAQ and the about page use). The buy/sell basis is in BasisLine under
 // each table; the "may differ" disclaimer lives once, in the footer.
-// The upstream host (siteFacts PRICE_SOURCE_HOST) is deliberately not shown in the UI.
+// Round 15: the spot provider is named here (Gold API, siteFacts PRICE_SOURCE_HOST)
+// so every price page states the same provider + formula (spot x 3.75 / 31.1035
+// x karat/24 via METHOD_AR/METHOD_EN), not only methodology/about.
 // Round 12: EN link goes to the English methodology page (no AR badge); AR to /about/.
-import { METHOD_AR, METHOD_EN } from '../lib/siteFacts.js';
+import { METHOD_AR, METHOD_EN, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 export interface Props {
   lang?: 'ar' | 'en';
 }
@@ -16,7 +18,7 @@ const isEn = lang === 'en';
 <p class="text-xs text-muted flex items-start gap-1.5 leading-relaxed">
   <Icon name="circle-check" size={16} class="mt-0.5 shrink-0 text-muted" />
   <span>
-    {isEn ? 'Source and method:' : 'المصدر وطريقة الحساب:'} {isEn ? METHOD_EN : METHOD_AR}
+    {isEn ? `Source and method: spot price provider Gold API (${PRICE_SOURCE_HOST}).` : `المصدر وطريقة الحساب: مزود السعر الفوري Gold API (${PRICE_SOURCE_HOST}).`} {isEn ? METHOD_EN : METHOD_AR}
     <a href={isEn ? '/en/methodology/' : '/about/'} class="tap-inline font-semibold text-accent hover:underline">{isEn ? 'Calculation method' : 'طريقة الحساب'}</a>
   </span>
 </p>
