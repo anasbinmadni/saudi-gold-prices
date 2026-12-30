@@ -66,9 +66,9 @@ test('KNOWN_ROUTES = exactly the built pages (src/pages)', () => {
   assert.deepEqual([...KNOWN_ROUTES].sort(), [...expected].sort());
 });
 
-test('price rewrite gate: the old include list + /en/bullion/, never trust pages', () => {
+test('price rewrite gate: the old include list + /en/bullion/ + /en/zakat/, never trust pages', () => {
   const old = ['/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/en/', ...CITY_PATHS];
-  assert.deepEqual([...PRICE_PATHS].sort(), [...old, '/en/bullion/'].sort());
+  assert.deepEqual([...PRICE_PATHS].sort(), [...old, '/en/bullion/', '/en/zakat/'].sort());
   for (const s of ['about', 'contact', 'privacy-policy', 'disclaimer']) {
     assert.ok(!PRICE_PATHS.has(`/${s}/`) && !PRICE_PATHS.has(`/en/${s}/`), s);
   }

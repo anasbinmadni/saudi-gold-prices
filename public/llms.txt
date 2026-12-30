@@ -21,7 +21,7 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [Gold price in Madinah (Arabic)](https://saudigoldrates.com/gold-price-in-madinah/) / [English](https://saudigoldrates.com/en/gold-price-in-madinah/)
 
 ## Financial Tools
-- [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/)
+- [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/) / [English](https://saudigoldrates.com/en/zakat/)
 
 ## Transparency & E-E-A-T
 - [About Us & Methodology](https://saudigoldrates.com/about/) / [English](https://saudigoldrates.com/en/about/)

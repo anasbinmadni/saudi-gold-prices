@@ -34,6 +34,12 @@ const T = lang === 'en' ? {
   gold: 'Gold value', makingTotal: 'Total making charge', tax: `VAT (${vatPct}%)`, taxSell: 'VAT: not charged',
   total: 'Total purchase price', totalSell: 'Amount the shop pays you',
   cur: 'SAR',
+  shareWa: 'Share this quote on WhatsApp',
+  alertH: '21K price alert (on this device)',
+  alertIntro: 'Save a target for the 21K gram buy price. Honest limits: this is stored only in your browser on this device and no message is sent to you. When you open this page and 21K has crossed your target, a notice appears here. You can also send the alert to yourself on WhatsApp.',
+  alertTarget: 'Target 21K price (SAR/g)', alertDir: 'Alert me when 21K is', alertAbove: 'At or above target', alertBelow: 'At or below target',
+  alertSave: 'Save alert on this device', alertClear: 'Remove alert', alertWa: 'Send to myself on WhatsApp',
+  alertNotify: 'Enable browser notifications',
   note: `* Buy: gram buy price × weight + making charge, then ${vatPct}% VAT on the full invoice (jewellery). Investment bars of 99% purity or more are zero-rated. Sell: gram sell price × weight only, no making charge or VAT.`,
 } : {
   title: 'حاسبة سعر الذهب',
@@ -48,10 +54,28 @@ const T = lang === 'en' ? {
   gold: 'قيمة الذهب الصافي', makingTotal: 'إجمالي المصنعية', tax: `ضريبة القيمة المضافة (${vatPct}%)`, taxSell: 'الضريبة: لا تُحتسب',
   total: 'السعر الإجمالي للشراء', totalSell: 'المبلغ الذي يدفعه لك المحل',
   cur: 'ر.س',
+  shareWa: 'مشاركة هذا السعر عبر واتساب',
+  alertH: 'تنبيه سعر عيار 21 (على هذا الجهاز)',
+  alertIntro: 'احفظ سعراً مستهدفاً لشراء جرام عيار 21. بصراحة: يُحفظ التنبيه في متصفحك على هذا الجهاز فقط ولا تُرسل إليك أي رسالة. عند فتح هذه الصفحة وتجاوز عيار 21 لهدفك يظهر إشعار هنا. يمكنك أيضاً إرسال التنبيه لنفسك عبر واتساب.',
+  alertTarget: 'السعر المستهدف لعيار 21 (ر.س/جرام)', alertDir: 'نبّهني عندما يكون عيار 21', alertAbove: 'عند الهدف أو أعلى', alertBelow: 'عند الهدف أو أدنى',
+  alertSave: 'حفظ التنبيه على هذا الجهاز', alertClear: 'حذف التنبيه', alertWa: 'إرساله لنفسي عبر واتساب',
+  alertNotify: 'تفعيل إشعارات المتصفح',
   note: `* الشراء: سعر شراء الجرام × الوزن + المصنعية، ثم ضريبة ${vatPct}% على إجمالي الفاتورة (للمشغولات). السبائك الاستثمارية بنقاء 99% فأكثر معفاة. البيع: سعر بيع الجرام × الوزن فقط، بدون مصنعية أو ضريبة.`,
 };
 const labels = JSON.stringify({
   tax: T.tax, taxSell: T.taxSell, total: T.total, totalSell: T.totalSell, makingAvg: T.makingAvg, makingSell: T.makingSell,
+  lang, cur: T.cur, buy: T.buy, sell: T.sell, gold: T.gold, makingTotal: T.makingTotal,
+  shareTitle: lang === 'en' ? 'Gold price quote (Saudi Arabia)' : 'عرض سعر ذهب (السعودية)',
+  alertSaved: lang === 'en' ? 'Alert saved on this device. No message will be sent; open this page to check.' : 'حُفظ التنبيه على هذا الجهاز. لن تُرسل رسالة؛ افتح هذه الصفحة للتحقق.',
+  alertHit: lang === 'en' ? 'Your 21K target has been reached.' : 'بلغ عيار 21 السعر المستهدف.',
+  alertNone: lang === 'en' ? 'No alert saved on this device.' : 'لا يوجد تنبيه محفوظ على هذا الجهاز.',
+  alertBad: lang === 'en' ? 'Enter a target price above zero.' : 'أدخل سعراً مستهدفاً أكبر من صفر.',
+  alertNow: lang === 'en' ? '21K now' : 'عيار 21 الآن',
+  alertTargetWord: lang === 'en' ? 'target' : 'الهدف',
+  alertAboveWord: lang === 'en' ? 'at or above' : 'عند الهدف أو أعلى',
+  alertBelowWord: lang === 'en' ? 'at or below' : 'عند الهدف أو أدنى',
+  notifyOn: lang === 'en' ? 'Browser notifications are on. They can only appear while your browser allows this site; the on-page notice above is the reliable check.' : 'إشعارات المتصفح مفعّلة. قد تظهر فقط ما دام متصفحك يسمح لهذا الموقع؛ الإشعار في الصفحة أعلاه هو التحقق الموثوق.',
+  notifyOff: lang === 'en' ? 'Notifications are not enabled. The on-page notice still works when you open this page.' : 'الإشعارات غير مفعّلة. يظل إشعار الصفحة يعمل عند فتحها.',
 });
 // Every control: 16px text (no iOS focus zoom) and a 48px tap height.
 const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md transition-colors aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40';
@@ -116,6 +140,40 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
   </div>
 
   <p class="text-xs text-muted leading-relaxed mt-3 text-start">{T.note}</p>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    <a id="calc-share-wa" href="https://wa.me/?text=" target="_blank" rel="noopener"
+      class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md bg-[#128C4B] text-white text-sm font-semibold hover:bg-[#0E733D] transition-colors">{T.shareWa}</a>
+  </div>
+
+  <!-- Round 12: 21K alert, client-side only (localStorage). No backend, no messages sent. -->
+  <div class="mt-6 border-t border-line pt-5" data-rate-alert>
+    <h3 class="text-base font-bold text-ink">{T.alertH}</h3>
+    <p class="text-xs text-muted leading-relaxed mt-1">{T.alertIntro}</p>
+    <p id="alert-hit" hidden class="mt-3 rounded-md border border-accent/40 bg-accent-soft px-3 py-2.5 text-sm font-semibold text-ink tabular-nums" role="status"></p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+      <div>
+        <label for="alert-target" class="block text-xs font-medium text-muted mb-1.5">{T.alertTarget}</label>
+        <input type="number" id="alert-target" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"
+          class="w-full min-h-[48px] bg-surface border border-gray-300 rounded-md px-3 py-2.5 text-base text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
+      </div>
+      <div>
+        <label for="alert-dir" class="block text-xs font-medium text-muted mb-1.5">{T.alertDir}</label>
+        <select id="alert-dir" class="w-full min-h-[48px] bg-surface border border-gray-300 rounded-md px-3 py-2.5 text-base text-ink tabular-nums focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+          <option value="above">{T.alertAbove}</option>
+          <option value="below">{T.alertBelow}</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button type="button" id="alert-save" class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md bg-accent text-white text-sm font-semibold hover:bg-accent-dark transition-colors">{T.alertSave}</button>
+      <a id="alert-wa" href="https://wa.me/?text=" target="_blank" rel="noopener"
+        class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md border border-line bg-surface text-sm font-semibold text-ink hover:border-gray-300 transition-colors">{T.alertWa}</a>
+      <button type="button" id="alert-notify" class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md border border-line bg-surface text-sm font-semibold text-ink hover:border-gray-300 transition-colors">{T.alertNotify}</button>
+      <button type="button" id="alert-clear" class="inline-flex items-center justify-center min-h-[48px] px-4 rounded-md text-sm font-semibold text-muted hover:text-ink transition-colors">{T.alertClear}</button>
+    </div>
+    <p id="alert-status" class="mt-2 min-h-[1.25rem] text-xs text-muted tabular-nums" aria-live="polite"></p>
+  </div>
 </section>
 
 <script>
@@ -149,7 +207,98 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
       out('res-making-val', formatAmount(r.making));
       out('res-tax-val', formatAmount(r.vat));
       out('res-total-val', formatAmount(r.total));
+      // WhatsApp quote: exactly the figures on screen, nothing recomputed.
+      const share = document.getElementById('calc-share-wa') as HTMLAnchorElement | null;
+      if (share) {
+        const karat = $('calc-karat')?.value ?? '21';
+        const weight = parseFloat($('calc-weight')?.value ?? '') || 0;
+        const lines = [
+          L.shareTitle,
+          `${mode === 'sell' ? L.sell : L.buy} · ${karat}K · ${weight} g`,
+          `${L.gold}: ${formatAmount(r.gold)} ${L.cur}`,
+        ];
+        if (mode === 'buy') {
+          lines.push(`${L.makingTotal}: ${formatAmount(r.making)} ${L.cur}`);
+          lines.push(`${L.tax}: ${formatAmount(r.vat)} ${L.cur}`);
+        }
+        lines.push(`${mode === 'sell' ? L.totalSell : L.total}: ${formatAmount(r.total)} ${L.cur}`);
+        lines.push(L.lang === 'en' ? 'https://saudigoldrates.com/en/' : 'https://saudigoldrates.com/');
+        share.href = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+      }
+      checkAlert();
     };
+
+    // --- 21K rate alert: localStorage only, no backend, no messages sent. ---
+    const ALERT_KEY = 'sgr-21k-alert';
+    const alertStatus = (t: string) => out('alert-status', t);
+    const readAlert = (): { target: number; dir: string } | null => {
+      try {
+        const a = JSON.parse(localStorage.getItem(ALERT_KEY) || 'null');
+        return a && a.target > 0 && (a.dir === 'above' || a.dir === 'below') ? a : null;
+      } catch { return null; }
+    };
+    const alertText = (a: { target: number; dir: string }) => {
+      const now21 = rates?.['21']?.buy;
+      return `${L.alertNow}: ${now21 ? formatAmount(now21) : '—'} ${L.cur}/g · ${L.alertTargetWord}: ${formatAmount(a.target)} ${L.cur}/g (${a.dir === 'above' ? L.alertAboveWord : L.alertBelowWord})`;
+    };
+    const paintAlertWa = () => {
+      const wa = document.getElementById('alert-wa') as HTMLAnchorElement | null;
+      const a = readAlert();
+      const target = parseFloat($('alert-target')?.value ?? '') || a?.target || 0;
+      const dir = ($('alert-dir') as unknown as HTMLSelectElement | null)?.value || a?.dir || 'above';
+      if (wa && target > 0) {
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(
+          `21K gold alert\n${alertText({ target, dir })}\n` + (L.lang === 'en' ? 'https://saudigoldrates.com/en/' : 'https://saudigoldrates.com/'));
+      }
+    };
+    let notifiedFor = '';
+    function checkAlert() {
+      const hit = document.getElementById('alert-hit');
+      const a = readAlert();
+      paintAlertWa();
+      if (!a || !hit) { if (hit) hit.hidden = true; return; }
+      const now21 = rates?.['21']?.buy;
+      if (!now21) { hit.hidden = true; return; }
+      const reached = a.dir === 'above' ? now21 >= a.target : now21 <= a.target;
+      hit.hidden = !reached;
+      if (reached) {
+        hit.textContent = `${L.alertHit} ${alertText(a)}`;
+        const stamp = `${a.target}|${a.dir}|${new Date().toDateString()}`;
+        if (notifiedFor !== stamp && 'Notification' in window && Notification.permission === 'granted') {
+          notifiedFor = stamp;
+          try { new Notification('21K gold', { body: hit.textContent }); } catch { /* on-page notice stands */ }
+        }
+      }
+    }
+    const saved = readAlert();
+    if (saved) {
+      const t = $('alert-target'); if (t) t.value = String(saved.target);
+      const d = $('alert-dir') as unknown as HTMLSelectElement | null; if (d) d.value = saved.dir;
+      alertStatus(`${L.alertSaved} ${alertText(saved)}`);
+    } else {
+      alertStatus(L.alertNone);
+    }
+    $('alert-save')?.addEventListener('click', () => {
+      const target = parseFloat($('alert-target')?.value ?? '') || 0;
+      const dir = ($('alert-dir') as unknown as HTMLSelectElement | null)?.value || 'above';
+      if (!(target > 0)) { alertStatus(L.alertBad); return; }
+      try { localStorage.setItem(ALERT_KEY, JSON.stringify({ target, dir })); } catch { /* status below still honest */ }
+      alertStatus(`${L.alertSaved} ${alertText({ target, dir })}`);
+      checkAlert();
+    });
+    $('alert-clear')?.addEventListener('click', () => {
+      try { localStorage.removeItem(ALERT_KEY); } catch { /* ignore */ }
+      const t = $('alert-target'); if (t) t.value = '';
+      alertStatus(L.alertNone);
+      checkAlert();
+    });
+    $('alert-notify')?.addEventListener('click', async () => {
+      if (!('Notification' in window)) { alertStatus(L.notifyOff); return; }
+      const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      alertStatus(perm === 'granted' ? L.notifyOn : L.notifyOff);
+      checkAlert();
+    });
+    ['alert-target', 'alert-dir'].forEach((id) => $(id)?.addEventListener('input', paintAlertWa));
 
     const setMode = (m: 'buy' | 'sell') => {
       mode = m;

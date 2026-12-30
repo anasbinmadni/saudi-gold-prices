@@ -39,6 +39,10 @@
   Cache-Control: public, max-age=0, must-revalidate
 /en/bullion/
   Cache-Control: public, max-age=0, must-revalidate
+/en/methodology/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/zakat/
+  Cache-Control: public, max-age=0, must-revalidate
 # City pages (AR /gold-price-in-<city>/ and EN /en/gold-price-in-<city>/, src/lib/cities.js).
 /gold-price-in-*
   Cache-Control: public, max-age=0, must-revalidate

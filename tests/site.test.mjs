@@ -138,14 +138,16 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
   assert.match(enDesktop, /enCity\('riyadh'\)/);
   assert.match(enDesktop, /\/en\/#calculator/);
   const enDrawer = h.slice(h.indexOf('drawerLinks: ['), h.indexOf('arGroup: {'));
-  assert.doesNotMatch(enDrawer, /karat|'\/bullion\/'|used-gold|zakat/, 'English drawer section is English-only');
+  assert.doesNotMatch(enDrawer, /karat|'\/bullion\/'|used-gold|'\/zakat-calculator\/'/, 'English drawer section is English-only');
+  assert.match(enDrawer, /'\/en\/zakat\/'/, 'EN drawer zakat -> English zakat page');
   assert.match(enDrawer, /'\/en\/bullion\/'/);
   assert.match(h, /heading: 'Arabic pages', headingAr: 'الصفحات العربية'/);
   assert.match(h, /href=\{l\.href\} hreflang="ar"[^>]*><LangBadge/);
 
   const f = read('src/components/SiteFooter.astro');
   const enCol1 = f.slice(f.indexOf("col1: 'Gold prices in English'"), f.indexOf("col2: 'Arabic pages'"));
-  assert.doesNotMatch(enCol1, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|zakat|ar: true/);
+  assert.doesNotMatch(enCol1, /21-karat|22-karat|18-karat|'\/bullion\/'|used-gold|'\/zakat-calculator\/'|ar: true/);
+  assert.match(enCol1, /'\/en\/zakat\/'/, 'EN footer zakat -> English zakat page');
   assert.match(enCol1, /'\/en\/bullion\/'/, 'EN footer bullion -> English bullion page');
   assert.match(f, /col2: 'Arabic pages', col2Ar: 'الصفحات العربية'/);
   for (const href of ['/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/']) {
@@ -171,7 +173,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -326,7 +328,7 @@ test('tap targets: no 44px leftovers; inline sentence links get the 48px tap-inl
   }
   const css = read('src/layouts/Layout.astro');
   assert.match(css, /a\.tap-inline \{ padding-block: calc\(24px - 0\.5em\); \}/);
-  assert.match(read('src/components/SourceLine.astro'), /class="tap-inline [^"]*"\>\{isEn \? <LangBadge text="Calculation method"/);
+  assert.match(read('src/components/SourceLine.astro'), /href=\{isEn \? '\/en\/methodology\/' : '\/about\/'\} class="tap-inline [^"]*">\{isEn \? 'Calculation method'/, 'EN calculation method -> EN methodology, no AR badge');
   for (const city of ['riyadh', 'jeddah', 'dammam']) {
     assert.match(read('src/pages/en/index.astro'), new RegExp(`href="/en/gold-price-in-${city}/" class="tap-inline `));
   }
@@ -444,4 +446,42 @@ test('round-11: SAR/g chart pills, USD toggle, jump links, no mobile ticker, met
   const city = read('src/components/CityPage.astro');
   assert.match(city, /<h3[^>]*>.*\{T\.sameH\}/, 'same-price H3');
   assert.doesNotMatch(city, /<h2[^>]*>.*\{T\.sameH\}/, 'same-price not H2');
+});
+
+test('round-12: history table, WhatsApp quote + honest alert, ad slots, EN zakat, methodology', () => {
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /data-history/, 'history block below chart');
+  assert.match(chart, /data-hist-body/, 'historical HTML table body');
+  assert.match(chart, /data-hist-summary/, 'period high/low summary');
+  assert.match(chart, /renderHistory\(pts, unit, kLabel\)/, 'table follows selected karat/range points');
+  assert.match(chart, /Period high/, 'period high label');
+  const calc = read('src/components/GoldCalculator.astro');
+  assert.match(calc, /id="calc-share-wa" href="https:\/\/wa\.me\/\?text=/, 'WhatsApp quote anchor');
+  assert.match(calc, /encodeURIComponent\(lines\.join/, 'quote text encoded');
+  assert.match(calc, /data-rate-alert/, '21K alert block');
+  assert.match(calc, /localStorage\.setItem\(ALERT_KEY/, 'alert stored on device only');
+  assert.match(calc, /no message is sent/, 'honest alert limits EN');
+  assert.match(calc, /id="alert-wa" href="https:\/\/wa\.me\/\?text=/, 'WhatsApp self-send');
+  assert.doesNotMatch(calc, /fetch\([^)]*alert/i, 'no fake alert backend');
+  const ad = read('src/components/AdBanner.astro');
+  assert.match(ad, /h-\[90px\]/, 'horizontal slot fixed 90px reserved');
+  assert.match(ad, /h-\[600px\]/, 'vertical slot fixed 600px reserved');
+  assert.doesNotMatch(ad, /hidden/, 'ad slot no longer zero-size hidden');
+  for (const p of ['src/pages/index.astro', 'src/pages/en/index.astro', 'src/components/CityPage.astro']) {
+    const src = read(p);
+    assert.ok(src.indexOf('<GoldRatesTable') < src.indexOf('<AdBanner', src.indexOf('<GoldRatesTable')), `${p} post-table ad slot`);
+  }
+  const zakat = read('src/pages/en/zakat.astro');
+  assert.match(zakat, /lang="en"/);
+  assert.ok(zakat.match(/title="([^"]+)"/)[1].length <= 55, 'en zakat title <=55');
+  assert.ok(zakat.match(/description="([^"]+)"/)[1].length <= 140, 'en zakat meta <=140');
+  assert.match(zakat, /<Price k="24K\.gram_buy" m=\{NISAB\} \/> SAR/, 'live SAR nisab inline');
+  assert.match(zakat, /assessZakat/, 'same zakat logic as Arabic');
+  assert.match(read('src/pages/en/index.astro'), /href="\/en\/zakat\/" class="tap-inline[^>]*>Work out zakat/, 'EN home zakat link English');
+  assert.match(read('src/components/CityPage.astro'), /'\/en\/zakat\/', text: 'Zakat', en: true/, 'city EN zakat pill');
+  const meth = read('src/pages/en/methodology.astro');
+  assert.match(meth, /24\/24/, '24/24 formula clarified');
+  assert.match(meth, /does not multiply by 0\.999/, '99.9% label vs formula');
+  assert.match(meth, /stale or unavailable/, 'API staleness fallback section');
+  assert.match(meth, /does not invent a price/, 'fallback never invented');
 });

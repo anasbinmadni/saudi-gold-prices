@@ -14,14 +14,18 @@ const T = isEn
       note1: 'Daily recorded gram buy prices in Saudi riyals (SAR/g), before making charge and VAT. Spot price and the',
       link: 'rates table above', note2: ` use the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
       sumSpot: 'Spot now: US$', sumOz: ' per troy ounce · 24K: ', sum21: ' SAR/g · 21K: ', sumEnd: ' SAR/g (buy).',
-      now: 'Now', building: 'The daily chart is building from recorded prices; the current price is shown above.',
+      now: 'Now', today: 'Today (live)', building: 'The daily chart is building from recorded prices; the current price is shown above.',
+      histH: 'Daily gold prices (SAR per gram)', histDate: 'Date', histPrice: 'Buy price (SAR/g)',
+      histHigh: 'Period high', histLow: 'Period low', histEmpty: 'Daily records are building; recorded days will appear here. No day is estimated.',
       chartAria: 'Line chart of the daily gold gram price in Saudi riyals' }
   : { h: 'الرسم البياني لسعر الذهب (ريال/جرام)', karatAria: 'عيار الرسم البياني', rangeAria: 'مدة الرسم البياني',
       karat: (k: number) => `عيار ${k}`, range: (d: number) => `${d} يوم`,
       note1: 'أسعار شراء الجرام اليومية المسجلة بالريال السعودي (ر.س/جرام)، قبل المصنعية والضريبة. السعر الفوري و',
       link: 'جدول الأسعار أعلاه', note2: ` بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
       sumSpot: 'السعر الفوري الآن: ', sumOz: ' دولار للأونصة · عيار 24: ', sum21: ' ر.س/جرام · عيار 21: ', sumEnd: ' ر.س/جرام (شراء).',
-      now: 'الآن', building: 'يُبنى الرسم اليومي من الأسعار المسجلة؛ السعر الحالي موضح أعلاه.',
+      now: 'الآن', today: 'اليوم (مباشر)', building: 'يُبنى الرسم اليومي من الأسعار المسجلة؛ السعر الحالي موضح أعلاه.',
+      histH: 'أسعار الذهب اليومية (ريال/جرام)', histDate: 'التاريخ', histPrice: 'سعر الشراء (ر.س/جرام)',
+      histHigh: 'أعلى سعر في الفترة', histLow: 'أدنى سعر في الفترة', histEmpty: 'السجل اليومي قيد البناء؛ ستظهر الأيام المسجلة هنا. لا يُقدَّر أي يوم.',
       chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي' };
 const karats = [21, 24, 22, 18];
 const ranges = [7, 30, 90];
@@ -58,6 +62,26 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     <svg data-chart-svg class="absolute inset-0 w-full h-full" viewBox="0 0 720 320" preserveAspectRatio="none" dir="ltr" role="img" aria-label={T.chartAria}></svg>
     <p data-chart-status class="absolute inset-x-4 bottom-3 text-xs text-muted tabular-nums"></p>
   </div>
+  <!-- Round 12: historical table + period high/low, same stored daily records +
+       today's live point as the chart (selected karat/range). JS-filled; gaps absent. -->
+  <div class="border-t border-gray-200 px-4 py-3" data-history
+    data-hist-high={T.histHigh} data-hist-low={T.histLow} data-hist-today={T.today} data-hist-empty={T.histEmpty}>
+    <h3 class="text-sm md:text-base font-bold text-ink" data-hist-heading>{T.histH}</h3>
+    <p class="mt-1 min-h-[1.5rem] text-xs md:text-sm text-muted tabular-nums" data-hist-summary aria-live="polite"></p>
+    <div class="mt-2 max-h-[320px] overflow-y-auto rounded-md border border-line">
+      <table class="w-full border-collapse text-sm">
+        <caption class="sr-only">{T.histH}</caption>
+        <thead>
+          <tr class="bg-gray-50 text-muted text-xs font-semibold border-b border-gray-200">
+            <th scope="col" class="py-2.5 px-3 text-start">{T.histDate}</th>
+            <th scope="col" class="py-2.5 px-3 text-end">{T.histPrice}</th>
+          </tr>
+        </thead>
+        <tbody data-hist-body class="divide-y divide-gray-100"></tbody>
+      </table>
+      <p class="px-3 py-3 text-xs text-muted" data-hist-empty>{T.histEmpty}</p>
+    </div>
+  </div>
 </section>
 <script is:inline>
   (function () {
@@ -89,6 +113,27 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       return Number.isFinite(n) && n > 0 ? n : null;
     }
     function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    var histBox = document.querySelector('[data-history]');
+    function renderHistory(pts, unit, kLabel) {
+      if (!histBox) return;
+      var body = histBox.querySelector('[data-hist-body]');
+      var summary = histBox.querySelector('[data-hist-summary]');
+      var empty = histBox.querySelector('[data-hist-empty]');
+      var heading = histBox.querySelector('[data-hist-heading]');
+      heading.textContent = (lang === 'en' ? 'Daily ' + kLabel + ' gold prices, last ' + range + ' days (SAR/g)'
+        : 'أسعار الذهب اليومية ' + kLabel + '، آخر ' + range + ' يوم (ر.س/جرام)');
+      if (!pts.length) { body.innerHTML = ''; summary.textContent = ''; empty.hidden = false; return; }
+      empty.hidden = true;
+      var hi = pts[0], lo = pts[0];
+      pts.forEach(function (p) { if (p.v > hi.v) hi = p; if (p.v < lo.v) lo = p; });
+      var label = function (p) { return p.now ? histBox.getAttribute('data-hist-today') : p.date; };
+      summary.textContent = histBox.getAttribute('data-hist-high') + ': ' + fmt(hi.v) + ' ' + unit + ' (' + label(hi) + ') · '
+        + histBox.getAttribute('data-hist-low') + ': ' + fmt(lo.v) + ' ' + unit + ' (' + label(lo) + ')';
+      body.innerHTML = pts.slice().reverse().map(function (p) {
+        return '<tr' + (p.now ? ' class="bg-accent-soft font-semibold"' : '') + '><th scope="row" class="py-2.5 px-3 text-start font-medium text-ink tabular-nums">'
+          + label(p) + (p.now ? ' · ' + p.date : '') + '</th><td class="py-2.5 px-3 text-end text-ink tabular-nums" dir="ltr">' + fmt(p.v) + '</td></tr>';
+      }).join('');
+    }
     function plot() {
       if (!history) return;
       var cutoff = Date.now() - range * 86400000;
@@ -103,6 +148,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       if (cur !== null && (!pts.length || pts[pts.length - 1].date !== todayKey)) pts.push({ date: todayKey, v: cur, now: true });
       var unit = lang === 'en' ? 'SAR/g' : 'ر.س/جرام';
       var kLabel = lang === 'en' ? karat + 'K' : 'عيار ' + karat;
+      renderHistory(pts, unit, kLabel);
       if (pts.length < 2) {
         svg.innerHTML = '';
         status.textContent = kLabel + (cur !== null ? ': ' + fmt(cur) + ' ' + unit + ' · ' : ' · ') + box.getAttribute('data-chart-building');
