@@ -33,3 +33,9 @@ const entries = sizes.map((size, i) => {
 });
 writeFileSync(new URL('../public/favicon.ico', import.meta.url), Buffer.concat([header, ...entries, ...images]));
 console.log('icons generated: favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png');
+
+// OG share image: rasterise the SVG source design to the 1200x630 PNG that
+// og:image / twitter:image point to, so no binary needs to be committed.
+const ogSvg = readFileSync(new URL('../public/og-image.svg', import.meta.url));
+await sharp(ogSvg).png().toFile(new URL('../public/og-image.png', import.meta.url).pathname);
+console.log('og image generated: og-image.png (1200x630)');

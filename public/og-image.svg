@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source design for /og-image.png (1200x630). Rasterise to PNG before deploy; og:image
+       points to the PNG, not this SVG. Palette = tailwind.config.cjs (canvas, ink, muted,
+       line, accent). Fonts: IBM Plex Sans Arabic / IBM Plex Sans (install before rasterising). -->
+  <rect width="1200" height="630" fill="#FAFAF9"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B45309"/>
+  <rect x="0" y="616" width="1200" height="14" fill="#B45309"/>
+
+  <!-- Gold bars mark (favicon shapes, scaled x6) -->
+  <g transform="translate(100 48) scale(4)">
+    <path d="M10.5 8h11l3.5 7h-18z" fill="#D97706"/>
+    <path d="M7 15h18l4 9H3z" fill="#B45309"/>
+    <path d="M7 15h18l-1 2H8z" fill="#92400E"/>
+  </g>
+
+  <!-- Arabic headline (RTL, right-aligned) -->
+  <text x="1100" y="250" direction="rtl" text-anchor="start" fill="#1C1917"
+        font-family="'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif"
+        font-size="68" font-weight="700">أسعار الذهب اليوم في السعودية</text>
+
+  <text x="1100" y="335" direction="rtl" text-anchor="start" fill="#B45309"
+        font-family="'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif"
+        font-size="40" font-weight="600">مباشر بالريال · بيع وشراء · عيار 24 و22 و21 و18</text>
+
+  <line x1="100" y1="400" x2="1100" y2="400" stroke="#E7E5E4" stroke-width="2"/>
+
+  <!-- English subline (LTR) -->
+  <text x="100" y="475" fill="#57534E"
+        font-family="'IBM Plex Sans', 'Noto Sans', 'Segoe UI', sans-serif"
+        font-size="36" font-weight="500">Gold Rate in Saudi Arabia Today · 24K, 22K, 21K in SAR</text>
+
+  <text x="100" y="545" fill="#1C1917"
+        font-family="'IBM Plex Sans', 'Noto Sans', 'Segoe UI', sans-serif"
+        font-size="30" font-weight="700">saudigoldrates.com</text>
+</svg>
