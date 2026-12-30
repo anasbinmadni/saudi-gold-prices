@@ -1,7 +1,8 @@
 ---
-// Price freshness line (one line). In the static HTML it shows the real time of the
-// build-time price snapshot (never the reader's clock). live-prices.js replaces it with
-// the time of the browser's own fetch, or reveals the status note if that fetch fails.
+// Price freshness line, rendered inside the page title row (PageTitle.astro), next to
+// the H1 — not a separate stacked layer. In the static HTML it shows the real time of
+// the build-time price snapshot (never the reader's clock). live-prices.js replaces it
+// with the time of the browser's own fetch, or reveals the status note if that fetch fails.
 // Hooks: time[data-gold-time], [data-gold-status] (also rewritten by the edge middleware).
 import { getSnapshot } from '../lib/snapshot.js';
 import { formatRiyadh } from '../lib/prices.js';
@@ -20,18 +21,16 @@ const text = Astro.props.text ?? T.text;
 const snap = await getSnapshot();
 ---
 
-<div class="mb-3">
-  <p class="flex items-center gap-x-1.5 text-xs sm:text-sm text-muted whitespace-nowrap overflow-hidden min-h-[1.25rem]">
-    <Icon name="clock" size={16} class="shrink-0 text-accent" />
-    <span class="truncate min-w-0">{text}</span>
-    {snap ? (
-      <time data-gold-time datetime={snap.fetchedAt.toISOString()} class="shrink-0 font-semibold text-ink tabular-nums">{formatRiyadh(snap.fetchedAt, lang)}</time>
-    ) : (
-      <time data-gold-time class="shrink-0 font-semibold text-ink tabular-nums">—</time>
-    )}
-    <span class="shrink-0">{T.zone}</span>
-  </p>
-  <p data-gold-status hidden={snap ? true : undefined} class="text-xs text-muted mt-1">
-    {snap ? '' : T.loading}
-  </p>
-</div>
+<p class="flex items-center gap-x-1.5 text-xs sm:text-sm text-muted whitespace-nowrap overflow-hidden min-h-[1.25rem] max-w-full">
+  <Icon name="clock" size={16} class="shrink-0 text-accent" />
+  <span class="truncate min-w-0">{text}</span>
+  {snap ? (
+    <time data-gold-time datetime={snap.fetchedAt.toISOString()} class="shrink-0 font-semibold text-ink">{formatRiyadh(snap.fetchedAt, lang)}</time>
+  ) : (
+    <time data-gold-time class="shrink-0 font-semibold text-ink"></time>
+  )}
+  <span class="shrink-0">{T.zone}</span>
+</p>
+<p data-gold-status hidden={snap ? true : undefined} class="basis-full text-xs text-muted">
+  {snap ? '' : T.loading}
+</p>

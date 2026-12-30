@@ -5,23 +5,22 @@ import Icon from '../../components/Icon.astro';
 // (functions/_middleware.js) -> browser refresh (live-prices.js), all via the
 // data-p / data-gold-* / data-chg-* hooks. No price on this page is typed by hand.
 // Same journey as the Arabic home: hero -> rates table -> calculator -> about these
-// prices -> daily change -> bullion -> answers -> the rest. Shared components, English
+// prices -> daily change -> bullion -> cities -> chart -> the rest. Shared components, English
 // labels (lang="en").
 import Layout from '../../layouts/Layout.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageTitle from '../../components/PageTitle.astro';
 import GoldCalculator from '../../components/GoldCalculator.astro';
 import GoldRatesTable from '../../components/GoldRatesTable.astro';
 import ChangeBlock from '../../components/ChangeBlock.astro';
 import BullionPoundsTable from '../../components/BullionPoundsTable.astro';
-import AnswerBlocks from '../../components/AnswerBlocks.astro';
 import InstantAnswer from '../../components/InstantAnswer.astro';
 import SourceLine from '../../components/SourceLine.astro';
 import LangBadge from '../../components/LangBadge.astro';
 import StickyPriceBar from '../../components/StickyPriceBar.astro';
 import HeroPrices from '../../components/HeroPrices.astro';
-import LiveTimeBadge from '../../components/LiveTimeBadge.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import CityLinks from '../../components/CityLinks.astro';
+import GoldChart from '../../components/GoldChart.astro';
 import {
   MAKING_RANGE_EN, PRICE_REFRESH_MIN, VAT_RATE, METHOD_EN, MARGIN_EN,
 } from '../../lib/siteFacts.js';
@@ -30,7 +29,7 @@ import { NISAB_PURE_G, nisabGramsText } from '../../lib/zakat.js';
 const vatPct = Math.round(VAT_RATE * 100);
 
 const TITLE = 'Gold Rate in Saudi Arabia Today | 24K, 22K, 21K in SAR';
-const DESCRIPTION = `Gold Rate in Saudi Arabia Today: 24K, 22K, 21K and 18K price per gram in SAR, buy and sell, with gold and zakat calculators, updated every ${PRICE_REFRESH_MIN} minutes.`;
+const DESCRIPTION = `Gold Rate in Saudi Arabia Today: 24K, 22K, 21K and 18K per gram in SAR, buy and sell, gold and zakat calculators, updated every ${PRICE_REFRESH_MIN} minutes.`;
 const CRUMB = 'Gold Rate in Saudi Arabia Today';
 
 // English FAQ (written for this page, not a translation of the Arabic FAQ).
@@ -77,16 +76,10 @@ const links = [
   pricesInHtml
   speakable
 >
-  <Breadcrumb currentPage={CRUMB} lang="en" />
-
-  <div class="max-w-content mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-line pb-5 mb-6">
 
-      <h1 class="text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-2">
-        Gold Rate in Saudi Arabia Today: Price per Gram in SAR
-      </h1>
-
-      <LiveTimeBadge lang="en" />
+      <PageTitle lang="en">Gold Rate in Saudi Arabia Today: Price per Gram in SAR</PageTitle>
 
       <HeroPrices lang="en" />
 
@@ -118,22 +111,23 @@ const links = [
 
         <BullionPoundsTable lang="en" />
 
-        <AnswerBlocks lang="en" />
-
         <AdBanner />
 
         <!-- Cities -->
         <section class="bg-surface rounded-lg border border-line p-6 md:p-8 max-w-4xl mx-auto w-full">
           <h2 class="text-lg md:text-xl font-bold text-ink mb-4">Gold rate in Riyadh, Jeddah, Dammam, Makkah and Madinah</h2>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
-            The raw gold rate is the same in every Saudi city, because it comes from the international ounce price and the fixed riyal-dollar rate. What changes from one gold souq or shop to the next is the making charge and how the piece is priced, so the table above works as a reference for the gold rate in Riyadh today and the gold rate in Jeddah today alike.
+            The raw gold rate is the same in every Saudi city, because it comes from the international ounce price and the fixed riyal-dollar rate. What changes from one gold souk or shop to the next is the making charge and how the piece is priced, so the table above works as a reference for the gold rate in Riyadh today and the gold rate in Jeddah today alike.
           </p>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed">
-            Before you buy, compare the shop's price per gram with the KSA gold rate today on this page and ask for the making charge per gram separately. Each city page below covers that city's gold souqs and how to compare making charges there.
+            Before you buy, compare the shop's price per gram with the KSA gold rate today on this page and ask for the making charge per gram separately. Each city page below covers that city's gold souks and how to compare making charges there.
           </p>
         </section>
 
         <CityLinks lang="en" />
+
+        <!-- TradingView XAU/USD chart (shared with the Arabic homepage and city pages) -->
+        <GoldChart lang="en" />
 
         <!-- How the total is worked out -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
@@ -144,7 +138,7 @@ const links = [
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               The total for new jewellery is:
               <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">Total = [(weight × gram price) + (weight × making charge)] + {vatPct}% VAT on the total</strong>
-              Investment bars of 99% purity are <span class="font-semibold text-ink">zero-rated</span> for VAT. See <a href="/bullion/" class="font-semibold text-accent hover:underline"><LangBadge text="gold bar and gold pound prices" /></a>.
+              VAT on bars and pounds is noted under the <a href="#bullion-heading" class="font-semibold text-accent hover:underline">bullion table</a>; see also <a href="/bullion/" class="font-semibold text-accent hover:underline"><LangBadge text="gold bar and gold pound prices" /></a>.
             </p>
           </article>
 

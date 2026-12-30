@@ -18,7 +18,7 @@ export const CITIES = [
     name: { ar: 'الرياض', en: 'Riyadh' },
     ar: {
       title: 'سعر الذهب اليوم في الرياض | عيار 21 و24 بالريال',
-      description: 'سعر الذهب اليوم في الرياض بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في الرياض مثل سوق طيبة والثميري والبطحاء ونصائح المصنعية.',
+      description: 'سعر الذهب اليوم في الرياض بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في الرياض مثل سوق طيبة والثميري والبطحاء.',
       crumb: 'سعر الذهب في الرياض',
       intro: 'الرياض أوسع أسواق الذهب في المملكة من حيث التنوّع: من محلات الأسواق الشعبية القديمة في وسط المدينة إلى معارض العلامات التجارية في العليا والتحلية وفروع المجمعات التجارية. هذا التنوّع يعني خيارات كثيرة لشبكة العروس والأطقم الكاملة، لكنه يعني أيضاً أن الفرق في المصنعية بين محل وآخر في العاصمة قد يكون واسعاً للقطعة نفسها تقريباً.',
       character: [
@@ -46,8 +46,8 @@ export const CITIES = [
       linkNote: 'سوق طيبة والثميري والبطحاء ومعارض العليا',
     },
     en: {
-      title: 'Gold Price in Riyadh Today | 21K and 24K per Gram in SAR',
-      description: 'Gold price in Riyadh today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell, plus where to buy gold in Riyadh (Souq Taiba, Al-Thumairi, Al-Batha) and making-charge tips.',
+      title: 'Gold Price in Riyadh Today | 21K, 24K per Gram in SAR',
+      description: 'Gold price in Riyadh today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Taiba, Al-Thumairi, Al-Batha.',
       crumb: 'Gold price in Riyadh',
       intro: 'Riyadh has the widest range of gold sellers in the Kingdom, from the old popular souks in the city centre to branded showrooms on Olaya and Tahlia streets and jewellery chains inside the malls. That range is good news if you are shopping for a bridal set, but it also means the making charge on two similar pieces can differ a lot from one Riyadh shop to the next.',
       character: [
@@ -80,7 +80,7 @@ export const CITIES = [
     name: { ar: 'جدة', en: 'Jeddah' },
     ar: {
       title: 'سعر الذهب اليوم في جدة | عيار 21 و24 بالريال',
-      description: 'سعر الذهب اليوم في جدة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في جدة مثل سوق البلد وسوق العلوي وسوق اليمامة ونصائح المصنعية.',
+      description: 'سعر الذهب اليوم في جدة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في جدة مثل سوق البلد وسوق العلوي وسوق اليمامة.',
       crumb: 'سعر الذهب في جدة',
       intro: 'سوق الذهب في جدة له طابع حجازي واضح: محلات متلاصقة في المنطقة التاريخية تعرض التصاميم التقليدية جنباً إلى جنب مع المعارض الحديثة في المجمعات التجارية. ولأن جدة بوابة الحجاج والمعتمرين القادمين عبر مطار الملك عبدالعزيز الدولي، يجمع السوق بين أهل المدينة والزوار الذين يشترون الذهب قبل سفرهم.',
       character: [
@@ -108,8 +108,8 @@ export const CITIES = [
       linkNote: 'سوق البلد والعلوي واليمامة والصفا',
     },
     en: {
-      title: 'Gold Price in Jeddah Today | 21K and 24K per Gram in SAR',
-      description: 'Gold price in Jeddah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell, plus Jeddah gold markets (Al-Balad, Souq Al-Alawi, Yamama) and making-charge tips.',
+      title: 'Gold Price in Jeddah Today | 21K, 24K per Gram in SAR',
+      description: 'Gold price in Jeddah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Al-Balad, Souq Al-Alawi, Yamama.',
       crumb: 'Gold price in Jeddah',
       intro: "Jeddah's gold trade has a strong Hijazi character: tightly packed shops in the historic district selling traditional designs, alongside modern showrooms in the city's malls. As the gateway for pilgrims who land at King Abdulaziz International Airport, Jeddah serves both residents and visitors buying gold before they travel on or fly home.",
       character: [
@@ -129,7 +129,7 @@ export const CITIES = [
         'If you are a visitor buying before a flight, decide the weight and karat you want in advance, and keep the VAT invoice showing weight, karat and making charge.',
       ],
       faq: [
-        { question: 'Where is the gold souq in Jeddah?', answer: "Jeddah's best-known gold souq is the Al-Balad gold market in historic Jeddah, including Souq Al-Alawi. Other options include the Yamama gold market in Kandara, the gold shops of Al-Safa district, and the jewellery branches in the city's modern malls." },
+        { question: 'Where is the gold souk in Jeddah?', answer: "Jeddah's best-known gold souk is the Al-Balad gold market in historic Jeddah, including Souq Al-Alawi. Other options include the Yamama gold market in Kandara, the gold shops of Al-Safa district, and the jewellery branches in the city's modern malls." },
         { question: 'Is gold cheaper in Al-Balad than in the malls?', answer: 'The raw gold price is the same in both. The difference is the making charge and the shop margin: Al-Balad shops are packed together and compete directly, which makes comparing and negotiating the making charge easier, while mall showrooms usually add brand and location value. Compare the same piece at the same weight before deciding.' },
         { question: 'Do traditional Hijazi designs lose value when resold?', answer: 'When you sell, a shop pays for the net gold weight at that day\'s selling price and does not pay for the making charge or the design. Handcrafted pieces with a high making charge are therefore better bought to wear or give than as savings.' },
         { question: 'Is the gold price in Jeddah different from Makkah or Riyadh?', answer: 'No. The raw price per gram is the same in every Saudi city because it is tied to the international ounce price and the fixed exchange rate. You can use the prices on this page as a reference for any shop in Jeddah or elsewhere.' },
@@ -142,7 +142,7 @@ export const CITIES = [
     name: { ar: 'الدمام', en: 'Dammam' },
     ar: {
       title: 'سعر الذهب اليوم في الدمام | عيار 21 و22 و24 بالريال',
-      description: 'سعر الذهب اليوم في الدمام بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في الدمام مثل سوق الحب والحياة بلازا ونصائح شراء عيار 22.',
+      description: 'سعر الذهب اليوم في الدمام بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في الدمام مثل سوق الحب والحياة بلازا.',
       crumb: 'سعر الذهب في الدمام',
       intro: 'سوق الذهب في الدمام والمنطقة الشرقية قريب في ذوقه من أسواق الخليج: يكثر فيه الطلب على المشغولات الخليجية والبحرينية الطابع وعلى عيار 22، إلى جانب عيار 21 المعتاد في المملكة. ويقارن كثير من المشترين في المنطقة بين محلات الدمام ومحلات الخبر وسوق الذهب في الثقبة القريبة قبل الشراء.',
       character: [
@@ -170,9 +170,9 @@ export const CITIES = [
     },
     en: {
       title: 'Gold Price in Dammam Today | 21K, 22K and 24K in SAR',
-      description: 'Gold price in Dammam today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell, plus Dammam gold markets (Souq Al-Hub, Al-Hayat Plaza) and tips for buying 22K gold.',
+      description: 'Gold price in Dammam today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Al-Hub, Al-Hayat Plaza.',
       crumb: 'Gold price in Dammam',
-      intro: "The gold market in Dammam and the Eastern Province leans towards Gulf taste: there is strong demand for Gulf and Bahraini-style jewellery and for 22K gold, alongside the 21K that dominates elsewhere in the Kingdom. Many Eastern Province buyers also compare Dammam's shops with Al-Khobar and the nearby Al-Thuqbah gold souq before they buy.",
+      intro: "The gold market in Dammam and the Eastern Province leans towards Gulf taste: there is strong demand for Gulf and Bahraini-style jewellery and for 22K gold, alongside the 21K that dominates elsewhere in the Kingdom. Many Eastern Province buyers also compare Dammam's shops with Al-Khobar and the nearby Al-Thuqbah gold souk before they buy.",
       character: [
         "Souq Al-Hub is one of Dammam's historic popular markets, where buyers look for practical gold and traditional pieces away from the big showrooms. Al-Hayat Plaza on King Saud Street groups gold shops in one complex, and jewellery chains have branches in the city's modern malls.",
         'The Eastern Province sees clear competition on bars and plain chains, pieces with a relatively low making charge whose price is easy to compare. 22K gold (91.7% pure, hallmarked 916) is common in Gulf-style jewellery, so remember that its price is different from the 21K row in the table.',
@@ -181,7 +181,7 @@ export const CITIES = [
         { name: 'Souq Al-Hub', note: 'A historic popular market in Dammam: practical gold and traditional pieces.' },
         { name: 'Al-Hayat Plaza (King Saud Street)', note: 'Gold and jewellery shops in one complex.' },
         { name: 'Mall branches', note: 'Modern jewellery showrooms inside the malls.' },
-        { name: 'Al-Khobar and Al-Thuqbah gold souq (nearby)', note: 'Often compared by Eastern Province buyers before they buy.' },
+        { name: 'Al-Khobar and Al-Thuqbah gold souk (nearby)', note: 'Often compared by Eastern Province buyers before they buy.' },
       ],
       making: [
         'If you buy a 22K piece, check for the 916 hallmark and that the invoice states 22K, and compare the gram price with the 22K row of the table, not the 21K row.',
@@ -189,7 +189,7 @@ export const CITIES = [
         'Use this page as your single reference when you compare a Dammam shop with one in Al-Khobar or Al-Thuqbah on the same day. The raw gold price will not differ, so any gap you see is making charge or margin.',
       ],
       faq: [
-        { question: 'Where can I buy gold in Dammam?', answer: 'Places to buy gold in Dammam include the historic popular market Souq Al-Hub, Al-Hayat Plaza on King Saud Street, and jewellery branches in the malls. Many buyers also compare with shops in Al-Khobar and the nearby Al-Thuqbah gold souq.' },
+        { question: 'Where can I buy gold in Dammam?', answer: 'Places to buy gold in Dammam include the historic popular market Souq Al-Hub, Al-Hayat Plaza on King Saud Street, and jewellery branches in the malls. Many buyers also compare with shops in Al-Khobar and the nearby Al-Thuqbah gold souk.' },
         { question: 'Why is 22K gold so common in Dammam and the Eastern Province?', answer: 'Eastern Province taste is close to the neighbouring Gulf markets, and 22K (91.7% pure, hallmarked 916) is common in Gulf and Bahraini-style jewellery. Its price is calculated the same way as the other karats: the 24K price multiplied by 22 ÷ 24.' },
         { question: 'Is the gold price in Dammam different from Al-Khobar?', answer: 'No. The raw price per gram is the same in Dammam, Al-Khobar and every other city because it comes from the international ounce price and the fixed exchange rate. Differences between shops come from the making charge and the shop margin.' },
         { question: 'Are gold bars VAT-free in Dammam?', answer: 'Investment gold bars of at least 99% purity, such as 24K bars, are zero-rated for VAT in every Saudi city. Jewellery and 21K gold pounds carry VAT on the full invoice.' },
@@ -203,7 +203,7 @@ export const CITIES = [
     short: { ar: 'مكة', en: 'Makkah' },
     ar: {
       title: 'سعر الذهب اليوم في مكة المكرمة | عيار 21 و24 بالريال',
-      description: 'سعر الذهب اليوم في مكة المكرمة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في مكة مثل العزيزية والعتيبية وشارع المنصور ونصائح شراء الهدايا.',
+      description: 'سعر الذهب اليوم في مكة المكرمة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في مكة مثل العزيزية والعتيبية وشارع المنصور.',
       crumb: 'سعر الذهب في مكة المكرمة',
       intro: 'سوق الذهب في مكة المكرمة يعيش على حركة الحجاج والمعتمرين طوال العام، لا في موسم الحج وحده. يغلب على المشترين هنا طلب الهدايا: قطع خفيفة الوزن، خواتم وأقراط وسلاسل صغيرة، يحملها الزائر إلى أهله. ولهذا يختلف أسلوب الشراء الذكي في مكة عن غيرها من المدن.',
       character: [
@@ -230,8 +230,8 @@ export const CITIES = [
       linkNote: 'العزيزية والعتيبية وشارع المنصور وأبراج البيت',
     },
     en: {
-      title: 'Gold Price in Makkah Today | 21K and 24K per Gram in SAR',
-      description: 'Gold price in Makkah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell, plus Makkah gold markets (Al-Aziziyah, Al-Otaibiya, Al-Mansour Street) and gift-buying tips.',
+      title: 'Gold Price in Makkah Today | 21K, 24K per Gram in SAR',
+      description: 'Gold price in Makkah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Al-Aziziyah, Al-Otaibiya, Al-Mansour Street.',
       crumb: 'Gold price in Makkah',
       intro: "Makkah's gold market runs on pilgrims and Umrah visitors all year round, not only in the Hajj season. Much of the buying here is for gifts: lightweight rings, earrings and small chains that visitors take home to their families. That changes what smart buying looks like in Makkah compared with other cities.",
       character: [
@@ -263,8 +263,8 @@ export const CITIES = [
     name: { ar: 'المدينة المنورة', en: 'Madinah' },
     short: { ar: 'المدينة', en: 'Madinah' },
     ar: {
-      title: 'سعر الذهب اليوم في المدينة المنورة | عيار 21 و24 بالريال',
-      description: 'سعر الذهب اليوم في المدينة المنورة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب في المدينة مثل سوق بلال وسوق قباء والسوق الدولي ونصائح الشراء.',
+      title: 'سعر الذهب اليوم في المدينة المنورة، عيار 21 و24 بالريال',
+      description: 'سعر الذهب اليوم في المدينة المنورة بالريال: جرام عيار 24 و22 و21 و18 و14 بيع وشراء، مع أسواق الذهب مثل سوق بلال وسوق قباء والسوق الدولي.',
       crumb: 'سعر الذهب في المدينة المنورة',
       intro: 'سوق الذهب في المدينة المنورة سوق هدايا للزوار في المقام الأول، إلى جانب أهل المدينة. والخيار فيه واضح بين طرفين: أسواق شعبية تناسب الميزانية المحدودة، ومحلات مركزية قرب المسجد النبوي وفروع في المجمعات التجارية أعلى تكلفة. معرفة هذا الفرق قبل الخروج للتسوق توفّر على المشتري كثيراً.',
       character: [
@@ -292,8 +292,8 @@ export const CITIES = [
       linkNote: 'سوق بلال وقباء والسوق الدولي والمنطقة المركزية',
     },
     en: {
-      title: 'Gold Price in Madinah Today | 21K and 24K per Gram in SAR',
-      description: 'Gold price in Madinah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell, plus Madinah gold markets (Souq Bilal, Souq Quba, Al-Dawli market) and buying tips.',
+      title: 'Gold Price in Madinah Today | 21K, 24K per Gram in SAR',
+      description: 'Gold price in Madinah today in SAR: 24K, 22K, 21K, 18K and 14K per gram, buy and sell. Markets: Souq Bilal, Souq Quba, Al-Dawli market.',
       crumb: 'Gold price in Madinah',
       intro: "Madinah's gold market is above all a gift market for visitors, alongside the city's own residents. The choice is between two ends: popular souks that suit a limited budget, and central shops near the Prophet's Mosque and mall branches that cost more. Knowing that difference before you go shopping can save a buyer a good deal.",
       character: [

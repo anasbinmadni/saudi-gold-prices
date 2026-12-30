@@ -3,8 +3,9 @@
 // Every number is a <Price> cell (data-p hook): build snapshot -> edge rewrite
 // (functions/_middleware.js) -> browser refresh (src/scripts/live-prices.js). No new data path.
 // 21K first at every width (DOM order 21, 24, 22, 18) and highlighted. Its delta vs
-// yesterday uses the ChangeBlock hooks (data-chg-*; same daily endpoint / edge fill);
-// the line height is reserved and shows a muted "—" until real data arrives.
+// yesterday uses the ChangeBlock hooks (data-chg-*; same daily endpoint / edge fill on
+// every CHANGE_PATHS page). The static HTML carries no placeholder text: the line height
+// is reserved and the line stays invisible (.chg-fill) until data-state="ok".
 import Price from './Price.astro';
 
 export interface Props {
@@ -14,8 +15,8 @@ const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
 
 const T = isEn
-  ? { aria: 'Gold price per gram by karat', unit: 'SAR / gram, buy', sell: 'Sell to shop', top: 'Most popular', vs: 'vs yesterday', karat: (k: number) => `${k}K` }
-  : { aria: 'سعر جرام الذهب حسب العيار', unit: 'ر.س / جرام، شراء', sell: 'البيع للمحل', top: 'الأكثر تداولاً', vs: 'عن أمس', karat: (k: number) => `عيار ${k}` };
+  ? { aria: 'Gold price per gram by karat', unit: 'SAR / gram, buy', sell: 'Sell to shop', top: 'Most popular', karat: (k: number) => `${k}K` }
+  : { aria: 'سعر جرام الذهب حسب العيار', unit: 'ر.س / جرام، شراء', sell: 'البيع للمحل', top: 'الأكثر تداولاً', karat: (k: number) => `عيار ${k}` };
 
 const cards = [
   { k: 21, key: '21K', purity: '87.5%', hl: true },
@@ -44,13 +45,13 @@ const cards = [
         </p>
         <p class="mt-1 mb-2 text-xs text-muted">{T.unit}</p>
         {c.hl && (
-          <p data-chg-block data-state="unavailable" class="-mt-1 mb-2 h-4 leading-4 text-xs overflow-hidden whitespace-nowrap">
-            <span data-chg-row="21K.gram_buy" data-dir="none" class="chg-card">
+          <p data-chg-block data-state="none" class="-mt-1 mb-2 h-4 leading-4 text-xs overflow-hidden whitespace-nowrap">
+            <span data-chg-row="21K.gram_buy" data-dir="none" class="chg-card chg-fill">
               <span class="chg-line font-medium tabular-nums">
-                <span class="chg-arrow" aria-hidden="true"></span><span data-chg-abs="21K.gram_buy" dir="ltr">—</span>
-                <span dir="ltr">(<span data-chg-pct="21K.gram_buy">—</span>)</span>
+                <span class="chg-arrow" aria-hidden="true"></span><span data-chg-abs="21K.gram_buy" dir="ltr"></span>
+                <span data-chg-pct="21K.gram_buy" class="chg-paren" dir="ltr"></span>
               </span>
-              <span class="sr-only min-[400px]:max-sm:not-sr-only lg:not-sr-only text-muted">{T.vs}</span>
+              <span data-chg-vs class="sr-only min-[400px]:max-sm:not-sr-only lg:not-sr-only text-muted"></span>
             </span>
           </p>
         )}

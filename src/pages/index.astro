@@ -8,15 +8,13 @@ import GoldCalculator from '../components/GoldCalculator.astro';
 import GoldRatesTable from '../components/GoldRatesTable.astro';
 import BullionPoundsTable from '../components/BullionPoundsTable.astro';
 import CityLinks from '../components/CityLinks.astro';
+import GoldChart from '../components/GoldChart.astro';
 
-// Naye SEO & UI Components
-import Breadcrumb from '../components/Breadcrumb.astro';
-import LiveTimeBadge from '../components/LiveTimeBadge.astro';
+import PageTitle from '../components/PageTitle.astro';
 import AdBanner from '../components/AdBanner.astro';
 import InstantAnswer from '../components/InstantAnswer.astro';
 import SourceLine from '../components/SourceLine.astro';
 import ChangeBlock from '../components/ChangeBlock.astro';
-import AnswerBlocks from '../components/AnswerBlocks.astro';
 import StickyPriceBar from '../components/StickyPriceBar.astro';
 import HeroPrices from '../components/HeroPrices.astro';
 
@@ -46,23 +44,17 @@ const faqData = [
 ---
 
 <Layout 
-  title="أسعار الذهب اليوم في السعودية مباشر | عيار 21 و24 بالريال"
-  description="أسعار الذهب اليوم في السعودية بالريال: جرام عيار 24 و22 و21 و18 بيع وشراء، والسبائك والجنيه، وحاسبة الذهب والزكاة، مع وقت آخر تحديث بتوقيت الرياض."
+  title="أسعار الذهب اليوم في السعودية | عيار 21 و24 بالريال"
+  description="أسعار الذهب اليوم في السعودية بالريال: جرام عيار 24 و22 و21 و18 بيع وشراء، والسبائك والجنيه، وحاسبة الذهب والزكاة."
   faq={faqData}
   breadcrumb="أسعار الذهب مباشر في السعودية"
   pricesInHtml
   speakable
 >
-  <Breadcrumb currentPage="أسعار الذهب مباشر في السعودية" />
-
-  <div class="max-w-content mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-line pb-5 mb-6 text-right">
 
-      <h1 class="text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-2">
-        أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك
-      </h1>
-
-      <LiveTimeBadge />
+      <PageTitle>أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك</PageTitle>
 
       <HeroPrices />
 
@@ -74,7 +66,7 @@ const faqData = [
       <!-- MAIN CONTENT (full width: data sections span the column; prose sections are capped at max-w-4xl for readable lines) -->
       <main class="lg:col-span-12 space-y-8 min-w-0">
 
-        <!-- Journey (same on /en/): hero matrix (above) -> rates table -> calculator -> about these prices -> daily change -> bullion -> answers -> the rest -->
+        <!-- Journey (same on /en/): hero matrix (above) -> rates table -> calculator -> about these prices -> daily change -> bullion -> cities -> chart -> the rest -->
         <GoldRatesTable />
 
         <GoldCalculator />
@@ -94,61 +86,14 @@ const faqData = [
 
         <BullionPoundsTable />
 
-        <AnswerBlocks />
-
         <AdBanner />
 
         <RelatedLinks current="/" heading="أسعار الذهب حسب العيار والنوع" cities={false} />
 
         <CityLinks />
 
-        <!-- TradingView Historical Gold Chart (UX & Engagement Boost) -->
-        <section class="bg-surface rounded-lg border border-line overflow-hidden mt-8 p-1">
-          <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-            <Icon name="chart-line" class="text-accent" />
-            <h2 class="text-lg md:text-xl font-bold text-ink">الرسم البياني لسعر الذهب (أونصة/دولار)</h2>
-          </div>
-          <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
-            <div id="tradingview_gold" class="w-full h-full"></div>
-          </div>
-          <script is:inline>
-            // tv.js is a heavy third-party script: fetch it only when the chart is about to
-            // be seen, then create the widget after it has loaded (the old inline call ran
-            // before the deferred tv.js and threw 'TradingView is not defined').
-            (function () {
-              var box = document.getElementById('tradingview_gold');
-              if (!box) return;
-              function load() {
-                var s = document.createElement('script');
-                s.src = 'https://s3.tradingview.com/tv.js';
-                s.async = true;
-                s.onload = function () {
-                  if (!window.TradingView) return;
-                  new TradingView.widget({
-                    "autosize": true,
-                    "symbol": "OANDA:XAUUSD",
-                    "interval": "D",
-                    "timezone": "Asia/Riyadh",
-                    "theme": "light",
-                    "style": "2",
-                    "locale": "ar_AE",
-                    "enable_publishing": false,
-                    "hide_top_toolbar": true,
-                    "hide_legend": true,
-                    "save_image": false,
-                    "container_id": "tradingview_gold"
-                  });
-                };
-                document.head.appendChild(s);
-              }
-              if (!('IntersectionObserver' in window)) { load(); return; }
-              var io = new IntersectionObserver(function (entries) {
-                if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
-              }, { rootMargin: '300px' });
-              io.observe(box);
-            })();
-          </script>
-        </section>
+        <!-- TradingView XAU/USD chart (shared component, lazy-loaded) -->
+        <GoldChart />
 
         <!-- Buyer's Guide -->
         <section class="bg-surface rounded-lg border border-line p-6 md:p-8 max-w-4xl mx-auto w-full">
@@ -186,8 +131,8 @@ const faqData = [
             </h3>
             <p class="text-sm text-gray-600 leading-relaxed flex-grow">
               تُحسب التكلفة الإجمالية لشراء الذهب الجديد عبر المعادلة: 
-              <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">إجمالي السعر = [(الوزن × سعر الجرام) + (الوزن × المصنعية)] + 15% ضريبة على الإجمالي</strong> 
-              السبائك الاستثمارية ذات النقاء 99% <span class="font-semibold text-ink">معفاة نظاماً</span> من ضريبة القيمة المضافة.
+              <strong class="text-ink bg-canvas px-3 py-2 rounded-lg block mt-3 mb-3 border border-line text-center">إجمالي السعر = [(الوزن × سعر الجرام) + (الوزن × المصنعية)] + 15% ضريبة على الإجمالي</strong>
+              ضريبة السبائك والجنيه موضحة تحت <a href="#bullion-heading" class="font-semibold text-accent hover:underline">جدول السبائك</a>.
             </p>
           </article>
 

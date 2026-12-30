@@ -1,0 +1,23 @@
+---
+// Page title row: the H1 and (on price pages) the compact "updated" time in ONE block,
+// so the page opens with header bar -> title row, no breadcrumb or stacked badge layer.
+// The visible breadcrumb is gone site-wide; BreadcrumbList JSON-LD stays in Layout.astro.
+import LiveTimeBadge from './LiveTimeBadge.astro';
+
+export interface Props {
+  lang?: 'ar' | 'en';
+  time?: boolean;      // show the price freshness line (price pages)
+  timeText?: string;   // override the "Updated:" label
+  center?: boolean;
+  class?: string;
+}
+const { lang = 'ar', time = true, timeText, center = false, class: cls } = Astro.props;
+---
+<div class:list={[
+  'flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3',
+  center ? 'justify-center text-center' : 'justify-between',
+  cls,
+]}>
+  <h1 class="min-w-0 text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight"><slot /></h1>
+  {time && <LiveTimeBadge lang={lang} text={timeText} />}
+</div>

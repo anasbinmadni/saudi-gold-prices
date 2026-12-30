@@ -7,16 +7,16 @@
 // Scope is limited to the HTML routes (+ /api/*) by public/_routes.json, so static
 // assets, _redirects and the 404 page are not affected.
 // Optional KV binding GOLD_HISTORY (Pages project setting): records the daily price
-// and fills the homepage today-vs-yesterday block. Without it, nothing changes.
+// and fills the today-vs-yesterday hooks (homepages + city pages, CHANGE_PATHS). Without it, nothing changes.
 import {
   GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey, langForPath,
   formatAmount,
 } from '../src/lib/prices.js';
 import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
 import { ratesFromPayload, defaultCalcText } from '../src/lib/calculator.js';
-
-// Pages that carry the today-vs-yesterday hooks (change block + 21K hero delta).
-const CHANGE_PATHS = new Set(['/', '/en/']);
+// Pages that carry the today-vs-yesterday hooks (change block and/or 21K hero delta):
+// '/', '/en/' and every AR + EN city page, derived from src/lib/cities.js.
+import { CHANGE_PATHS } from '../src/lib/changePaths.js';
 
 export async function onRequest(context) {
   // The rewritten HTML differs from the static asset, so its ETag must never be used to
@@ -139,11 +139,11 @@ export async function onRequest(context) {
         .on('[data-chg-yday]', row('data-chg-yday', (el, r) => el.setInnerContent(r.yday)))
         .on('[data-chg-heading]', { element(el) { el.setInnerContent(chg.labels.heading); } })
         .on('[data-chg-ylabel]', { element(el) { el.setInnerContent(chg.labels.card); } })
+        .on('[data-chg-vs]', { element(el) { el.setInnerContent(chg.labels.vs); } })
         .on('[data-chg-nlabel]', { element(el) { el.setInnerContent(chg.labels.note); } })
         .on('[data-chg-ydate]', { element(el) { el.setInnerContent(chg.ydateText); } })
         .on('[data-chg-yclock]', { element(el) { el.setInnerContent(chg.yclock); } })
-        .on('[data-chg-note]', { element(el) { el.removeAttribute('hidden'); } })
-        .on('[data-chg-status]', { element(el) { el.setAttribute('hidden', ''); } });
+        .on('[data-chg-note]', { element(el) { el.removeAttribute('hidden'); } });
     }
     // Rewritten price HTML is only as fresh as this request: browsers / the CDN must
     // revalidate every time (each revalidation re-runs this rewrite), so no stale copy

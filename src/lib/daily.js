@@ -101,12 +101,13 @@ export async function readYesterday(kv, now = new Date()) {
 // Wording for the comparison block: "yesterday" only when the record really is from
 // yesterday; otherwise the neutral "previous price" (the note always names its date).
 export const CHANGE_LABELS = {
-  yesterday: { heading: 'سعر الذهب اليوم مقارنة بأمس', card: 'أمس', note: 'سعر أمس' },
-  previous: { heading: 'سعر الذهب اليوم مقارنة بآخر سعر سابق', card: 'السعر السابق', note: 'السعر السابق' },
+// `vs` = the short label after the 21K hero delta.
+  yesterday: { heading: 'سعر الذهب اليوم مقارنة بأمس', card: 'أمس', note: 'سعر أمس', vs: 'عن أمس' },
+  previous: { heading: 'سعر الذهب اليوم مقارنة بآخر سعر سابق', card: 'السعر السابق', note: 'السعر السابق', vs: 'عن السعر السابق' },
 };
 export const CHANGE_LABELS_EN = {
-  yesterday: { heading: 'Gold price today vs yesterday', card: 'Yesterday', note: "Yesterday's price" },
-  previous: { heading: 'Gold price today vs the previous recorded price', card: 'Previous price', note: 'Previous price' },
+  yesterday: { heading: 'Gold price today vs yesterday', card: 'Yesterday', note: "Yesterday's price", vs: 'vs yesterday' },
+  previous: { heading: 'Gold price today vs the previous recorded price', card: 'Previous price', note: 'Previous price', vs: 'vs previous price' },
 };
 export const changeLabels = (lang = 'ar') => (lang === 'en' ? CHANGE_LABELS_EN : CHANGE_LABELS);
 

@@ -1,14 +1,15 @@
 ---
 // One short pricing-basis line under each price table (wording: siteFacts.js).
-import { MARGIN_AR, MARGIN_EN, UNITS_AR, UNITS_EN } from '../lib/siteFacts.js';
+import { MARGIN_AR, MARGIN_EN, MARGIN_NOVAT_AR, MARGIN_NOVAT_EN, UNITS_AR, UNITS_EN } from '../lib/siteFacts.js';
 export interface Props {
   lang?: 'ar' | 'en';
   units?: boolean; // add the "ounce/tola/pound from the gram price" sentence
+  vat?: boolean;   // false = basis wording without the VAT clause (bullion table)
   class?: string;
 }
-const { lang = 'ar', units = true, class: cls } = Astro.props;
-const text = lang === 'en'
-  ? `${MARGIN_EN}${units ? ` ${UNITS_EN}` : ''}`
-  : `${MARGIN_AR}${units ? ` ${UNITS_AR}` : ''}`;
+const { lang = 'ar', units = true, vat = true, class: cls } = Astro.props;
+const margin = lang === 'en' ? (vat ? MARGIN_EN : MARGIN_NOVAT_EN) : (vat ? MARGIN_AR : MARGIN_NOVAT_AR);
+const unitsText = lang === 'en' ? UNITS_EN : UNITS_AR;
+const text = `${margin}${units ? ` ${unitsText}` : ''}`;
 ---
 <p class:list={['text-xs text-muted leading-relaxed', cls]}>{text}</p>

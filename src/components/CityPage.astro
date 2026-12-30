@@ -8,10 +8,11 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
 import Price from './Price.astro';
-import Breadcrumb from './Breadcrumb.astro';
-import LiveTimeBadge from './LiveTimeBadge.astro';
+import PageTitle from './PageTitle.astro';
 import HeroPrices from './HeroPrices.astro';
 import GoldRatesTable from './GoldRatesTable.astro';
+import GoldCalculator from './GoldCalculator.astro';
+import GoldChart from './GoldChart.astro';
 import BullionPoundsTable from './BullionPoundsTable.astro';
 import StickyPriceBar from './StickyPriceBar.astro';
 import AdBanner from './AdBanner.astro';
@@ -131,13 +132,9 @@ const T = isEn
   pricesInHtml
   speakable
 >
-  <Breadcrumb currentPage={c.crumb} lang={lang} />
-
-  <div class="max-w-content mx-auto px-4 pb-16">
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class:list={['border-b border-line pb-8 mb-8', !isEn && 'text-right']}>
-      <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">{T.h1}</h1>
-
-      <LiveTimeBadge lang={lang} />
+      <PageTitle lang={lang}>{T.h1}</PageTitle>
 
       <!-- Direct answer (speakable): today's 21K + 24K gram buy price in this city -->
       <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-4">
@@ -158,6 +155,10 @@ const T = isEn
       <main class="lg:col-span-8 space-y-8 min-w-0">
 
         <GoldRatesTable lang={lang} heading={T.tableHeading} />
+
+        <!-- Same calculator as the homepages: data-gold-rates / data-calc hooks are filled by
+             the edge rewrite (city routes are in _routes.json) and the live gold:prices event. -->
+        <GoldCalculator lang={lang} />
 
         <!-- Same raw price everywhere: the method, with the live ounce price -->
         <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
@@ -201,6 +202,8 @@ const T = isEn
         </section>
 
         <BullionPoundsTable lang={lang} variant="mini" />
+
+        <GoldChart lang={lang} />
 
         <!-- FAQ (same items as the FAQPage schema; no prices in the text) -->
         <section>

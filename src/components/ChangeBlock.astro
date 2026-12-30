@@ -1,9 +1,10 @@
 ---
 // Today vs yesterday (21k gram, 24k gram, ounce). Data route: src/lib/daily.js.
-// Static HTML: today's build-snapshot values + an honest "yesterday unavailable" state.
-// The edge middleware (when KV GOLD_HISTORY is bound, on / and /en/) and live-prices.js
-// fill the yesterday / change cells in place and flip data-state to "ok"; on any failure
-// the unavailable state stays. Fixed card heights + shared note cell -> filling shifts nothing.
+// Static HTML: today's build-snapshot values only. The comparison lines and the note carry
+// no placeholder text and stay invisible (.chg-fill / hidden note, space reserved) until the
+// edge middleware (KV GOLD_HISTORY bound, CHANGE_PATHS pages) or live-prices.js fills them
+// and flips data-state to "ok". With no previous record nothing is shown and nothing is
+// estimated. Fixed card heights + one note cell -> filling shifts nothing (no CLS).
 // Ounce = 24K gram buy x 31.1035 (CHANGE_ROWS), today and yesterday alike.
 // Direction colours/arrows: global .chg-card / .chg-line / .chg-arrow rules in Layout.astro.
 import Price from './Price.astro';
@@ -23,13 +24,11 @@ const T = isEn
       today: 'Today:', unit: 'SAR',
       labels: { '21K.gram_buy': '21K gram', '24K.gram_buy': '24K gram', ounce_buy: 'Gold ounce' },
       noteA: '= the last price this site recorded on', noteB: 'at', noteC: `Riyadh time. Changes use the gram buy price (before making charge); ounce = 24K gram buy × ${TROY_OUNCE_G}.`,
-      status: "The comparison with yesterday appears once a previous day's price has been recorded.",
     }
   : {
       today: 'اليوم:', unit: 'ر.س',
       labels: { '21K.gram_buy': 'جرام عيار 21', '24K.gram_buy': 'جرام عيار 24', ounce_buy: 'أونصة الذهب' },
       noteA: '= آخر سعر سجّله الموقع يوم', noteB: 'الساعة', noteC: `بتوقيت الرياض. التغيّر محسوب على سعر شراء الجرام (بدون مصنعية)، والأونصة = شراء جرام عيار 24 × ${TROY_OUNCE_G}.`,
-      status: 'تظهر المقارنة بسعر أمس بعد تسجيل سعر يوم سابق.',
     };
 // Default wording = "yesterday"; edge + browser swap in the "previous price" wording
 // (data-chg-heading / -ylabel / -nlabel) when the latest record is older than yesterday.
@@ -37,11 +36,11 @@ const L = changeLabels(lang).yesterday;
 const cards = Object.entries(CHANGE_ROWS).map(([id, [k, m]]) => ({ id, k, m, label: T.labels[id as keyof typeof T.labels] }));
 ---
 
-<section data-chg-block data-state="unavailable" aria-labelledby="chg-heading" class="bg-surface rounded-lg border border-line overflow-hidden">
+<section data-chg-block data-state="none" aria-labelledby="chg-heading" class="bg-surface rounded-lg border border-line overflow-hidden">
   <div class="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
     <h2 id="chg-heading" data-chg-heading class="text-lg md:text-xl font-bold text-ink">{L.heading}</h2>
     <p class="text-xs text-muted">
-      {T.today} <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt, lang) : '—'}</time>
+      {T.today} <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt, lang) : ''}</time>
     </p>
   </div>
 
@@ -52,27 +51,25 @@ const cards = Object.entries(CHANGE_ROWS).map(([id, [k, m]]) => ({ id, k, m, lab
         <p class="text-xl md:text-2xl font-semibold text-ink tabular-nums leading-tight mt-1">
           <Price k={c.k} m={c.m} /> <span class="text-sm font-normal text-muted">{T.unit}</span>
         </p>
-        <p class="chg-line text-sm font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
+        <p class="chg-line chg-fill text-sm font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
           <span class="chg-arrow" aria-hidden="true"></span>
-          <span data-chg-abs={c.id} dir="ltr" class="inline-block min-w-[4.75rem] text-center">—</span>
-          <span dir="ltr" class="inline-block min-w-[4.25rem] text-center">(<span data-chg-pct={c.id}>—</span>)</span>
+          <span data-chg-abs={c.id} dir="ltr" class="inline-block min-w-[4.75rem] text-center"></span>
+          <span data-chg-pct={c.id} dir="ltr" class="chg-paren inline-block min-w-[4.25rem] text-center"></span>
         </p>
-        <p class="text-xs text-muted tabular-nums"><span data-chg-ylabel>{L.card}</span>: <span data-chg-yday={c.id} dir="ltr">—</span></p>
+        <p class="chg-fill text-xs text-muted tabular-nums h-4 leading-4"><span data-chg-ylabel class="chg-colon"></span><span data-chg-yday={c.id} dir="ltr"></span></p>
       </li>
     ))}
   </ul>
 
-  <div class="chg-notes grid px-4 md:px-6 py-2.5 bg-canvas border-t border-line text-xs text-muted leading-relaxed">
-    <p data-chg-note hidden>
-      <span data-chg-nlabel>{L.note}</span> {T.noteA} <span data-chg-ydate class="font-semibold">—</span> {T.noteB} <span data-chg-yclock class="tabular-nums">—</span> {T.noteC}
+  <div class="px-4 md:px-6 py-2.5 bg-canvas border-t border-line text-xs text-muted leading-relaxed">
+    <p data-chg-note hidden class="chg-note">
+      <span data-chg-nlabel>{L.note}</span> {T.noteA} <span data-chg-ydate class="font-semibold"></span> {T.noteB} <span data-chg-yclock class="tabular-nums"></span> {T.noteC}
     </p>
-    <p data-chg-status>{T.status}</p>
   </div>
 </section>
 
 <style>
-  /* Both notes share one grid cell; the hidden one keeps its space (visibility, not
-     display), so swapping them never changes the block height. */
-  .chg-notes > p { grid-area: 1 / 1; }
-  .chg-notes > p[hidden] { display: block; visibility: hidden; }
+  /* The note keeps its space while hidden (visibility, not display), so revealing it never
+     changes the block height. */
+  .chg-note[hidden] { display: block; visibility: hidden; }
 </style>
