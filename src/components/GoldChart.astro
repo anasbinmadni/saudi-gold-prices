@@ -5,30 +5,35 @@ import { USD_SAR_PEG } from '../lib/siteFacts.js';
 export interface Props { lang?: 'ar' | 'en'; id?: string; }
 const { lang = 'ar', id = 'gold-chart' } = Astro.props;
 const isEn = lang === 'en';
-// Round 11: SAR/g chart, default 21K, karat + range pills. Own SVG from stored
-// daily records (/api/gold-daily history) + today's live data-p price. No
-// invented points. Per-karat: stored value else stored 24K x karat/24.
+// Round 13: SAR/g chart 1D/7D/30D/1Y with 21K/24K toggle (default 30D, 21K),
+// own SVG bound to recorded data only: 7D/30D/1Y = stored daily records
+// (/api/gold-daily history, 365d) + today's live data-p price; 1D = recorded
+// intraday points (15-min slots) + live. Below: verified last-30-days closing
+// table (stored daily records only, selected karat; today labelled live, not a
+// close; gaps absent, never invented/interpolated).
 const T = isEn
   ? { h: 'Gold price chart (SAR per gram)', karatAria: 'Chart karat', rangeAria: 'Chart range',
-      karat: (k: number) => `${k}K`, range: (d: number) => `${d}D`,
+      karat: (k: number) => `${k}K`, range: (d: number) => (d === 365 ? '1Y' : `${d}D`),
       note1: 'Daily recorded gram buy prices in Saudi riyals (SAR/g), before making charge and VAT. Spot price and the',
       link: 'rates table above', note2: ` use the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
       sumSpot: 'Spot now: US$', sumOz: ' per troy ounce · 24K: ', sum21: ' SAR/g · 21K: ', sumEnd: ' SAR/g (buy).',
       now: 'Now', today: 'Today (live)', building: 'The daily chart is building from recorded prices; the current price is shown above.',
-      histH: 'Daily gold prices (SAR per gram)', histDate: 'Date', histPrice: 'Buy price (SAR/g)',
+      histH: 'Daily closing prices, last 30 days (SAR/g)', histDate: 'Date', histPrice: 'Close, buy (SAR/g)', histClose: 'close', histRecorded: 'recorded',
       histHigh: 'Period high', histLow: 'Period low', histEmpty: 'Daily records are building; recorded days will appear here. No day is estimated.',
+      histSource: 'Source: this site’s recorded daily feed (global spot price converted at 3.75 SAR/USD, before making charge and VAT). Each row is the last price recorded that Riyadh day; a close is recorded every night at 23:50 Riyadh time. Days with no record are left out — nothing is estimated.',
       chartAria: 'Line chart of the daily gold gram price in Saudi riyals' }
   : { h: 'الرسم البياني لسعر الذهب (ريال/جرام)', karatAria: 'عيار الرسم البياني', rangeAria: 'مدة الرسم البياني',
-      karat: (k: number) => `عيار ${k}`, range: (d: number) => `${d} يوم`,
+      karat: (k: number) => `عيار ${k}`, range: (d: number) => (d === 365 ? 'سنة' : d === 1 ? 'يوم' : `${d} يوم`),
       note1: 'أسعار شراء الجرام اليومية المسجلة بالريال السعودي (ر.س/جرام)، قبل المصنعية والضريبة. السعر الفوري و',
       link: 'جدول الأسعار أعلاه', note2: ` بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
       sumSpot: 'السعر الفوري الآن: ', sumOz: ' دولار للأونصة · عيار 24: ', sum21: ' ر.س/جرام · عيار 21: ', sumEnd: ' ر.س/جرام (شراء).',
       now: 'الآن', today: 'اليوم (مباشر)', building: 'يُبنى الرسم اليومي من الأسعار المسجلة؛ السعر الحالي موضح أعلاه.',
-      histH: 'أسعار الذهب اليومية (ريال/جرام)', histDate: 'التاريخ', histPrice: 'سعر الشراء (ر.س/جرام)',
+      histH: 'أسعار الإغلاق اليومية، آخر 30 يوماً (ر.س/جرام)', histDate: 'التاريخ', histPrice: 'الإغلاق، شراء (ر.س/جرام)', histClose: 'إغلاق', histRecorded: 'سُجّل',
       histHigh: 'أعلى سعر في الفترة', histLow: 'أدنى سعر في الفترة', histEmpty: 'السجل اليومي قيد البناء؛ ستظهر الأيام المسجلة هنا. لا يُقدَّر أي يوم.',
+      histSource: 'المصدر: السجل اليومي لهذا الموقع (السعر الفوري العالمي محوّلاً بسعر 3.75 ريال للدولار، قبل المصنعية والضريبة). كل صف هو آخر سعر سُجّل في ذلك اليوم بتوقيت الرياض؛ ويُسجَّل الإغلاق كل ليلة الساعة 23:50 بتوقيت الرياض. الأيام بلا سجل تُترك فارغة — لا يُقدَّر أي سعر.',
       chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي' };
-const karats = [21, 24, 22, 18];
-const ranges = [7, 30, 90];
+const karats = [21, 24];
+const ranges = [1, 7, 30, 365];
 const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
 ---
 <section id="chart" class="bg-surface rounded-lg border border-line overflow-hidden p-1" aria-labelledby={`${id}-heading`}>
@@ -62,10 +67,12 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     <svg data-chart-svg class="absolute inset-0 w-full h-full" viewBox="0 0 720 320" preserveAspectRatio="none" dir="ltr" role="img" aria-label={T.chartAria}></svg>
     <p data-chart-status class="absolute inset-x-4 bottom-3 text-xs text-muted tabular-nums"></p>
   </div>
-  <!-- Round 12: historical table + period high/low, same stored daily records +
-       today's live point as the chart (selected karat/range). JS-filled; gaps absent. -->
+  <!-- Round 13: verified last-30-days closing table + period high/low from stored
+       daily records only (selected karat; chart range does not change it) +
+       today's live row. JS-filled; gaps absent, never estimated. -->
   <div class="border-t border-gray-200 px-4 py-3" data-history
-    data-hist-high={T.histHigh} data-hist-low={T.histLow} data-hist-today={T.today} data-hist-empty={T.histEmpty}>
+    data-hist-high={T.histHigh} data-hist-low={T.histLow} data-hist-today={T.today} data-hist-empty={T.histEmpty}
+    data-hist-close={T.histClose} data-hist-recorded={T.histRecorded}>
     <h3 class="text-sm md:text-base font-bold text-ink" data-hist-heading>{T.histH}</h3>
     <p class="mt-1 min-h-[1.5rem] text-xs md:text-sm text-muted tabular-nums" data-hist-summary aria-live="polite"></p>
     <div class="mt-2 max-h-[320px] overflow-y-auto rounded-md border border-line">
@@ -81,6 +88,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       </table>
       <p class="px-3 py-3 text-xs text-muted" data-hist-empty>{T.histEmpty}</p>
     </div>
+    <p class="mt-2 text-xs text-muted leading-relaxed tabular-nums" data-hist-source>{T.histSource}</p>
   </div>
 </section>
 <script is:inline>
@@ -90,7 +98,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     var svg = box.querySelector('[data-chart-svg]');
     var status = box.querySelector('[data-chart-status]');
     var lang = box.getAttribute('data-chart-lang') || 'ar';
-    var karat = 21, range = 30, history = null;
+    var karat = 21, range = 30, history = null, intraday = [];
     var ON = ['border-accent/50', 'bg-accent-soft', 'text-ink'];
     var OFF = ['border-line', 'bg-surface', 'text-muted'];
     function paintPills(attr, val) {
@@ -114,41 +122,74 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     }
     function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     var histBox = document.querySelector('[data-history]');
-    function renderHistory(pts, unit, kLabel) {
-      if (!histBox) return;
+    function riyadhClock(iso) {
+      try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso)); }
+      catch (e) { return ''; }
+    }
+    // Fixed last-30-days closing table: stored daily records only (selected
+    // karat), independent of the chart range. Today live row is not a close.
+    function renderHistory(unit, kLabel) {
+      if (!histBox || !history) return;
       var body = histBox.querySelector('[data-hist-body]');
       var summary = histBox.querySelector('[data-hist-summary]');
       var empty = histBox.querySelector('[data-hist-empty]');
       var heading = histBox.querySelector('[data-hist-heading]');
-      heading.textContent = (lang === 'en' ? 'Daily ' + kLabel + ' gold prices, last ' + range + ' days (SAR/g)'
-        : 'أسعار الذهب اليومية ' + kLabel + '، آخر ' + range + ' يوم (ر.س/جرام)');
+      heading.textContent = (lang === 'en' ? kLabel + ' daily closing prices, last 30 days (SAR/g)'
+        : 'أسعار إغلاق الذهب اليومية ' + kLabel + '، آخر 30 يوماً (ر.س/جرام)');
+      var cutoff = Date.now() - 30 * 86400000;
+      var pts = [];
+      history.forEach(function (rec) {
+        var t = Date.parse(rec.date + 'T12:00:00+03:00');
+        var v = karatValue(rec.values || {}, karat);
+        if (t >= cutoff && v !== null) pts.push({ date: rec.date, v: v, observedAt: rec.observedAt, close: rec.close === true });
+      });
+      var recorded = pts.length;
+      var todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+      var cur = currentValue(karat);
+      var closes = pts.filter(function (p) { return p.date !== todayKey; });
+      if (cur !== null) pts = closes.concat([{ date: todayKey, v: cur, now: true }]);
       if (!pts.length) { body.innerHTML = ''; summary.textContent = ''; empty.hidden = false; return; }
       empty.hidden = true;
       var hi = pts[0], lo = pts[0];
       pts.forEach(function (p) { if (p.v > hi.v) hi = p; if (p.v < lo.v) lo = p; });
       var label = function (p) { return p.now ? histBox.getAttribute('data-hist-today') : p.date; };
+      var count = lang === 'en' ? recorded + ' of the last 30 days recorded'
+        : 'سُجّل ' + recorded + ' من آخر 30 يوماً';
       summary.textContent = histBox.getAttribute('data-hist-high') + ': ' + fmt(hi.v) + ' ' + unit + ' (' + label(hi) + ') · '
-        + histBox.getAttribute('data-hist-low') + ': ' + fmt(lo.v) + ' ' + unit + ' (' + label(lo) + ')';
+        + histBox.getAttribute('data-hist-low') + ': ' + fmt(lo.v) + ' ' + unit + ' (' + label(lo) + ') · ' + count;
       body.innerHTML = pts.slice().reverse().map(function (p) {
+        var sub = p.now ? p.date
+          : histBox.getAttribute('data-hist-recorded') + ' ' + riyadhClock(p.observedAt) + (p.close ? ' · ' + histBox.getAttribute('data-hist-close') : '');
         return '<tr' + (p.now ? ' class="bg-accent-soft font-semibold"' : '') + '><th scope="row" class="py-2.5 px-3 text-start font-medium text-ink tabular-nums">'
-          + label(p) + (p.now ? ' · ' + p.date : '') + '</th><td class="py-2.5 px-3 text-end text-ink tabular-nums" dir="ltr">' + fmt(p.v) + '</td></tr>';
+          + label(p) + ' <span class="block text-xs font-normal text-muted">' + sub + '</span></th><td class="py-2.5 px-3 text-end text-ink tabular-nums" dir="ltr">' + fmt(p.v) + '</td></tr>';
       }).join('');
     }
     function plot() {
       if (!history) return;
-      var cutoff = Date.now() - range * 86400000;
-      var pts = [];
-      history.forEach(function (rec) {
-        var t = Date.parse(rec.date + 'T12:00:00+03:00');
-        var v = karatValue(rec.values || {}, karat);
-        if (t >= cutoff && v !== null) pts.push({ date: rec.date, v: v });
-      });
-      var todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
-      var cur = currentValue(karat);
-      if (cur !== null && (!pts.length || pts[pts.length - 1].date !== todayKey)) pts.push({ date: todayKey, v: cur, now: true });
       var unit = lang === 'en' ? 'SAR/g' : 'ر.س/جرام';
       var kLabel = lang === 'en' ? karat + 'K' : 'عيار ' + karat;
-      renderHistory(pts, unit, kLabel);
+      renderHistory(unit, kLabel);
+      var pts = [];
+      var cur = currentValue(karat);
+      if (range === 1) {
+        // 1D: recorded intraday points from the last 24 hours + live point.
+        var cutoff1 = Date.now() - 86400000;
+        intraday.forEach(function (pt) {
+          var t = Date.parse(pt.t);
+          var v = karatValue(pt.values || {}, karat);
+          if (t >= cutoff1 && v !== null) pts.push({ date: riyadhClock(pt.t), v: v });
+        });
+        if (cur !== null) pts.push({ date: box.getAttribute('data-chart-now'), v: cur, now: true });
+      } else {
+        var cutoff = Date.now() - range * 86400000;
+        history.forEach(function (rec) {
+          var t = Date.parse(rec.date + 'T12:00:00+03:00');
+          var v = karatValue(rec.values || {}, karat);
+          if (t >= cutoff && v !== null) pts.push({ date: rec.date, v: v });
+        });
+        var todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+        if (cur !== null && (!pts.length || pts[pts.length - 1].date !== todayKey)) pts.push({ date: todayKey, v: cur, now: true });
+      }
       if (pts.length < 2) {
         svg.innerHTML = '';
         status.textContent = kLabel + (cur !== null ? ': ' + fmt(cur) + ' ' + unit + ' · ' : ' · ') + box.getAttribute('data-chart-building');
@@ -162,7 +203,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
       var x = function (i) { return L + (W - L - R) * (i / (pts.length - 1)); };
       var y = function (v) { return Tp + (H - Tp - B) * (1 - (v - min) / (max - min)); };
       var line = pts.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ');
-      var dots = pts.map(function (p, i) {
+      var dots = pts.length > 90 ? '' : pts.map(function (p, i) {
         return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="3.5" fill="#B45309"><title>' + p.date + ': ' + fmt(p.v) + ' ' + unit + '</title></circle>';
       }).join('');
       svg.innerHTML = '<polyline points="' + line + '" fill="none" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + dots;
@@ -178,6 +219,7 @@ const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounde
     function load() {
       fetch('/api/gold-daily').then(function (r) { return r.json(); }).then(function (body) {
         history = Array.isArray(body && body.history) ? body.history : [];
+        intraday = Array.isArray(body && body.intraday) ? body.intraday : [];
         plot();
       }).catch(function () { history = []; plot(); });
     }

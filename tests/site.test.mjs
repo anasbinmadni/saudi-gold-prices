@@ -412,9 +412,9 @@ test('round-10: EN trust + bullion pages exist, chart SSR summary, tabular pills
 
 test('round-11: SAR/g chart pills, USD toggle, jump links, no mobile ticker, methodology, guide cards', () => {
   const chart = read('src/components/GoldChart.astro');
-  assert.match(chart, /const karats = \[21, 24, 22, 18\]/, '21K default first');
+  assert.match(chart, /const karats = \[21, 24\]/, 'round-13: 21K/24K toggle, 21K default first');
   assert.match(chart, /aria-pressed=\{k === 21/, '21K pill pressed by default');
-  assert.match(chart, /const ranges = \[7, 30, 90\]/, 'range pills');
+  assert.match(chart, /const ranges = \[1, 7, 30, 365\]/, 'round-13: 1D/7D/30D/1Y range pills');
   assert.match(chart, /min-h-\[48px\]/, '48px pills');
   assert.match(chart, /\/api\/gold-daily/, 'history endpoint');
   const rates = read('src/components/GoldRatesTable.astro');
@@ -453,7 +453,7 @@ test('round-12: history table, WhatsApp quote + honest alert, ad slots, EN zakat
   assert.match(chart, /data-history/, 'history block below chart');
   assert.match(chart, /data-hist-body/, 'historical HTML table body');
   assert.match(chart, /data-hist-summary/, 'period high/low summary');
-  assert.match(chart, /renderHistory\(pts, unit, kLabel\)/, 'table follows selected karat/range points');
+  assert.match(chart, /renderHistory\(unit, kLabel\)/, 'round-13: fixed 30-day table follows selected karat');
   assert.match(chart, /Period high/, 'period high label');
   const calc = read('src/components/GoldCalculator.astro');
   assert.match(calc, /id="calc-share-wa" href="https:\/\/wa\.me\/\?text=/, 'WhatsApp quote anchor');
@@ -484,4 +484,24 @@ test('round-12: history table, WhatsApp quote + honest alert, ad slots, EN zakat
   assert.match(meth, /does not multiply by 0\.999/, '99.9% label vs formula');
   assert.match(meth, /stale or unavailable/, 'API staleness fallback section');
   assert.match(meth, /does not invent a price/, 'fallback never invented');
+});
+
+test('round-13: 1D/7D/30D/1Y chart, 21/24 toggle, verified 30-day closes, daily cron', () => {
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /d === 365 \? '1Y'/, '1Y pill label');
+  assert.match(chart, /range === 1/, '1D branch');
+  assert.match(chart, /body\.intraday/, '1D bound to recorded intraday points');
+  assert.match(chart, /last 30 days \(SAR\/g\)/, 'fixed 30-day closing table heading');
+  assert.match(chart, /of the last 30 days recorded/, 'recorded-day count stated');
+  assert.match(chart, /data-hist-source/, 'table source line');
+  assert.match(chart, /23:50 Riyadh/, 'nightly close stated on page');
+  assert.doesNotMatch(chart, /const ranges = \[7, 30, 90\]/, 'old ranges gone');
+  const api = read('functions/api/gold-daily.js');
+  assert.match(api, /readHistory\(kv, 365\)/, 'history extended to 1Y');
+  assert.match(api, /readIntraday/, 'intraday served');
+  const cron = read('.github/workflows/daily-close.yml');
+  assert.match(cron, /cron: '50 20 \* \* \*'/, 'daily 20:50 UTC = 23:50 Riyadh');
+  assert.match(cron, /saudigoldrates\.com\/\?daily-close=1/, 'cron visits price page to record close');
+  assert.match(cron, /api\/gold-daily/, 'cron verifies the record');
+  assert.match(read('src/pages/en/methodology.astro'), /23:50 Riyadh/, 'methodology states nightly close');
 });
