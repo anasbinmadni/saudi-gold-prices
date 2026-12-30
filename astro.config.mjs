@@ -2,6 +2,17 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 
+// Round 16 (Gemini EN indexation): sitemap carries xhtml hreflang alternates,
+// matching the HTML <link rel="alternate"> pairs (Layout.astro). Arabic is the
+// default locale at the root, English under /en/. The zakat pair has different
+// slugs (/zakat-calculator/ <-> /en/zakat/), so the prefix matcher cannot pair
+// it; serialize adds those two links explicitly. EN-only pages (methodology,
+// 14K) correctly get no alternates.
+const ZAKAT_PAIR = [
+  { url: 'https://saudigoldrates.com/zakat-calculator/', lang: 'ar' },
+  { url: 'https://saudigoldrates.com/en/zakat/', lang: 'en' },
+];
+
 export default defineConfig({
   // This tells Astro exactly what your live domain is for SEO tags
   site: 'https://saudigoldrates.com',
@@ -10,6 +21,12 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     tailwind(),
-    sitemap()
+    sitemap({
+      i18n: { defaultLocale: 'ar', locales: { ar: 'ar', en: 'en' } },
+      serialize(item) {
+        if (ZAKAT_PAIR.some((l) => l.url === item.url)) item.links = ZAKAT_PAIR;
+        return item;
+      },
+    })
   ],
 });

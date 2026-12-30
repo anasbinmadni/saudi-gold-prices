@@ -32,14 +32,14 @@ export const POUND_21K_G = 8;       // Saudi gold pound = 8 g of 21k
 // pound, bar and USD figure is derived from the displayed gram buy/sell price instead
 // (src/lib/prices.js UNIT_KEYS). One wording for that basis, used everywhere:
 export const MARGIN_PCT = '0.5%';
-export const METHOD_AR = `سعر الجرام الخام = سعر أونصة الذهب الفوري بالدولار × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} جرام × نقاء العيار (العيار ÷ 24)، ويُحدَّث كل ${PRICE_REFRESH_MIN} دقيقة.`;
-export const METHOD_EN = `Raw gram price = spot gold price in USD per ounce × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} grams × karat purity (karat ÷ 24), refreshed every ${PRICE_REFRESH_MIN} minutes.`;
-export const MARGIN_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، قبل المصنعية وضريبة القيمة المضافة.`;
-export const MARGIN_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, before making charge and VAT.`;
+export const METHOD_AR = `سعر الجرام الخام = سعر أونصة الذهب الفوري بالدولار × ${USD_SAR_PEG} (سعر الصرف الثابت: ${USD_SAR_PEG} ريال للدولار الواحد) ÷ ${TROY_OUNCE_G} جرام × نقاء العيار (العيار ÷ 24)، ويُحدَّث كل ${PRICE_REFRESH_MIN} دقيقة.`;
+export const METHOD_EN = `Raw gram price = spot gold price in USD per ounce × ${USD_SAR_PEG} (the fixed peg: ${USD_SAR_PEG} SAR = 1 USD) ÷ ${TROY_OUNCE_G} grams × karat purity (karat ÷ 24), refreshed every ${PRICE_REFRESH_MIN} minutes.`;
+export const MARGIN_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، أي أن فرق الشراء والبيع (الهامش) = 1% من السعر الخام، قبل المصنعية وضريبة القيمة المضافة.`;
+export const MARGIN_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, so the buy–sell spread is 1% of the raw price, before making charge and VAT.`;
 // Same basis without the VAT clause: under the bullion table, where VAT is stated once
 // (the ZATCA notice on /bullion/, one short footnote line elsewhere).
-export const MARGIN_NOVAT_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، قبل أجرة السك.`;
-export const MARGIN_NOVAT_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, before any minting premium.`;
+export const MARGIN_NOVAT_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، أي أن فرق الشراء والبيع (الهامش) = 1% من السعر الخام، قبل أجرة السك.`;
+export const MARGIN_NOVAT_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, so the buy–sell spread is 1% of the raw price, before any minting premium.`;
 export const BULLION_VAT_AR = `ضريبة القيمة المضافة: السبائك عيار 24 بنقاء 99% فأكثر بنسبة الصفر، والجنيه (عيار 21) ${Math.round(VAT_RATE * 100)}% على كامل الفاتورة.`;
 export const BULLION_VAT_EN = `VAT: 24K bars of 99% purity or more are zero-rated; the 21K pound carries ${Math.round(VAT_RATE * 100)}% on the full invoice.`;
 export const UNITS_AR ='الأونصة والتولة والجنيه والسبائك محسوبة من سعر شراء/بيع الجرام.';
