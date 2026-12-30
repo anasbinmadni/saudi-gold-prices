@@ -6,6 +6,8 @@
 // yesterday uses the ChangeBlock hooks (data-chg-*; same daily endpoint / edge fill on
 // every CHANGE_PATHS page). The static HTML carries no placeholder text: the line height
 // is reserved and the line stays invisible (.chg-fill) until data-state="ok".
+// Currency: the delta pill and the sell line carry SAR / ر.س as static text beside the
+// filled hooks (the hooks themselves stay number-only for the edge + browser fill).
 import Price from './Price.astro';
 
 export interface Props {
@@ -15,8 +17,8 @@ const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
 
 const T = isEn
-  ? { aria: 'Gold price per gram by karat', unit: 'SAR / gram, buy', sell: 'Sell to shop', top: 'Most popular', karat: (k: number) => `${k}K` }
-  : { aria: 'سعر جرام الذهب حسب العيار', unit: 'ر.س / جرام، شراء', sell: 'البيع للمحل', top: 'الأكثر تداولاً', karat: (k: number) => `عيار ${k}` };
+  ? { aria: 'Gold price per gram by karat', unit: 'SAR / gram, buy', sell: 'Sell to shop', cur: 'SAR', top: 'Most popular', karat: (k: number) => `${k}K` }
+  : { aria: 'سعر جرام الذهب حسب العيار', unit: 'ر.س / جرام، شراء', sell: 'البيع للمحل', cur: 'ر.س', top: 'الأكثر تداولاً', karat: (k: number) => `عيار ${k}` };
 
 const cards = [
   { k: 21, key: '21K', purity: '87.5%', hl: true },
@@ -45,19 +47,22 @@ const cards = [
         </p>
         <p class="mt-1 mb-2 text-xs text-muted">{T.unit}</p>
         {c.hl && (
-          <p data-chg-block data-state="none" class="-mt-1 mb-2 h-4 leading-4 text-xs overflow-hidden whitespace-nowrap">
+          <p data-chg-block data-state="none" class="-mt-1 mb-2 h-4 leading-4 text-[11px] sm:text-xs overflow-hidden whitespace-nowrap">
             <span data-chg-row="21K.gram_buy" data-dir="none" class="chg-card chg-fill">
               <span class="chg-line font-medium tabular-nums">
                 <span class="chg-arrow" aria-hidden="true"></span><span data-chg-abs="21K.gram_buy" dir="ltr"></span>
+                <span class="font-normal">{T.cur}</span>
                 <span data-chg-pct="21K.gram_buy" class="chg-paren" dir="ltr"></span>
               </span>
-              <span data-chg-vs class="sr-only min-[400px]:max-sm:not-sr-only lg:not-sr-only text-muted"></span>
+              <span data-chg-vs class="sr-only xl:not-sr-only text-muted"></span>
             </span>
           </p>
         )}
-        <p class="mt-auto pt-1.5 border-t border-line flex items-baseline justify-between gap-2 text-xs text-muted">
+        <!-- Sell line: label + price + unit; at 360px (EN) the value wraps under the label,
+             end-aligned, identically in every card (same widths, same digit counts). -->
+        <p class="mt-auto pt-1.5 border-t border-line flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted">
           <span>{T.sell}</span>
-          <span class="text-ink font-medium tabular-nums"><Price k={`${c.key}.gram_sell`} /></span>
+          <span class="ms-auto whitespace-nowrap"><span class="text-ink font-medium tabular-nums"><Price k={`${c.key}.gram_sell`} /></span> {T.cur}</span>
         </p>
       </li>
     ))}

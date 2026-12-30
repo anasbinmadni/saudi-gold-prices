@@ -1,7 +1,8 @@
 ---
 // Page title row: the H1 and (on price pages) the compact "updated" time in ONE block,
 // so the page opens with header bar -> title row, no breadcrumb or stacked badge layer.
-// The visible breadcrumb is gone site-wide; BreadcrumbList JSON-LD stays in Layout.astro.
+// No visible breadcrumb here (city pages render their own slim one-line breadcrumb above
+// this row in CityPage.astro); BreadcrumbList JSON-LD stays in Layout.astro.
 import LiveTimeBadge from './LiveTimeBadge.astro';
 
 export interface Props {

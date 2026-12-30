@@ -10,6 +10,8 @@ import Icon from './Icon.astro';
 // units.* values.
 // VAT is stated ONCE per page: rows carry purity only; the footer adds one short VAT line
 // (BULLION_VAT_*), except on /bullion/ (vatLine={false}) where the ZATCA notice says it.
+// Currency: SAR in both price headers and a SAR / ر.س unit on every cell at every width
+// (no hidden-on-mobile unit); item labels wrap, so the table fits 360px without scrolling.
 import Price from './Price.astro';
 import BasisLine from './BasisLine.astro';
 import LangBadge from './LangBadge.astro';
@@ -31,7 +33,7 @@ type Cell = [string, number];
 const T = isEn
   ? {
       heading: variant === 'mini' ? 'Gold bar and gold pound prices today' : 'Gold bar and Saudi gold pound prices today',
-      head: ['Item / weight', 'Buy from shop', 'Sell to shop'],
+      head: ['Item / weight', 'Buy from shop (SAR)', 'Sell to shop (SAR)'],
       unit: 'SAR',
       bar: (g: string) => `${g} gold bar (24K)`,
       kilo: '1 kilogram gold bar (24K)',
@@ -46,10 +48,10 @@ const T = isEn
     }
   : {
       heading: variant === 'mini' ? 'سعر الجنيه الذهب والسبائك اليوم' : 'أسعار سبائك الذهب والجنيه الذهب اليوم',
-      head: ['الوزن / الصنف', 'سعر الشراء', 'سعر البيع للمحل'],
+      head: ['الوزن / الصنف', 'سعر الشراء (ر.س)', 'سعر البيع للمحل (ر.س)'],
       unit: 'ر.س',
       bar: (g: string) => `سبيكة ذهب ${g} (عيار 24)`,
-      kilo: 'سبيكة كيلو ذهب (1000 جرام، عيار 24)',
+      kilo: 'سبيكة كيلو ذهب (1,000 جرام، عيار 24)',
       ounceItem: 'أونصة الذهب (31.1 جرام، عيار 24)',
       pound: 'جنيه الذهب السعودي (8 جرام عيار 21)',
       p24: 'نقاء 99.9%',
@@ -60,7 +62,11 @@ const T = isEn
       linkText: 'جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً',
     };
 
-const grams = (g: number) => (isEn ? (g === 1 ? '1 gram' : `${g} grams`) : `${g} جرام`);
+// Weights and every number in copy use en-US grouping ("1,000"), like formatAmount().
+const grams = (g: number) => {
+  const n = g.toLocaleString('en-US');
+  return isEn ? (g === 1 ? '1 gram' : `${n} grams`) : `${n} جرام`;
+};
 const bar = (g: number) => ({ item: T.bar(grams(g)), buy: ['24K.gram_buy', g] as Cell, sell: ['24K.gram_sell', g] as Cell, purity: T.p24 });
 const kilo = { item: T.kilo, buy: ['24K.gram_buy', 1000] as Cell, sell: ['24K.gram_sell', 1000] as Cell, purity: T.p24 };
 const ounceRow = { item: T.ounceItem, buy: UNIT_KEYS.ounceBuy as Cell, sell: UNIT_KEYS.ounceSell as Cell, purity: T.p24, hl: true };
@@ -94,8 +100,8 @@ const td = 'py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap';
               <span class="block font-bold text-gray-900">{b.item}</span>
               <span class="block text-xs font-normal text-muted">{b.purity}</span>
             </th>
-            <td class={`${td} text-accent font-bold`}><Price k={b.buy[0]} m={b.buy[1]} /> <span class="hidden sm:inline text-xs text-muted">{T.unit}</span></td>
-            <td class={`${td} text-gray-800 font-semibold`}><Price k={b.sell[0]} m={b.sell[1]} /> <span class="hidden sm:inline text-xs text-muted">{T.unit}</span></td>
+            <td class={`${td} text-accent font-bold`}><Price k={b.buy[0]} m={b.buy[1]} /> <span class="text-xs font-normal text-muted">{T.unit}</span></td>
+            <td class={`${td} text-gray-800 font-semibold`}><Price k={b.sell[0]} m={b.sell[1]} /> <span class="text-xs font-normal text-muted">{T.unit}</span></td>
           </tr>
         ))}
       </tbody>

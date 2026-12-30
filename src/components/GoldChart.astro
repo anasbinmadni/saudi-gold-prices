@@ -3,7 +3,11 @@
 // tv.js is a heavy third-party script: it is fetched only when the chart is about to be
 // seen (IntersectionObserver, 300px margin), and the widget is created after it has loaded.
 // Each instance gets its own container id, so several charts never collide.
+// The chart is in USD per troy ounce; a one-line note ties it to the SAR gram prices
+// (rates table above, #rates-heading on every page that renders this chart) via the
+// fixed peg from siteFacts.js. The TradingView symbol is unchanged.
 import Icon from './Icon.astro';
+import { USD_SAR_PEG } from '../lib/siteFacts.js';
 
 export interface Props {
   lang?: 'ar' | 'en';
@@ -12,13 +16,28 @@ export interface Props {
 const { lang = 'ar', id = 'tradingview_gold' } = Astro.props;
 const isEn = lang === 'en';
 const T = isEn
-  ? { h: 'Gold price chart (ounce, USD)', locale: 'en' }
-  : { h: 'الرسم البياني لسعر الذهب (أونصة/دولار)', locale: 'ar_AE' };
+  ? {
+      h: 'Gold price chart (ounce, USD)', locale: 'en',
+      note1: 'International spot price in US dollars (USD) per troy ounce. Saudi riyal (SAR) prices per gram are in the',
+      link: 'rates table above',
+      note2: `, converted at the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
+    }
+  : {
+      h: 'الرسم البياني لسعر الذهب (أونصة/دولار)', locale: 'ar_AE',
+      note1: 'سعر الأونصة العالمي الفوري بالدولار الأمريكي (USD). أسعار الجرام بالريال السعودي (ر.س) في',
+      link: 'جدول الأسعار أعلاه',
+      note2: `، محوّلة بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
+    };
 ---
 <section class="bg-surface rounded-lg border border-line overflow-hidden p-1" aria-labelledby={`${id}-heading`}>
-  <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-    <Icon name="chart-line" class="text-accent" />
-    <h2 id={`${id}-heading`} class="text-lg md:text-xl font-bold text-ink">{T.h}</h2>
+  <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
+    <div class="flex items-center gap-2">
+      <Icon name="chart-line" class="text-accent" />
+      <h2 id={`${id}-heading`} class="text-lg md:text-xl font-bold text-ink">{T.h}</h2>
+    </div>
+    <p class="mt-1 text-xs text-muted leading-relaxed tabular-nums">
+      {T.note1} <a href="#rates-heading" class="font-semibold text-accent hover:underline">{T.link}</a>{T.note2}
+    </p>
   </div>
   <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
     <div id={id} data-tv-chart data-tv-locale={T.locale} class="w-full h-full"></div>

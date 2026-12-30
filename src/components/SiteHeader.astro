@@ -1,42 +1,64 @@
 ---
 // Site header: ONE sticky bar at every width — brand, desktop nav (md+), language switch
-// and (below md) a hamburger that opens a slide-in drawer. No second nav row, no visible
-// breadcrumb (BreadcrumbList JSON-LD stays in Layout.astro).
-// Arabic (default) on every page; English labels on /en/ only. On /en/, links flagged
-// `ar: true` (Arabic-only pages) carry the shared "AR" LangBadge.
+// and (below md) a hamburger that opens a slide-in drawer. No second nav row (city pages
+// carry their own slim visible breadcrumb in CityPage.astro).
+// Arabic (default) on every page; English labels on /en/ only.
+// /en/ rule: the desktop bar holds ONLY English destinations. The drawer lists the English
+// pages first, then the Arabic-only pages under one labelled group ("Arabic pages —
+// الصفحات العربية"), each with the "AR" LangBadge + hreflang="ar". Never mixed silently.
 // Drawer: from the inline-start side (right in RTL Arabic, left in English), overlay,
 // closes on overlay / Esc / link click, focus returns to the button, body scroll locked
 // while open, Tab kept inside. Small inline script, no framework.
 import BrandMark from './BrandMark.astro';
 import LangBadge from './LangBadge.astro';
 import Icon from './Icon.astro';
+import { CITIES, cityPath } from '../lib/cities.js';
 export interface Props {
   lang?: 'ar' | 'en';
 }
 const { lang = 'ar' } = Astro.props;
 const isEn = lang === 'en';
+const enCity = (slug: string) => {
+  const c = CITIES.find((x) => x.slug === slug)!;
+  return { href: cityPath(c, 'en'), text: c.name.en };
+};
 
-const nav = isEn
+type NavLink = { href: string; text: string };
+const nav: {
+  home: string; brand: string; aria: string; open: string; close: string; drawer: string;
+  desktop: NavLink[]; drawerLinks: NavLink[];
+  arGroup?: { heading: string; headingAr: string; links: NavLink[] };
+  switchHref: string; switchText: string; switchLang: string; switchDir: string;
+} = isEn
   ? {
       home: '/en/',
       brand: 'Saudi Gold Rates',
       aria: 'Site sections',
       open: 'Open menu', close: 'Close menu', drawer: 'Menu',
+      // English destinations only.
       desktop: [
         { href: '/en/', text: 'Gold rate today' },
-        { href: '/21-karat/', text: '21K gold', ar: true },
-        { href: '/bullion/', text: 'Bullion', ar: true },
-        { href: '/zakat-calculator/', text: 'Zakat calculator', ar: true },
+        enCity('riyadh'),
+        enCity('jeddah'),
+        enCity('dammam'),
+        { href: '/en/#calculator', text: 'Calculator' },
       ],
       drawerLinks: [
         { href: '/en/', text: 'Gold rate today' },
-        { href: '/21-karat/', text: '21K gold', ar: true },
-        { href: '/22-karat/', text: '22K gold', ar: true },
-        { href: '/18-karat/', text: '18K gold', ar: true },
-        { href: '/bullion/', text: 'Bullion and gold pounds', ar: true },
-        { href: '/used-gold/', text: 'Used gold', ar: true },
-        { href: '/zakat-calculator/', text: 'Zakat calculator', ar: true },
+        ...CITIES.map((c) => ({ href: cityPath(c, 'en'), text: `Gold price in ${c.name.en}` })),
+        { href: '/en/#calculator', text: 'Gold price calculator' },
       ],
+      arGroup: {
+        heading: 'Arabic pages', headingAr: 'الصفحات العربية',
+        links: [
+          { href: '/21-karat/', text: '21K gold price' },
+          { href: '/22-karat/', text: '22K gold price' },
+          { href: '/18-karat/', text: '18K gold price' },
+          { href: '/bullion/', text: 'Bullion and gold pounds' },
+          { href: '/used-gold/', text: 'Used gold price' },
+          { href: '/zakat-calculator/', text: 'Zakat calculator' },
+        ],
+      },
       switchHref: '/', switchText: 'العربية', switchLang: 'ar', switchDir: 'rtl',
     }
   : {
@@ -73,8 +95,8 @@ const current = Astro.url.pathname;
       </a>
       <div class="flex items-center gap-1 md:gap-6 shrink-0">
         <nav class="hidden md:flex items-center gap-6" aria-label={nav.aria}>
-          {nav.desktop.map((l: any) => (
-            <a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a>
+          {nav.desktop.map((l) => (
+            <a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-ink transition-colors whitespace-nowrap">{l.text}</a>
           ))}
         </nav>
         <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="shrink-0 inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-3 md:py-1.5 text-sm font-medium text-ink md:border md:border-line md:rounded-md hover:border-gray-300 transition-colors">{nav.switchText}</a>
@@ -97,10 +119,22 @@ const current = Astro.url.pathname;
   </div>
   <nav class="flex-1 overflow-y-auto py-2" aria-label={nav.aria}>
     <ul>
-      {nav.drawerLinks.map((l: any) => (
-        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-medium text-muted hover:bg-canvas hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-accent-soft">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
+      {nav.drawerLinks.map((l) => (
+        <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined} class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-medium text-muted hover:bg-canvas hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-accent-soft">{l.text}</a></li>
       ))}
     </ul>
+    {nav.arGroup && (
+      <div class="mt-2 pt-2 border-t border-line" role="group" aria-labelledby="nav-ar-group">
+        <p id="nav-ar-group" class="px-4 pt-1 pb-1 text-xs font-semibold text-ink">
+          {nav.arGroup.heading} — <span lang="ar" dir="rtl">{nav.arGroup.headingAr}</span>
+        </p>
+        <ul>
+          {nav.arGroup.links.map((l) => (
+            <li><a href={l.href} hreflang="ar" class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-medium text-muted hover:bg-canvas hover:text-ink"><LangBadge text={l.text} /></a></li>
+          ))}
+        </ul>
+      </div>
+    )}
     <p class="mt-2 pt-2 border-t border-line">
       <a href={nav.switchHref} hreflang={nav.switchLang} lang={nav.switchLang} dir={nav.switchDir} class="flex items-center min-h-[44px] px-4 text-[0.9375rem] font-semibold text-ink hover:bg-canvas">{nav.switchText}</a>
     </p>

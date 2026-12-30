@@ -168,9 +168,9 @@ if (faq && faq.length > 0) {
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
       outline: 2px solid #B45309; outline-offset: 2px; border-radius: 4px;
     }
-    /* Data tables at phone widths (down to 360px): compact cells. Secondary columns (USD) are
-       hidden below sm and header labels may wrap, so price + unit stay on one line
-       without a horizontal scroll. */
+    /* Data tables at phone widths (down to 360px): compact cells. The secondary USD column is
+       hidden below md (GoldRatesTable), row/header labels may wrap, so price + SAR unit
+       stay on one line and the overflow-x-auto wrappers never actually scroll. */
     @media (max-width: 639.98px) {
       table th, table td { padding-left: 0.375rem !important; padding-right: 0.375rem !important; font-size: 0.8125rem; }
     }
