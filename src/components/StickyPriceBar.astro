@@ -4,7 +4,8 @@
 // (#hero-prices, else #instant-answer) has scrolled away, and hides again over the footer.
 // Its cells use the same data-p / data-gold-clock hooks as the rest of the page.
 // Layout.astro adds matching body bottom padding on phones so it never covers content.
-// Phones/tablets only (lg:hidden): on desktop the sticky header already keeps the nav in view.
+// Tablets only (hidden below sm, lg:hidden above): round 11 removed the floating
+// ticker on phones; on desktop the sticky header already keeps the nav in view.
 // The whole bar is one link (to #hero-prices): 2.5rem row + 4px top + >=4px bottom padding
 // = a 48px tap target (+1px border; Layout reserves 3.125rem).
 import Price from './Price.astro';
@@ -24,7 +25,7 @@ const T = isEn
 // Both prices are gram prices, so both carry the same per-gram unit (never a bare SAR).
 ---
 
-<div id="sticky-price-bar" class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
+<div id="sticky-price-bar" class="hidden sm:block lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full invisible transition-transform duration-200 motion-reduce:transition-none" aria-label={T.aria}>
   <a href="#hero-prices" class="block min-h-[48px] max-w-content mx-auto bg-surface/95 backdrop-blur border-t border-line sm:border-x sm:rounded-t-lg shadow-[0_-1px_6px_rgba(28,25,23,0.06)] px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
     <span class="flex items-center justify-between gap-3 text-ink tabular-nums whitespace-nowrap min-h-[2.5rem]">
       <span class="flex items-baseline gap-1.5">

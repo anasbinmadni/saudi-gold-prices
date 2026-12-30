@@ -1,38 +1,33 @@
 ---
-// TradingView XAU/USD daily chart, shared by /, /en/ and every city page.
-// tv.js is a heavy third-party script: it is fetched only when the chart is about to be
-// seen (IntersectionObserver, 300px margin), and the widget is created after it has loaded.
-// Each instance gets its own container id, so several charts never collide.
-// The chart is in USD per troy ounce; a one-line note ties it to the SAR gram prices
-// (rates table above, #rates-heading on every page that renders this chart) via the
-// fixed peg from siteFacts.js. The TradingView symbol is unchanged.
 import Icon from './Icon.astro';
 import Price from './Price.astro';
 import { USD_SAR_PEG } from '../lib/siteFacts.js';
-
-export interface Props {
-  lang?: 'ar' | 'en';
-  id?: string;
-}
-const { lang = 'ar', id = 'tradingview_gold' } = Astro.props;
+export interface Props { lang?: 'ar' | 'en'; id?: string; }
+const { lang = 'ar', id = 'gold-chart' } = Astro.props;
 const isEn = lang === 'en';
+// Round 11: SAR/g chart, default 21K, karat + range pills. Own SVG from stored
+// daily records (/api/gold-daily history) + today's live data-p price. No
+// invented points. Per-karat: stored value else stored 24K x karat/24.
 const T = isEn
-  ? {
-      h: 'Gold price chart (ounce, USD)', locale: 'en',
-      note1: 'International spot price in US dollars (USD) per troy ounce. Saudi riyal (SAR) prices per gram are in the',
-      link: 'rates table above',
-      note2: `, converted at the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
+  ? { h: 'Gold price chart (SAR per gram)', karatAria: 'Chart karat', rangeAria: 'Chart range',
+      karat: (k: number) => `${k}K`, range: (d: number) => `${d}D`,
+      note1: 'Daily recorded gram buy prices in Saudi riyals (SAR/g), before making charge and VAT. Spot price and the',
+      link: 'rates table above', note2: ` use the fixed rate of ${USD_SAR_PEG} SAR per USD.`,
       sumSpot: 'Spot now: US$', sumOz: ' per troy ounce · 24K: ', sum21: ' SAR/g · 21K: ', sumEnd: ' SAR/g (buy).',
-    }
-  : {
-      h: 'الرسم البياني لسعر الذهب (أونصة/دولار)', locale: 'ar_AE',
-      note1: 'سعر الأونصة العالمي الفوري بالدولار الأمريكي (USD). أسعار الجرام بالريال السعودي (ر.س) في',
-      link: 'جدول الأسعار أعلاه',
-      note2: `، محوّلة بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
+      now: 'Now', building: 'The daily chart is building from recorded prices; the current price is shown above.',
+      chartAria: 'Line chart of the daily gold gram price in Saudi riyals' }
+  : { h: 'الرسم البياني لسعر الذهب (ريال/جرام)', karatAria: 'عيار الرسم البياني', rangeAria: 'مدة الرسم البياني',
+      karat: (k: number) => `عيار ${k}`, range: (d: number) => `${d} يوم`,
+      note1: 'أسعار شراء الجرام اليومية المسجلة بالريال السعودي (ر.س/جرام)، قبل المصنعية والضريبة. السعر الفوري و',
+      link: 'جدول الأسعار أعلاه', note2: ` بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار.`,
       sumSpot: 'السعر الفوري الآن: ', sumOz: ' دولار للأونصة · عيار 24: ', sum21: ' ر.س/جرام · عيار 21: ', sumEnd: ' ر.س/جرام (شراء).',
-    };
+      now: 'الآن', building: 'يُبنى الرسم اليومي من الأسعار المسجلة؛ السعر الحالي موضح أعلاه.',
+      chartAria: 'رسم خطي لسعر جرام الذهب اليومي بالريال السعودي' };
+const karats = [21, 24, 22, 18];
+const ranges = [7, 30, 90];
+const pill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
 ---
-<section class="bg-surface rounded-lg border border-line overflow-hidden p-1" aria-labelledby={`${id}-heading`}>
+<section id="chart" class="bg-surface rounded-lg border border-line overflow-hidden p-1" aria-labelledby={`${id}-heading`}>
   <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
     <div class="flex items-center gap-2">
       <Icon name="chart-line" class="text-accent" />
@@ -41,45 +36,104 @@ const T = isEn
     <p class="mt-1 text-xs text-muted leading-relaxed tabular-nums">
       {T.note1} <a href="#rates-heading" class="tap-inline font-semibold text-accent hover:underline">{T.link}</a>{T.note2}
     </p>
-    <!-- SSR chart summary: real text without JS/TradingView (Price hooks: build snapshot ->
-         edge fill -> browser refresh, same data path as every price on the page). -->
     <p data-chart-summary class="mt-1.5 text-sm font-medium text-ink leading-relaxed tabular-nums">
       {T.sumSpot}<span class="whitespace-nowrap" dir="ltr"><Price k="spot_usd_oz" /></span>{T.sumOz}<span class="whitespace-nowrap"><Price k="24K.gram_buy" /></span>{T.sum21}<span class="whitespace-nowrap"><Price k="21K.gram_buy" /></span>{T.sumEnd}
     </p>
+    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.karatAria} data-chart-karats>
+        {karats.map((k) => (
+          <button type="button" data-chart-karat={k} aria-pressed={k === 21 ? 'true' : 'false'}
+            class:list={[pill, k === 21 ? 'border-accent/50 bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink']}>{T.karat(k)}</button>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.rangeAria} data-chart-ranges>
+        {ranges.map((d) => (
+          <button type="button" data-chart-range={d} aria-pressed={d === 30 ? 'true' : 'false'}
+            class:list={[pill, d === 30 ? 'border-accent/50 bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink']}>{T.range(d)}</button>
+        ))}
+      </div>
+    </div>
   </div>
-  <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
-    <div id={id} data-tv-chart data-tv-locale={T.locale} class="w-full h-full"></div>
+  <div class="relative w-full h-[300px] md:h-[340px]" data-chart-box data-chart-lang={lang} data-chart-now={T.now} data-chart-building={T.building}>
+    <svg data-chart-svg class="absolute inset-0 w-full h-full" viewBox="0 0 720 320" preserveAspectRatio="none" dir="ltr" role="img" aria-label={T.chartAria}></svg>
+    <p data-chart-status class="absolute inset-x-4 bottom-3 text-xs text-muted tabular-nums"></p>
   </div>
 </section>
-
-<script is:inline define:vars={{ id }}>
+<script is:inline>
   (function () {
-    var box = document.getElementById(id);
+    var box = document.querySelector('[data-chart-box]');
     if (!box) return;
-    function load() {
-      function make() {
-        if (!window.TradingView) return;
-        new TradingView.widget({
-          "autosize": true,
-          "symbol": "OANDA:XAUUSD",
-          "interval": "D",
-          "timezone": "Asia/Riyadh",
-          "theme": "light",
-          "style": "2",
-          "locale": box.getAttribute('data-tv-locale') || 'ar_AE',
-          "enable_publishing": false,
-          "hide_top_toolbar": true,
-          "hide_legend": true,
-          "save_image": false,
-          "container_id": id
-        });
+    var svg = box.querySelector('[data-chart-svg]');
+    var status = box.querySelector('[data-chart-status]');
+    var lang = box.getAttribute('data-chart-lang') || 'ar';
+    var karat = 21, range = 30, history = null;
+    var ON = ['border-accent/50', 'bg-accent-soft', 'text-ink'];
+    var OFF = ['border-line', 'bg-surface', 'text-muted'];
+    function paintPills(attr, val) {
+      document.querySelectorAll('[' + attr + ']').forEach(function (b) {
+        var on = Number(b.getAttribute(attr)) === val;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        ON.forEach(function (c) { b.classList.toggle(c, on); });
+        OFF.forEach(function (c) { b.classList.toggle(c, !on); });
+      });
+    }
+    function karatValue(values, k) {
+      var v = values[k + 'K.gram_buy'];
+      if (Number.isFinite(v) && v > 0) return v;
+      var base = values['24K.gram_buy'];
+      return Number.isFinite(base) && base > 0 ? base * k / 24 : null;
+    }
+    function currentValue(k) {
+      var el = document.querySelector('[data-p="' + k + 'K.gram_buy"]');
+      var n = el ? parseFloat(el.textContent.replace(/,/g, '')) : NaN;
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+    function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function plot() {
+      if (!history) return;
+      var cutoff = Date.now() - range * 86400000;
+      var pts = [];
+      history.forEach(function (rec) {
+        var t = Date.parse(rec.date + 'T12:00:00+03:00');
+        var v = karatValue(rec.values || {}, karat);
+        if (t >= cutoff && v !== null) pts.push({ date: rec.date, v: v });
+      });
+      var todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+      var cur = currentValue(karat);
+      if (cur !== null && (!pts.length || pts[pts.length - 1].date !== todayKey)) pts.push({ date: todayKey, v: cur, now: true });
+      var unit = lang === 'en' ? 'SAR/g' : 'ر.س/جرام';
+      var kLabel = lang === 'en' ? karat + 'K' : 'عيار ' + karat;
+      if (pts.length < 2) {
+        svg.innerHTML = '';
+        status.textContent = kLabel + (cur !== null ? ': ' + fmt(cur) + ' ' + unit + ' · ' : ' · ') + box.getAttribute('data-chart-building');
+        return;
       }
-      if (window.TradingView) { make(); return; }
-      var s = document.createElement('script');
-      s.src = 'https://s3.tradingview.com/tv.js';
-      s.async = true;
-      s.onload = make;
-      document.head.appendChild(s);
+      var vals = pts.map(function (p) { return p.v; });
+      var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+      var pad = Math.max((max - min) * 0.15, max * 0.002);
+      min -= pad; max += pad;
+      var W = 720, H = 320, L = 8, R = 8, Tp = 18, B = 34;
+      var x = function (i) { return L + (W - L - R) * (i / (pts.length - 1)); };
+      var y = function (v) { return Tp + (H - Tp - B) * (1 - (v - min) / (max - min)); };
+      var line = pts.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ');
+      var dots = pts.map(function (p, i) {
+        return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="3.5" fill="#B45309"><title>' + p.date + ': ' + fmt(p.v) + ' ' + unit + '</title></circle>';
+      }).join('');
+      svg.innerHTML = '<polyline points="' + line + '" fill="none" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + dots;
+      var first = pts[0], last = pts[pts.length - 1];
+      status.textContent = kLabel + ' · ' + first.date + ': ' + fmt(first.v) + ' ' + unit + ' → ' + (last.now ? box.getAttribute('data-chart-now') : last.date) + ': ' + fmt(last.v) + ' ' + unit;
+    }
+    document.querySelectorAll('[data-chart-karat]').forEach(function (b) {
+      b.addEventListener('click', function () { karat = Number(b.getAttribute('data-chart-karat')); paintPills('data-chart-karat', karat); plot(); });
+    });
+    document.querySelectorAll('[data-chart-range]').forEach(function (b) {
+      b.addEventListener('click', function () { range = Number(b.getAttribute('data-chart-range')); paintPills('data-chart-range', range); plot(); });
+    });
+    function load() {
+      fetch('/api/gold-daily').then(function (r) { return r.json(); }).then(function (body) {
+        history = Array.isArray(body && body.history) ? body.history : [];
+        plot();
+      }).catch(function () { history = []; plot(); });
     }
     if (!('IntersectionObserver' in window)) { load(); return; }
     var io = new IntersectionObserver(function (entries) {

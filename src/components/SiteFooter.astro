@@ -50,7 +50,8 @@ const T: {
       ],
       trustLead: 'About this site',
       trust: [
-        { href: '/en/about/', text: 'About and methodology' },
+        { href: '/en/methodology/', text: 'Methodology' },
+        { href: '/en/about/', text: 'About us' },
         { href: '/en/contact/', text: 'Contact' },
         { href: '/en/privacy-policy/', text: 'Privacy policy' },
         { href: '/en/disclaimer/', text: 'Disclaimer' },
@@ -91,7 +92,7 @@ const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colo
 ---
 <footer class="bg-surface border-t border-line text-muted mt-16">
   <div class="max-w-content mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
-    <div class="md:col-span-4">
+    <div class={isEn ? 'md:col-span-3' : 'md:col-span-4'}>
       <p class="flex items-center gap-2 text-ink font-bold text-lg mb-3">
         <BrandMark size={22} />
         {T.brand}
@@ -100,7 +101,7 @@ const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colo
       <p class="text-xs">{T.dev} <strong class="text-ink font-semibold">Abraaj Growth Labs</strong></p>
     </div>
 
-    <div class="md:col-span-3">
+    <div class={isEn ? 'md:col-span-2' : 'md:col-span-3'}>
       <h3 class="text-ink font-semibold text-sm mb-1">{T.col1}</h3>
       <ul class="text-sm">
         {T.links.map((l) => (
@@ -128,12 +129,6 @@ const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colo
               <li><a href={l.href} hreflang="ar" lang={l.lang} dir={l.lang === 'ar' ? 'rtl' : undefined} class={fl}><span>{l.ar ? <LangBadge text={l.text} /> : l.text}</span></a></li>
             ))}
           </ul>
-          <p class="text-xs font-semibold uppercase tracking-wide mt-2">{T.trustLead}</p>
-          <ul class="text-sm">
-            {T.trust.map((l) => (
-              <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
-            ))}
-          </ul>
         </>
       ) : (
         <>
@@ -146,6 +141,17 @@ const fl = 'inline-flex items-center min-h-[48px] hover:text-ink transition-colo
         </>
       )}
     </div>
+
+    {isEn && (
+      <div class="md:col-span-2">
+        <h3 class="text-ink font-semibold text-sm mb-1">{T.trustLead}</h3>
+        <ul class="text-sm">
+          {T.trust.map((l) => (
+            <li><a href={l.href} class={fl}><span>{l.text}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
 
   <div class="border-t border-line">

@@ -11,11 +11,10 @@ import GoldChart from '../components/GoldChart.astro';
 
 import PageTitle from '../components/PageTitle.astro';
 import AdBanner from '../components/AdBanner.astro';
-import InstantAnswer from '../components/InstantAnswer.astro';
 import SourceLine from '../components/SourceLine.astro';
-import ChangeBlock from '../components/ChangeBlock.astro';
 import StickyPriceBar from '../components/StickyPriceBar.astro';
 import HeroPrices from '../components/HeroPrices.astro';
+import JumpLinks from '../components/JumpLinks.astro';
 
 // AEO-Optimized FAQ Data (Will be passed to Layout for JSON-LD Schema)
 const faqData = [
@@ -48,7 +47,6 @@ const faqData = [
   faq={faqData}
   breadcrumb="أسعار الذهب مباشر في السعودية"
   pricesInHtml
-  speakable
 >
   <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-line pb-5 mb-6 text-right">
@@ -56,9 +54,9 @@ const faqData = [
       <PageTitle>أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك</PageTitle>
 
       <HeroPrices />
-
-      <InstantAnswer />
     </header>
+
+    <JumpLinks />
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -79,8 +77,6 @@ const faqData = [
           <SourceLine />
         </section>
 
-        <ChangeBlock />
-
         <AdBanner />
 
         <BullionPoundsTable />
@@ -94,32 +90,23 @@ const faqData = [
         <!-- TradingView XAU/USD chart (shared component, lazy-loaded) -->
         <GoldChart />
 
-        <!-- Buyer's Guide -->
-        <section class="bg-surface rounded-lg border border-line p-6 md:p-8 max-w-4xl mx-auto w-full">
-          <h2 class="text-lg md:text-xl font-bold text-ink mb-6">دليل مشتري الذهب في السوق السعودي</h2>
-          
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
-                <Icon name="lightbulb" class="text-accent" /> أي عيار تختار؟
-              </h3>
-              <ul class="space-y-4 text-sm text-gray-600">
-                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 24:</span> الذهب الخالص (نقاء 99.9%). الخيار الأول لحفظ الثروة لعدم وجود مصنعية مرتفعة أو ضرائب.</li>
-                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 21:</span> الأكثر شعبية في السعودية. يمتاز بلون أصفر غني ومتانة لصناعة الحلي والجنيهات.</li>
-                <li class="leading-relaxed"><span class="font-semibold text-ink">عيار 18:</span> المفضل للمشغولات العصرية ذات الفصوص، حيث تمنحه إضافة المعادن صلابة استثنائية.</li>
-              </ul>
-            </div>
-            <div>
-              <h3 class="text-base md:text-lg font-bold text-ink mb-3 flex items-center gap-2">
-                <Icon name="shopping-bag" class="text-accent" /> نصائح ذهبية قبل الشراء
-              </h3>
-              <ul class="space-y-4 text-sm text-gray-600">
-                <li class="leading-relaxed"><strong class="text-gray-900">الدمغة الرسمية:</strong> تأكد دائماً من وجود ختم العيار (مثل 875 لعيار 21) وعلامة الشركة المصنعة.</li>
-                <li class="leading-relaxed"><strong class="text-gray-900">الفاتورة الإلكترونية:</strong> اطلب الفاتورة الضريبية الموضحة <span class="font-semibold text-ink">للوزن الصافي، والمصنعية</span> لضمان حقوقك.</li>
-                <li class="leading-relaxed"><strong class="text-gray-900">الأحجار والفصوص:</strong> استفسر من البائع إذا ما كان سيتم خصم وزن الفصوص عند إعادة البيع.</li>
-              </ul>
-            </div>
+        <!-- Buyer's Guide: card grid (round 11), same facts as before -->
+        <section aria-labelledby="guide-heading">
+          <h2 id="guide-heading" class="text-lg md:text-xl font-bold text-ink mb-4">دليل مشتري الذهب في السوق السعودي</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            {[
+              { icon: 'gem', h: 'عيار 24: لحفظ الثروة', t: 'الذهب الخالص (نقاء 99.9%). الخيار الأول لحفظ الثروة لعدم وجود مصنعية مرتفعة أو ضرائب.' },
+              { icon: 'gem', h: 'عيار 21: الأكثر شعبية', t: 'الأكثر شعبية في السعودية. يمتاز بلون أصفر غني ومتانة لصناعة الحلي والجنيهات.' },
+              { icon: 'gem', h: 'عيار 18: للمشغولات العصرية', t: 'المفضل للمشغولات العصرية ذات الفصوص، حيث تمنحه إضافة المعادن صلابة استثنائية.' },
+              { icon: 'badge-check', h: 'الدمغة الرسمية', t: 'تأكد دائماً من وجود ختم العيار (مثل 875 لعيار 21) وعلامة الشركة المصنعة.' },
+              { icon: 'receipt', h: 'الفاتورة الإلكترونية', t: 'اطلب الفاتورة الضريبية الموضحة للوزن الصافي والمصنعية لضمان حقوقك.' },
+              { icon: 'lightbulb', h: 'الأحجار والفصوص', t: 'استفسر من البائع إذا ما كان سيتم خصم وزن الفصوص عند إعادة البيع.' },
+            ].map((c) => (
+              <article class="guide-card p-5 bg-surface border border-line rounded-lg flex flex-col h-full">
+                <h3 class="text-base font-bold text-ink mb-2 flex items-center gap-2"><Icon name={c.icon as any} class="text-accent" /> {c.h}</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">{c.t}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -146,7 +133,7 @@ const faqData = [
         </section>
 
         <!-- AEO Optimized FAQs -->
-        <section class="mb-8 max-w-4xl mx-auto w-full">
+        <section id="faq" class="mb-8 max-w-4xl mx-auto w-full">
           <h2 class="text-lg md:text-xl font-bold text-ink mb-4">الأسئلة الشائعة عن سعر الذهب</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (

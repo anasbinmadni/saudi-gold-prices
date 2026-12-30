@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  readYesterday, changeView, previousDateKeys, dayKey, LOOKBACK_DAYS, CHANGE_LABELS,
+  readYesterday, readHistory, changeView, previousDateKeys, dayKey, LOOKBACK_DAYS, CHANGE_LABELS,
 } from '../src/lib/daily.js';
 
 // 2026-12-29 12:00 Riyadh (09:00 UTC)
@@ -110,4 +110,15 @@ test('recorded values include 22K / 18K when the payload has them, and stay vali
 test('a failing KV read never throws', async () => {
   const kv = { async get() { throw new Error('kv down'); } };
   assert.equal(await readYesterday(kv, NOW), null);
+});
+
+test('readHistory: stored records only, ascending, gaps absent (round-11 chart)', async () => {
+  const kv = fakeKv({
+    [dayKey('2026-12-29')]: rec('2026-12-29'),
+    [dayKey('2026-12-27')]: rec('2026-12-27'),
+    [dayKey('2026-12-26')]: { date: '2026-12-26', observedAt: 'bad', values: {} },
+  });
+  const h = await readHistory(kv, 7, NOW);
+  assert.deepEqual(h.map((r) => r.date), ['2026-12-27', '2026-12-29']);
+  assert.deepEqual(await readHistory(null, 7, NOW), []);
 });
