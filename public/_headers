@@ -55,6 +55,12 @@
   Cache-Control: public, max-age=0, must-revalidate
 /en/used-gold/
   Cache-Control: public, max-age=0, must-revalidate
+/gold-calculator/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/gold-calculator/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/14k-gold-price-per-gram/
+  Cache-Control: public, max-age=0, must-revalidate
 # City pages (AR /gold-price-in-<city>/ and EN /en/gold-price-in-<city>/, src/lib/cities.js).
 /gold-price-in-*
   Cache-Control: public, max-age=0, must-revalidate

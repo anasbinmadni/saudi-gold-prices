@@ -24,6 +24,9 @@
 /en/22-karat  /en/22-karat/  301
 /en/24-karat  /en/24-karat/  301
 /en/used-gold  /en/used-gold/  301
+/en/14k-gold-price-per-gram  /en/14k-gold-price-per-gram/  301
+/en/gold-calculator  /en/gold-calculator/  301
+/gold-calculator  /gold-calculator/  301
 /privacy-policy  /privacy-policy/  301
 /used-gold  /used-gold/  301
 /zakat-calculator  /zakat-calculator/  301
@@ -103,6 +106,37 @@
 /en/used-gold-price/  /en/used-gold/  301
 /en/scrap-gold  /en/used-gold/  301
 /en/scrap-gold/  /en/used-gold/  301
+# Calculator + 14K per-gram variants (per-gram slug for 18/21/22/24K -> round-14 EN karat page)
+/14k  /en/14k-gold-price-per-gram/  301
+/14k/  /en/14k-gold-price-per-gram/  301
+/14-karat  /en/14k-gold-price-per-gram/  301
+/14-karat/  /en/14k-gold-price-per-gram/  301
+/en/14k  /en/14k-gold-price-per-gram/  301
+/en/14k/  /en/14k-gold-price-per-gram/  301
+/en/14k-gold-price  /en/14k-gold-price-per-gram/  301
+/en/14k-gold-price/  /en/14k-gold-price-per-gram/  301
+/en/18k-gold-price-per-gram  /en/18-karat/  301
+/en/18k-gold-price-per-gram/  /en/18-karat/  301
+/en/18k-gold-price  /en/18-karat/  301
+/en/18k-gold-price/  /en/18-karat/  301
+/en/21k-gold-price-per-gram  /en/21-karat/  301
+/en/21k-gold-price-per-gram/  /en/21-karat/  301
+/en/21k-gold-price  /en/21-karat/  301
+/en/21k-gold-price/  /en/21-karat/  301
+/en/22k-gold-price-per-gram  /en/22-karat/  301
+/en/22k-gold-price-per-gram/  /en/22-karat/  301
+/en/22k-gold-price  /en/22-karat/  301
+/en/22k-gold-price/  /en/22-karat/  301
+/en/24k-gold-price-per-gram  /en/24-karat/  301
+/en/24k-gold-price-per-gram/  /en/24-karat/  301
+/en/24k-gold-price  /en/24-karat/  301
+/en/24k-gold-price/  /en/24-karat/  301
+/gold-price-calculator  /gold-calculator/  301
+/gold-price-calculator/  /gold-calculator/  301
+/en/gold-price-calculator  /en/gold-calculator/  301
+/en/gold-price-calculator/  /en/gold-calculator/  301
+/en/calculator  /en/gold-calculator/  301
+/en/calculator/  /en/gold-calculator/  301
 # Bullion / used gold / zakat variants
 /gold-bullion  /bullion/  301
 /gold-bullion/  /bullion/  301
