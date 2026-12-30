@@ -601,7 +601,14 @@ test('round-16: sitemap hreflang, publisher, peg/spread stated, AR karat parity,
     assert.match(p, new RegExp(`<Price k="${k}K\\.gram_buy"`), `AR ${k}K live buy in answer`);
     assert.match(p, /speakable/, `AR ${k}K speakable`);
     assert.doesNotMatch(p, /31\.10 جرام/, `AR ${k}K no rounded ounce label`);
+    // the constant must be interpolated (template literal), not a quoted '${...}' string
+    assert.doesNotMatch(p, /'[^'\n]*\$\{TROY_OUNCE_G\}[^'\n]*'/, `AR ${k}K ounce label interpolates the constant`);
   }
+  const table = read('src/components/GoldRatesTable.astro');
+  assert.doesNotMatch(table, /31\.10 (g|جرام)/, 'rates table ounce label uses the 31.1035 constant');
+  assert.match(cfg, /lang: 'x-default'/, 'sitemap x-default matches HTML alternates');
+  assert.match(layout, /const websiteURL = isEn \? new URL\('\/en\/'/, 'EN WebSite has its own @id/url');
+  assert.match(layout, /"@id": `\$\{websiteURL\}#website`/, 'WebSite @id per language');
   const chart = read('src/components/GoldChart.astro');
   assert.match(chart, /<noscript>/, 'chart no-JS fallback');
   assert.match(chart, /data-chart-status[^>]*>\{T\.building\}/, 'SSR chart status text, not blank');

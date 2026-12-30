@@ -6,7 +6,8 @@ import sitemap from '@astrojs/sitemap';
 // matching the HTML <link rel="alternate"> pairs (Layout.astro). Arabic is the
 // default locale at the root, English under /en/. The zakat pair has different
 // slugs (/zakat-calculator/ <-> /en/zakat/), so the prefix matcher cannot pair
-// it; serialize adds those two links explicitly. EN-only pages (methodology,
+// it; serialize adds those two links explicitly, plus x-default (= Arabic) on
+// every paired URL, as in the HTML. EN-only pages (methodology,
 // 14K) correctly get no alternates.
 const ZAKAT_PAIR = [
   { url: 'https://saudigoldrates.com/zakat-calculator/', lang: 'ar' },
@@ -24,7 +25,10 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'ar', locales: { ar: 'ar', en: 'en' } },
       serialize(item) {
-        if (ZAKAT_PAIR.some((l) => l.url === item.url)) item.links = ZAKAT_PAIR;
+        if (ZAKAT_PAIR.some((l) => l.url === item.url)) item.links = [...ZAKAT_PAIR];
+        // x-default = the Arabic version, as in the HTML alternates.
+        const ar = item.links?.find((l) => l.lang === 'ar');
+        if (ar) item.links = [...item.links, { url: ar.url, lang: 'x-default' }];
         return item;
       },
     })
