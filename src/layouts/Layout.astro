@@ -3,6 +3,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getSnapshot } from '../lib/snapshot.js';
 import { CITY_LANGUAGE_VERSIONS } from '../lib/cities.js';
+import { PAGE_LANGUAGE_VERSIONS } from '../lib/routes.js';
 
 interface Props {
   // First BreadcrumbList item (defaults to the Arabic homepage). English subpages
@@ -53,12 +54,14 @@ const ogImageAlt = isEn
   ? 'Gold Rate in Saudi Arabia Today: 24K, 22K, 21K and 18K per gram in SAR'
   : 'أسعار الذهب اليوم في السعودية: عيار 24 و22 و21 و18 بالريال';
 
-// Language versions of the same page (hreflang, both directions): the homepage and every
-// city page (pairs generated from src/lib/cities.js). x-default = the Arabic version.
+// Language versions of the same page (hreflang, both directions): the homepage, every
+// city page (pairs generated from src/lib/cities.js) and the about / contact / privacy /
+// disclaimer / bullion pages (src/lib/routes.js). x-default = the Arabic version.
 const LANGUAGE_VERSIONS: Record<string, { ar: string; en: string }> = {
   '/': { ar: '/', en: '/en/' },
   '/en/': { ar: '/', en: '/en/' },
   ...CITY_LANGUAGE_VERSIONS,
+  ...PAGE_LANGUAGE_VERSIONS,
 };
 const versions = noindex ? undefined : LANGUAGE_VERSIONS[canonicalURL.pathname];
 const alternates = versions

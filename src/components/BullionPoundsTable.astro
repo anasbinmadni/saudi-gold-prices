@@ -114,7 +114,7 @@ const td = 'py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap';
     {link && (
       <p class="text-xs md:text-sm text-muted">
         {T.linkLead}{' '}
-        <a href="/bullion/" hreflang={isEn ? 'ar' : undefined} class="inline-flex items-center gap-1 min-h-[48px] font-semibold text-accent hover:underline">{isEn ? <LangBadge text={T.linkText} /> : T.linkText} <Icon name={isEn ? 'arrow-right' : 'arrow-left'} size={16} /></a>
+        <a href={isEn ? '/en/bullion/' : '/bullion/'} class="inline-flex items-center gap-1 min-h-[48px] px-4 rounded-full border border-accent/50 bg-accent-soft font-semibold text-accent hover:underline">{T.linkText} <Icon name={isEn ? 'arrow-right' : 'arrow-left'} size={16} /></a>
       </p>
     )}
   </div>

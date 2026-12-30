@@ -123,13 +123,21 @@ export const CHANGE_ROWS = {
 };
 // Extra keys stored per day for the 22K / 18K hero-card deltas (added 2026-12-30).
 // OPTIONAL: records written before then do not carry them and still validate (only
-// CHANGE_KEYS are required); a 22K / 18K row is compared only when the previous record
-// really holds that karat's value, so those two pills stay hidden (space reserved)
-// until the first record that has them, never estimated from another karat.
+// CHANGE_KEYS are required). The stored 22K / 18K value is used when present. When the
+// previous record predates these keys, its 22K / 18K price is derived from that record's
+// stored 24K gram_buy x karat/24 (PURITY_BASIS below) — the site's own pricing basis:
+// every karat the Worker returns is 24K x karat/24 (tests/prices-basis.test.mjs), the
+// same method 14K uses (UNIT_KEYS.k14Buy). So no hero delta pill is left empty whenever
+// any previous record exists.
 export const OPTIONAL_CHANGE_KEYS = ['22K.gram_buy', '18K.gram_buy'];
 export const OPTIONAL_CHANGE_ROWS = {
   '22K.gram_buy': ['22K.gram_buy', 1],
   '18K.gram_buy': ['18K.gram_buy', 1],
+};
+// Previous-day fallback for OPTIONAL_CHANGE_ROWS: stored key -> [24K key, karat/24].
+export const PURITY_BASIS = {
+  '22K.gram_buy': ['24K.gram_buy', 22 / 24],
+  '18K.gram_buy': ['24K.gram_buy', 18 / 24],
 };
 
 /**

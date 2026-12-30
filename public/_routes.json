@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "include": [
-    "/", "/21-karat/", "/22-karat/", "/18-karat/", "/bullion/", "/used-gold/", "/zakat-calculator/", "/en/",
-    "/gold-price-in-riyadh/", "/gold-price-in-jeddah/", "/gold-price-in-dammam/", "/gold-price-in-makkah/", "/gold-price-in-madinah/",
-    "/en/gold-price-in-riyadh/", "/en/gold-price-in-jeddah/", "/en/gold-price-in-dammam/", "/en/gold-price-in-makkah/", "/en/gold-price-in-madinah/",
-    "/api/*"
-  ],
-  "exclude": []
+  "include": ["/*"],
+  "exclude": [
+    "/_astro/*",
+    "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png",
+    "/og-image.png", "/og-image.svg",
+    "/robots.txt", "/ads.txt", "/llms.txt", "/ai-catalog.json",
+    "/sitemap-index.xml", "/sitemap-0.xml"
+  ]
 }

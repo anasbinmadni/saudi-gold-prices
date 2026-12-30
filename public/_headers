@@ -28,6 +28,17 @@
   Cache-Control: public, max-age=0, must-revalidate
 /disclaimer/
   Cache-Control: public, max-age=0, must-revalidate
+# English versions of the trust pages + bullion (src/lib/routes.js PAIRED_SLUGS).
+/en/about/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/contact/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/privacy-policy/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/disclaimer/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/bullion/
+  Cache-Control: public, max-age=0, must-revalidate
 # City pages (AR /gold-price-in-<city>/ and EN /en/gold-price-in-<city>/, src/lib/cities.js).
 /gold-price-in-*
   Cache-Control: public, max-age=0, must-revalidate

@@ -72,7 +72,7 @@ const T = isEn
         { href: '/21-karat/', text: '21K' },
         { href: '/22-karat/', text: '22K' },
         { href: '/18-karat/', text: '18K' },
-        { href: '/bullion/', text: 'Bullion' },
+        { href: '/en/bullion/', text: 'Bullion', en: true },
         { href: '/used-gold/', text: 'Used gold' },
         { href: '/zakat-calculator/', text: 'Zakat' },
       ],
@@ -158,7 +158,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
             <li>
               <a href={cityPath(o, lang)} aria-current={o.slug === city.slug ? 'page' : undefined} class="city-pill group inline-flex items-center min-h-[48px]">
                 <span class:list={[
-                  'inline-flex items-center h-7 px-2.5 rounded-full border text-xs font-medium transition-colors',
+                  'inline-flex items-center h-7 px-2.5 rounded-full border text-xs font-medium tabular-nums transition-colors',
                   o.slug === city.slug
                     ? 'border-accent/50 bg-accent-soft text-ink'
                     : 'border-line bg-surface text-muted group-hover:text-ink group-hover:border-gray-300',
@@ -266,7 +266,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
             </p>
             <ul class="flex flex-wrap gap-2" aria-labelledby={`pills-pages-${lang}`}>
               {T.pages.map((l) => (
-                <li><a href={l.href} hreflang={isEn ? 'ar' : undefined} class={`${pill} border-line bg-surface text-muted hover:text-ink hover:border-gray-300`}><span>{isEn ? <LangBadge text={l.text} /> : l.text}</span></a></li>
+                <li><a href={l.href} hreflang={isEn && !l.en ? 'ar' : undefined} class={`${pill} border-line bg-surface text-muted hover:text-ink hover:border-gray-300`}><span>{isEn && !l.en ? <LangBadge text={l.text} /> : l.text}</span></a></li>
               ))}
             </ul>
           </div>

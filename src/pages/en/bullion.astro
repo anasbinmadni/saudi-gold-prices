@@ -1,0 +1,175 @@
+---
+// English version of /bullion/ (hreflang pair, src/lib/routes.js). Same price table as the
+// Arabic page — the shared BullionPoundsTable (bars 1 g–1 kg, ounce, Saudi pound; buy + sell
+// on the gram basis): build snapshot -> edge rewrite (/en/bullion/ is in PRICE_PATHS) ->
+// browser refresh. VAT stated once, in the ZATCA paragraph below (vatLine={false}).
+// Same facts as the Arabic page; links to Arabic-only pages carry the AR badge + hreflang.
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import BullionPoundsTable from '../../components/BullionPoundsTable.astro';
+import SourceLine from '../../components/SourceLine.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import LangBadge from '../../components/LangBadge.astro';
+import StickyPriceBar from '../../components/StickyPriceBar.astro';
+import { VAT_RATE } from '../../lib/siteFacts.js';
+const vatPct = Math.round(VAT_RATE * 100);
+
+const faqData = [
+  {
+    question: 'Is the gold pound VAT-exempt in Saudi Arabia?',
+    answer: `No. The pound is 21K, so ${vatPct}% VAT applies to it; the zero rate covers 24K bars of 99% purity or more. See "VAT zero rating for bars" on this page.`,
+  },
+  {
+    question: 'What are the best-known gold bar brands in Saudi Arabia?',
+    answer: 'Trusted, hallmarked brands are available in the market, such as Al Rajhi bars, PAMP and Valcambi. All are fine as long as they carry the purity stamp and come in their original packaging.',
+  },
+  {
+    question: 'Should I open the packaging of a gold bar after buying it?',
+    answer: 'Opening the sealed plastic packaging that carries the serial number and certificate is not recommended. An opened bar can lose part of its value on resale because the dealer has to test it again.',
+  },
+  {
+    question: 'Is the price of a gold bar the gram price times its weight?',
+    answer: 'Almost. The price in the table = the 24K gram buy price × the bar weight. When you buy from a shop, a small minting premium is added that varies by manufacturer, and it costs less per gram the heavier the bar.',
+  },
+  {
+    question: 'At what price will a shop buy my gold bar?',
+    answer: 'The shop buys the bar at the 24K gram sell price times its weight, which is a little below the buy price shown, and the minting premium is not refunded. So compare today\'s gold bar prices in the table above with the shop\'s offer before you sell.',
+  },
+];
+---
+
+<Layout
+  title="Gold Bar and Gold Pound Prices Today in Saudi Arabia"
+  description="Gold bar (24K) and Saudi gold pound prices today in SAR: 1, 10 and 100 gram bars, ounce and kilo, buy and sell, with VAT rules."
+  faq={faqData}
+  breadcrumb="Gold bars and gold pounds"
+  lang="en"
+  pricesInHtml
+>
+  <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+
+      <PageTitle lang="en" timeText="Bullion prices updated:">Gold Bar and Gold Pound Prices in Saudi Arabia</PageTitle>
+
+      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed mb-3">
+        24K gold bars (99.9% purity) are the safe haven and the best choice for investing in Saudi Arabia. Below are today's gold bar prices for every weight, from a single gram up to the one-kilogram bar.
+      </p>
+
+      <SourceLine lang="en" />
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <main class="lg:col-span-8 space-y-10 min-w-0">
+
+        <AdBanner />
+
+        <BullionPoundsTable lang="en" ounce link={false} vatLine={false} heading="Gold bar and gold pound price table (live)" />
+
+        <AdBanner />
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">Guide to investing in gold bars in Saudi Arabia</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                <Icon name="shield-check" class="text-accent" /> VAT zero rating for bars
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                According to the Zakat, Tax and Customs Authority (ZATCA), investment gold (of at least <span class="font-semibold text-ink">99%</span> purity and tradable on the market) is zero-rated for VAT. This covers all 24K bars. The Saudi gold pound is 21K (87.5% purity), so it does not qualify: {vatPct}% VAT applies to the full invoice. Its price is also on the <a href="/21-karat/" hreflang="ar" class="tap-inline font-semibold text-accent hover:underline"><LangBadge text="21 karat gold price today" /></a> page.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                <Icon name="scale" class="text-accent" /> Best bar weights for investing
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Investors are advised to buy bars of <span class="font-semibold text-ink">50 to 100 grams</span> (or the 31.1-gram ounce). The heavier the bar, the lower its minting premium per gram, which improves your return when you sell compared with small 1-gram bars. When you sell, the shop pays the gram sell price, which is below the buy price (see <a href="/used-gold/" hreflang="ar" class="tap-inline font-semibold text-accent hover:underline"><LangBadge text="used gold and bar selling prices" /></a>), and remember that bar savings count towards zakat once they reach the nisab (<a href="/zakat-calculator/" hreflang="ar" class="tap-inline font-semibold text-accent hover:underline"><LangBadge text="gold zakat calculator" /></a>).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">Bar weights compared (premium and liquidity)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start text-sm">
+              <thead class="bg-gray-50 border-b border-gray-200 text-gray-700">
+                <tr>
+                  <th class="py-3 px-4 text-start">Bar weight</th>
+                  <th class="py-3 px-4 text-start">Premium per gram</th>
+                  <th class="py-3 px-4 text-start">Ease of selling</th>
+                  <th class="py-3 px-4 text-start">Investment rating</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-gray-600">
+                <tr>
+                  <td class="py-3 px-4 font-bold text-gray-900">1 to 5 grams</td>
+                  <td class="py-3 px-4 text-ink font-medium">Relatively high</td>
+                  <td class="py-3 px-4">Very easy</td>
+                  <td class="py-3 px-4">Good for gifts and small savings</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-gray-900">10 to 31.1 grams (ounce)</td>
+                  <td class="py-3 px-4 text-accent font-medium">Moderate</td>
+                  <td class="py-3 px-4">Very easy</td>
+                  <td class="py-3 px-4 font-bold text-ink bg-surface">Excellent for the average investor</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-gray-900">50 to 100 grams</td>
+                  <td class="py-3 px-4 text-ink font-medium">Low</td>
+                  <td class="py-3 px-4">Easy</td>
+                  <td class="py-3 px-4 font-bold text-ink bg-surface">The best professional choice</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-gray-900">1 kilogram (1,000 grams)</td>
+                  <td class="py-3 px-4 text-ink font-bold">The lowest</td>
+                  <td class="py-3 px-4 text-accent">Needs a buyer with high liquidity</td>
+                  <td class="py-3 px-4">For large investors and institutions</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Gold bar and gold pound FAQ</h2>
+          <div class="space-y-4">
+            {faqData.map((faq) => (
+              <details class="group bg-surface border border-line rounded-lg">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 text-gray-900">
+                  <span>{faq.question}</span>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
+                  </span>
+                </summary>
+                <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <p class="text-sm">
+          <a href="/bullion/" hreflang="ar" lang="ar" dir="rtl" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">هذه الصفحة بالعربية: أسعار سبائك الذهب والجنيه الذهب</a>
+        </p>
+
+      </main>
+
+      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
+        <div class="sticky top-24">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />Work out zakat on your savings</h3>
+            <a href="/zakat-calculator/" hreflang="ar" class="block w-full min-h-[48px] bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition"><LangBadge text="Use the gold zakat calculator" /></a>
+          </div>
+          <AdBanner variant="vertical" />
+        </div>
+      </aside>
+
+    </div>
+  </div>
+  <StickyPriceBar lang="en" />
+</Layout>

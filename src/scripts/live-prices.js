@@ -58,9 +58,10 @@ async function refreshPrices() {
 }
 
 // Today vs yesterday: the change block and the four hero-card deltas (each a [data-chg-block];
-// any row id changeView() returns is filled, 22K / 18K included).
-// Only updated on a valid "ok" reply. On any failure the state already in the HTML is
-// kept: edge-filled, or hidden (no comparison is shown, never an estimate).
+// any row id changeView() returns is filled, 22K / 18K included — the same shared
+// changeView() as the edge, so a previous record without 22K / 18K is filled here on the
+// same 24K x karat/24 purity basis). Only updated on a valid "ok" reply. On any failure
+// the state already in the HTML is kept: edge-filled, or hidden (no comparison shown).
 async function refreshChange(data) {
   const blocks = document.querySelectorAll('[data-chg-block]');
   if (!blocks.length) return;
