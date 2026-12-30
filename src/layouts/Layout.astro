@@ -79,6 +79,9 @@ const snap = pricesInHtml ? await getSnapshot() : null;
 const dateModified = modifiedDate ?? (snap ? snap.fetchedAt.toISOString() : undefined);
 
 // Per-page JSON-LD: only facts that are true for this page.
+// One WebSite entity per language (distinct @id, so the Arabic and English names and
+// languages never collide on the same node); both share one publisher Organization.
+const websiteURL = isEn ? new URL('/en/', Astro.site).href : siteURL.href;
 const webPage: Record<string, unknown> = {
   "@type": "WebPage",
   "@id": canonicalURL.href,
@@ -86,7 +89,7 @@ const webPage: Record<string, unknown> = {
   "name": title,
   "description": description,
   "inLanguage": isEn ? "en" : "ar-SA",
-  "isPartOf": { "@id": `${siteURL.href}#website` },
+  "isPartOf": { "@id": `${websiteURL}#website` },
 };
 if (dateModified) webPage.dateModified = dateModified;
 if (speakable) {
@@ -106,8 +109,8 @@ const schemaGraph: any[] = [
   publisher,
   {
     "@type": "WebSite",
-    "@id": `${siteURL.href}#website`,
-    "url": isEn ? new URL('/en/', Astro.site).href : siteURL.href,
+    "@id": `${websiteURL}#website`,
+    "url": websiteURL,
     "name": isEn ? "Saudi Gold Rates" : "أسعار الذهب السعودية",
     "inLanguage": isEn ? "en" : "ar-SA",
     "publisher": { "@id": publisher["@id"] }
