@@ -38,6 +38,15 @@ const clock = snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—';
 
 const others = CITIES.filter((o) => o.slug !== city.slug);
 const otherLang = isEn ? 'ar' : 'en';
+// Arabic city pages: the link back to the homepage uses a different descriptive anchor
+// per city (in CITIES order), so the site does not repeat one exact-match phrase.
+const AR_HOME_ANCHORS = [
+  'أسعار الذهب اليوم في السعودية',
+  'سعر الذهب اليوم بيع وشراء في المملكة',
+  'أسعار الذهب مباشر بالريال',
+  'أسعار الذهب اليوم في السعودية لكل العيارات',
+  'سعر الذهب اليوم في السعودية بالريال',
+];
 
 const T = isEn
   ? {
@@ -108,7 +117,7 @@ const T = isEn
       moreH: 'صفحات أسعار الذهب ذات الصلة',
       moreNote: '',
       more: [
-        { href: '/', text: 'أسعار الذهب اليوم في السعودية', note: 'جدول جميع الأعيرة والأونصة والتولة', ar: false },
+        { href: '/', text: AR_HOME_ANCHORS[CITIES.indexOf(city) % AR_HOME_ANCHORS.length], note: 'جدول جميع الأعيرة والأونصة والتولة', ar: false },
         { href: '/21-karat/', text: 'سعر الذهب عيار 21 اليوم', note: 'سعر الجرام والجنيه وأوزان عيار 21', ar: false },
         { href: '/22-karat/', text: 'سعر الذهب عيار 22', note: 'الذهب الخليجي والهندي (916)', ar: false },
         { href: '/18-karat/', text: 'سعر الذهب عيار 18', note: 'المجوهرات والمشغولات العصرية (750)', ar: false },

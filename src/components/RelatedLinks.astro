@@ -10,8 +10,18 @@ export interface Props {
   cities?: boolean;
 }
 const { current, heading = 'صفحات أسعار الذهب ذات الصلة', cities = true } = Astro.props;
+// Anchor for the link back to the homepage, varied per page (descriptive, not one
+// exact-match phrase everywhere). Pages not listed use the default.
+const HOME_ANCHOR: Record<string, string> = {
+  '/21-karat/': 'أسعار الذهب اليوم لكل العيارات بالريال',
+  '/22-karat/': 'أسعار الذهب مباشر بالريال السعودي',
+  '/18-karat/': 'أسعار الذهب اليوم في السعودية',
+  '/bullion/': 'سعر جرام الذهب اليوم بيع وشراء',
+  '/used-gold/': 'سعر الذهب اليوم بيع وشراء',
+  '/zakat-calculator/': 'أسعار الذهب مباشر في السعودية',
+};
 const links = [
-  { href: '/', text: 'أسعار الذهب اليوم في السعودية', note: 'جدول جميع الأعيرة والأونصة والتولة' },
+  { href: '/', text: HOME_ANCHOR[current] ?? 'أسعار الذهب اليوم في السعودية', note: 'جدول جميع الأعيرة والأونصة والتولة' },
   { href: '/21-karat/', text: 'سعر الذهب عيار 21 اليوم', note: 'سعر الجرام والجنيه وأوزان عيار 21' },
   { href: '/bullion/', text: 'أسعار سبائك الذهب والجنيه الذهب', note: 'سبائك عيار 24 من 1 جرام إلى الكيلو' },
   { href: '/used-gold/', text: 'سعر بيع الذهب المستعمل (الكسر)', note: 'كم تقبض عند بيع ذهبك للمحل' },

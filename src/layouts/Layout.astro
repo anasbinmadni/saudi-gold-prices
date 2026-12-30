@@ -47,6 +47,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const siteURL = new URL('/', Astro.site);
 const isHome = canonicalURL.pathname === '/';
 
+// Open Graph / Twitter share image: one absolute URL for every page, alt text in page language.
+const ogImageURL = new URL('/og-image.png', Astro.site).href;
+const ogImageAlt = isEn
+  ? 'Gold Rate in Saudi Arabia Today: 24K, 22K, 21K and 18K per gram in SAR'
+  : 'أسعار الذهب اليوم في السعودية: عيار 24 و22 و21 و18 بالريال';
+
 // Language versions of the same page (hreflang, both directions): the homepage and every
 // city page (pairs generated from src/lib/cities.js). x-default = the Arabic version.
 const LANGUAGE_VERSIONS: Record<string, { ar: string; en: string }> = {
@@ -129,6 +135,8 @@ if (faq && faq.length > 0) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Browser UI colour = site accent (tailwind accent.DEFAULT, favicon body). -->
+  <meta name="theme-color" content="#B45309" />
   {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -208,6 +216,19 @@ if (faq && faq.length > 0) {
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:site_name" content={isEn ? 'Saudi Gold Rates' : 'أسعار الذهب مباشر بالسعودية'} />
+  <!-- Shared 1200x630 share image (AR + EN). Raster PNG; source design: public/og-image.svg. -->
+  <meta property="og:image" content={ogImageURL} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogImageAlt} />
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageURL} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
 
   <!-- Smart Non-Blocking Loader for GA4 & AdSense (Optimized to 5 seconds) -->
   <script is:inline>
