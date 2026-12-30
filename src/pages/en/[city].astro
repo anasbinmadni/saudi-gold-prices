@@ -1,0 +1,11 @@
+---
+// English city pages: /en/gold-price-in-<city>/ (cities and their text: src/lib/cities.js).
+import CityPage from '../../components/CityPage.astro';
+import { CITIES, citySlug } from '../../lib/cities.js';
+
+export function getStaticPaths() {
+  return CITIES.map((city) => ({ params: { city: citySlug(city) }, props: { city } }));
+}
+const { city } = Astro.props;
+---
+<CityPage city={city} lang="en" />

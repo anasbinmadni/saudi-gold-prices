@@ -2,7 +2,8 @@
 // Site footer. Arabic (default) on every page; English wording on /en/ only.
 import { VAT_RATE } from '../lib/siteFacts.js';
 import BrandMark from './BrandMark.astro';
-import ArBadge from './ArBadge.astro';
+import { CITIES, cityPath } from '../lib/cities.js';
+import LangBadge from './LangBadge.astro';
 export interface Props {
   lang?: 'ar' | 'en';
 }
@@ -10,6 +11,12 @@ const { lang = 'ar' } = Astro.props;
 const year = new Date().getFullYear();
 const vatPct = Math.round(VAT_RATE * 100);
 const isEn = lang === 'en';
+// City pages in the footer's language (Arabic footer -> Arabic city pages, English -> English).
+const cityLinks = CITIES.map((c) => ({
+  href: cityPath(c, lang),
+  text: isEn ? `Gold price in ${c.name.en}` : `سعر الذهب في ${c.name.ar}`,
+}));
+const cityCol = isEn ? 'Gold price by city' : 'سعر الذهب في المدن';
 
 const T = isEn
   ? {
@@ -66,7 +73,7 @@ const T = isEn
 ---
 <footer class="bg-surface border-t border-line text-muted mt-16">
   <div class="max-w-content mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
-    <div class="md:col-span-5">
+    <div class="md:col-span-4">
       <p class="flex items-center gap-2 text-ink font-bold text-lg mb-3">
         <BrandMark size={22} />
         {T.brand}
@@ -75,11 +82,20 @@ const T = isEn
       <p class="text-xs">{T.dev} <strong class="text-ink font-semibold">Abraaj Growth Labs</strong></p>
     </div>
 
-    <div class="md:col-span-4">
+    <div class="md:col-span-3">
       <h3 class="text-ink font-semibold text-sm mb-4">{T.col1}</h3>
       <ul class="space-y-2.5 text-sm">
         {T.links.map((l: any) => (
-          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}{l.ar && <ArBadge />}</a></li>
+          <li><a href={l.href} class="hover:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="md:col-span-2">
+      <h3 class="text-ink font-semibold text-sm mb-4">{cityCol}</h3>
+      <ul class="space-y-2.5 text-sm">
+        {cityLinks.map((l) => (
+          <li><a href={l.href} class="hover:text-ink transition-colors">{l.text}</a></li>
         ))}
       </ul>
     </div>
@@ -88,7 +104,7 @@ const T = isEn
       <h3 class="text-ink font-semibold text-sm mb-4">{T.col2}</h3>
       <ul class="space-y-2.5 text-sm">
         {T.trust.map((l: any) => (
-          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.text}{l.ar && <ArBadge />}</a></li>
+          <li><a href={l.href} hreflang={l.hreflang} lang={l.lang} class="hover:text-ink transition-colors">{l.ar ? <LangBadge text={l.text} /> : l.text}</a></li>
         ))}
       </ul>
     </div>

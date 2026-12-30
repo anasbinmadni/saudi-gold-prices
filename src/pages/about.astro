@@ -1,6 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
+import { METHOD_AR, MARGIN_AR, UNITS_AR } from '../lib/siteFacts.js';
 ---
 
 <Layout 
@@ -62,7 +63,7 @@ import Layout from '../layouts/Layout.astro';
             <div>
               <h3 class="text-lg font-bold text-gray-900 mb-2">التحويل ومعادلة العيارات</h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                يتم تحويل السعر إلى الريال السعودي (بسعر الصرف الثابت 3.75 ريال لكل دولار)، ثم تقوم خوارزمياتنا باحتساب القيمة الدقيقة لكل عيار بناءً على نسبة النقاء (مثال: عيار 21 يمثل 87.5% من الذهب الخالص)، ثم نعرض سعر شراء وسعر بيع تقديريين بفارق صغير (نحو 0.5%) حول السعر الخام.
+                {METHOD_AR} {MARGIN_AR} {UNITS_AR}
               </p>
             </div>
           </div>

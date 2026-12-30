@@ -23,6 +23,21 @@ export const PRICE_SOURCE_HOST = 'api.gold-api.com';
 export const PRICE_REFRESH_MIN = 15;
 export const USD_SAR_PEG = 3.75;
 export const TROY_OUNCE_G = 31.1035;
+export const TOLA_G = 11.6638;      // shown as "11.66 g"
+export const POUND_21K_G = 8;       // Saudi gold pound = 8 g of 21k
+
+// Pricing basis (verified on the live Worker payload 2026-12-29): gram_buy = raw gram
+// x 1.005, gram_sell = raw x 0.995. The Worker's units.* (ounce/tola/pound/kilo) and
+// per-karat .usd are MIDPOINT-based, so the site never shows them: every ounce, tola,
+// pound, bar and USD figure is derived from the displayed gram buy/sell price instead
+// (src/lib/prices.js UNIT_KEYS). One wording for that basis, used everywhere:
+export const MARGIN_PCT = '0.5%';
+export const METHOD_AR = `سعر الجرام الخام = سعر أونصة الذهب الفوري بالدولار × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} جرام × نقاء العيار (العيار ÷ 24)، ويُحدَّث كل ${PRICE_REFRESH_MIN} دقيقة.`;
+export const METHOD_EN = `Raw gram price = spot gold price in USD per ounce × ${USD_SAR_PEG} ÷ ${TROY_OUNCE_G} grams × karat purity (karat ÷ 24), refreshed every ${PRICE_REFRESH_MIN} minutes.`;
+export const MARGIN_AR = `الشراء = السعر الخام +${MARGIN_PCT}، والبيع للمحل = −${MARGIN_PCT}، قبل المصنعية وضريبة القيمة المضافة.`;
+export const MARGIN_EN = `Buy = raw gold price +${MARGIN_PCT}, sell to shop = −${MARGIN_PCT}, before making charge and VAT.`;
+export const UNITS_AR = 'الأونصة والتولة والجنيه والسبائك محسوبة من سعر شراء/بيع الجرام.';
+export const UNITS_EN = 'Ounce, tola, pound and bars are calculated from the gram buy/sell price above.';
 
 // Zakat on gold — ONE basis for the calculator and every page text (src/lib/zakat.js).
 // Basis: nisab = 85 g of PURE gold (24k-equivalent); other karats count by purity

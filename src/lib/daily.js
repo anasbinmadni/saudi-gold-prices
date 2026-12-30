@@ -7,13 +7,15 @@
 //   value { date, observedAt (ISO), values: { '21K.gram_buy': n, ... } }
 // Overwritten at most once per 15-minute slot, so the record left at the end of a day
 // is that day's last observed price (its observedAt is shown on the page).
-// "Yesterday" = the record for the previous Riyadh date. If it does not exist (KV not
-// bound, first day after setup, no traffic yesterday) the page says so; nothing is
-// estimated or back-filled.
+// "Yesterday" = the record for the previous Riyadh date; if that day has no record (no
+// traffic, outage) the newest record of the previous LOOKBACK_DAYS days is used and the
+// block says "previous price" with that record's real date instead of "yesterday".
+// If none exists (KV not bound, first day after setup) the page says so; nothing is
+// estimated or back-filled. Records have no TTL (kept indefinitely).
 //
 // Plain JS, no Node APIs: imported by functions/ (edge) and src/scripts (browser).
 import {
-  CHANGE_KEYS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
+  CHANGE_KEYS, CHANGE_ROWS, readPrice, riyadhDateKey, previousDateKey, computeChange, formatChange,
   formatAmount, formatRiyadhDay, formatRiyadhTime,
 } from './prices.js';
 
@@ -59,37 +61,80 @@ export async function recordDay(kv, data, now = new Date()) {
   }
 }
 
-/** Yesterday's record (previous Riyadh date), or null. Never throws. */
+// How far back readYesterday looks for the latest previous record (days with no
+// traffic leave no record: weekends, outages, the first days after setup).
+export const LOOKBACK_DAYS = 7;
+
+/** The Riyadh date keys before `now`, newest first: [yesterday, day before, ...]. */
+export function previousDateKeys(now = new Date(), days = LOOKBACK_DAYS) {
+  const keys = [];
+  let key = riyadhDateKey(now);
+  for (let i = 0; i < days; i++) {
+    key = previousDateKey(key);
+    keys.push(key);
+  }
+  return keys;
+}
+
+/**
+ * The latest stored record from a previous Riyadh date: yesterday's if it exists,
+ * otherwise the newest one within LOOKBACK_DAYS. Returns the actual dated record
+ * (rec.date says which day it is) or null. Never invents or interpolates a value.
+ * Records are never expired (no TTL), so older days stay readable. Never throws.
+ */
 export async function readYesterday(kv, now = new Date()) {
   try {
     if (!kv) return null;
-    const date = previousDateKey(riyadhDateKey(now));
-    const rec = await kv.get(dayKey(date), { type: 'json', cacheTtl: 600 });
-    return isValidRecord(rec) && rec.date === date ? rec : null;
+    const dates = previousDateKeys(now);
+    const recs = await Promise.all(dates.map((date) =>
+      kv.get(dayKey(date), { type: 'json', cacheTtl: 600 }).catch(() => null)));
+    for (let i = 0; i < dates.length; i++) {
+      if (isValidRecord(recs[i]) && recs[i].date === dates[i]) return recs[i];
+    }
+    return null;
   } catch (err) {
     console.error('gold daily: read failed', err);
     return null;
   }
 }
 
+// Wording for the comparison block: "yesterday" only when the record really is from
+// yesterday; otherwise the neutral "previous price" (the note always names its date).
+export const CHANGE_LABELS = {
+  yesterday: { heading: 'سعر الذهب اليوم مقارنة بأمس', card: 'أمس', note: 'سعر أمس' },
+  previous: { heading: 'سعر الذهب اليوم مقارنة بآخر سعر سابق', card: 'السعر السابق', note: 'السعر السابق' },
+};
+export const CHANGE_LABELS_EN = {
+  yesterday: { heading: 'Gold price today vs yesterday', card: 'Yesterday', note: "Yesterday's price" },
+  previous: { heading: 'Gold price today vs the previous recorded price', card: 'Previous price', note: 'Previous price' },
+};
+export const changeLabels = (lang = 'ar') => (lang === 'en' ? CHANGE_LABELS_EN : CHANGE_LABELS);
+
 /**
  * Everything the change block shows, as text. Shared by the edge rewriter and the
  * browser so both render identical wording. Returns null if a comparison is impossible.
  */
-export function changeView(data, yesterday) {
+export function changeView(data, yesterday, lang = 'ar', now = new Date()) {
   if (!isValidRecord(yesterday)) return null;
+  const isYesterday = yesterday.date === previousDateKey(riyadhDateKey(now));
   const rows = {};
-  for (const k of CHANGE_KEYS) {
-    const c = computeChange(readPrice(data, k), yesterday.values[k]);
+  for (const [id, [k, m]] of Object.entries(CHANGE_ROWS)) {
+    // Same key x multiplier on both days (ounce = 24K gram_buy x 31.1035 today AND
+    // yesterday), so old records' midpoint ounce value never enters the delta.
+    const cur = readPrice(data, k);
+    const prev = yesterday.values[k];
+    const c = computeChange(cur === null ? NaN : cur * m, prev * m);
     if (!c) return null;
     const f = formatChange(c);
-    rows[k] = { dir: c.dir, yday: formatAmount(yesterday.values[k]), abs: f.abs, pct: f.pct };
+    rows[id] = { dir: c.dir, yday: formatAmount(prev * m), abs: f.abs, pct: f.pct };
   }
   const observed = new Date(yesterday.observedAt);
   return {
     rows,
+    isYesterday,
+    labels: changeLabels(lang)[isYesterday ? 'yesterday' : 'previous'],
     ydate: yesterday.date,
-    ydateText: formatRiyadhDay(new Date(`${yesterday.date}T12:00:00+03:00`)),
-    yclock: formatRiyadhTime(observed),
+    ydateText: formatRiyadhDay(new Date(`${yesterday.date}T12:00:00+03:00`), lang),
+    yclock: formatRiyadhTime(observed, lang),
   };
 }

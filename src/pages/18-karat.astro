@@ -3,6 +3,9 @@ import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
+import SourceLine from '../components/SourceLine.astro';
+import BasisLine from '../components/BasisLine.astro';
+import { TOLA_G, TROY_OUNCE_G } from '../lib/siteFacts.js';
 
 // SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -38,8 +41,8 @@ const rows18k = [
   { label: '1 جرام عيار 18', buy: ['18K.gram_buy', 1], sell: ['18K.gram_sell', 1] },
   { label: '5 جرام عيار 18', buy: ['18K.gram_buy', 5], sell: ['18K.gram_sell', 5] },
   { label: '10 جرام عيار 18', buy: ['18K.gram_buy', 10], sell: ['18K.gram_sell', 10] },
-  { label: 'تولة عيار 18 (11.66 جرام)', buy: ['18K.gram_buy', 11.66], sell: ['18K.gram_sell', 11.66] },
-  { label: 'أونصة عيار 18 (31.1 جرام)', buy: ['18K.gram_buy', 31.1], sell: ['18K.gram_sell', 31.1], hl: true }
+  { label: 'تولة عيار 18 (11.66 جرام)', buy: ['18K.gram_buy', TOLA_G], sell: ['18K.gram_sell', TOLA_G] },
+  { label: 'أونصة عيار 18 (31.10 جرام)', buy: ['18K.gram_buy', TROY_OUNCE_G], sell: ['18K.gram_sell', TROY_OUNCE_G], hl: true }
 ];
 ---
 
@@ -65,10 +68,7 @@ const rows18k = [
         عيار 18 هو <span class="font-semibold text-ink">العيار المفضل للمشغولات العصرية</span> والمجوهرات المرصعة بالألماس في السعودية، نظراً لصلابته العالية التي تسمح بتصاميم دقيقة. تجد هنا سعر الذهب عيار 18 اليوم للجرام بيعاً وشراءً <span class="font-semibold text-ink">محدثة لحظياً</span>.
       </p>
 
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
-        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
-      </p>
+      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -106,6 +106,7 @@ const rows18k = [
             </table>
           </div>
           <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+            <BasisLine class="mb-1" />
             * السعر الموضح أعلاه هو سعر الذهب الخام فقط (75% ذهب). عند شراء مشغولات عيار 18، يضاف إليها قيمة "المصنعية" المرتفعة نسبياً بالإضافة إلى الضريبة.
           </div>
         </section>

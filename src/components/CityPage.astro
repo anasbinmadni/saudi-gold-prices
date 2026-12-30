@@ -1,0 +1,269 @@
+---
+// One city page (AR or EN), rendered by src/pages/[city].astro and src/pages/en/[city].astro.
+// City-specific text (market character, souks, making-charge tips, FAQ) comes from
+// src/lib/cities.js; the wording here is only what is genuinely identical in every city
+// (why the raw price is the same, the invoice / hallmark checklist).
+// Every price is a <Price> data-p cell; date/time use the data-gold-day / data-gold-clock
+// hooks, so the edge middleware and live-prices.js refresh them like the homepages.
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+import Price from './Price.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import LiveTimeBadge from './LiveTimeBadge.astro';
+import HeroPrices from './HeroPrices.astro';
+import GoldRatesTable from './GoldRatesTable.astro';
+import BullionPoundsTable from './BullionPoundsTable.astro';
+import StickyPriceBar from './StickyPriceBar.astro';
+import AdBanner from './AdBanner.astro';
+import { getSnapshot } from '../lib/snapshot.js';
+import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
+import { USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE } from '../lib/siteFacts.js';
+import { CITIES, cityPath } from '../lib/cities.js';
+
+export interface Props {
+  city: (typeof CITIES)[number];
+  lang: 'ar' | 'en';
+}
+const { city, lang } = Astro.props;
+const isEn = lang === 'en';
+const c = city[lang];
+const name = city.name[lang];
+const vatPct = Math.round(VAT_RATE * 100);
+
+const snap = await getSnapshot();
+const day = snap ? formatRiyadhDay(snap.fetchedAt, lang) : '—';
+const dayKey = snap ? riyadhDateKey(snap.fetchedAt) : undefined;
+const clock = snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—';
+
+const others = CITIES.filter((o) => o.slug !== city.slug);
+const otherLang = isEn ? 'ar' : 'en';
+
+const T = isEn
+  ? {
+      h1: `Gold Price in ${name} Today`,
+      ia1: `Gold price in ${name} today,`,
+      ia21: 'a gram of 21K is', ia24: 'and a gram of 24K is', unit: 'SAR',
+      iaTime: 'updated', iaZone: 'Riyadh time.',
+      iaNote: `These are shop buying prices per gram of raw gold before making charges and ${vatPct}% VAT, the same in ${name} as in every Saudi city.`,
+      tableHeading: `Gold price per gram in ${name} today by karat (without making charge)`,
+      sameH: `Why the gold price in ${name} is the same as in every Saudi city`,
+      same1: `The raw gold price does not depend on the city. It is the international spot price in US dollars per troy ounce (now $`,
+      same2: `), converted at the fixed rate of ${USD_SAR_PEG} riyals per dollar, divided by ${TROY_OUNCE_G} grams per ounce and multiplied by the karat purity (21K = 21 ÷ 24 = 87.5%). A shop in ${name} and a shop in any other city start from the same gram price.`,
+      same3: `What differs between shops is the making charge (workmanship, design and brand), the shop margin, and ${vatPct}% VAT on the total invoice for jewellery and gold pounds. That is why the table above is a fair reference in any ${name} shop.`,
+      marketH: `The ${name} gold market`,
+      souksH: `Where to buy gold in ${name}`,
+      makingH: `Making charges in ${name}: how to pay less`,
+      makingLead: 'Negotiate the making charge per gram, not the gram price: the raw gold price is set by the international market and is the same in every shop.',
+      checkH: 'Before you pay: invoice and hallmark checklist',
+      checklist: [
+        'Ask for the making charge and VAT to be shown separately on the invoice, next to the gold weight and karat.',
+        'Check the karat hallmark on the piece (for example 875 for 21K, 916 for 22K, 750 for 18K).',
+        'Have the piece weighed in front of you, and ask how much of the weight is stones and whether it is deducted when you sell.',
+        'Compare the raw gram price on the invoice with the price on this page on the same day, and keep the VAT invoice.',
+      ],
+      faqH: `Gold price in ${name}: frequently asked questions`,
+      citiesH: 'Gold price in other Saudi cities',
+      cityLink: (n: string) => `Gold price in ${n} today`,
+      moreH: 'More Saudi gold prices',
+      moreNote: 'The karat, bullion, used-gold and zakat pages are in Arabic.',
+      more: [
+        { href: '/en/', text: 'Gold rate in Saudi Arabia today', note: 'All karats, ounce, tola and the gold calculator', ar: false },
+        { href: '/21-karat/', text: '21 karat gold price today', note: 'Gram, gold pound and weights in 21K', ar: true },
+        { href: '/22-karat/', text: '22 karat gold price', note: 'Gulf and Indian gold (916)', ar: true },
+        { href: '/18-karat/', text: '18 karat gold price', note: 'Modern jewellery gold (750)', ar: true },
+        { href: '/bullion/', text: 'Gold bar and gold pound prices', note: '24K bars from 1 gram to 1 kilogram', ar: true },
+        { href: '/used-gold/', text: 'Used gold selling price', note: 'What a shop pays for your old gold', ar: true },
+        { href: '/zakat-calculator/', text: 'Gold zakat calculator', note: "Nisab and zakat due at today's price", ar: true },
+      ],
+      langLink: `هذه الصفحة بالعربية: سعر الذهب اليوم في ${city.name.ar}`,
+      zakatH: 'Has your gold reached the nisab?',
+      zakatCta: 'Use the free zakat calculator',
+    }
+  : {
+      h1: `سعر الذهب اليوم في ${name}`,
+      ia1: `سعر الذهب اليوم في ${name}`,
+      ia21: 'جرام عيار 21', ia24: 'وجرام عيار 24', unit: 'ريال',
+      iaTime: 'حسب آخر تحديث الساعة', iaZone: 'بتوقيت الرياض.',
+      iaNote: `أسعار شراء جرام الذهب الخام من المحل قبل المصنعية وضريبة القيمة المضافة ${vatPct}%، وهي نفسها في ${name} وفي كل مدن المملكة.`,
+      tableHeading: `أسعار جرام الذهب في ${name} اليوم حسب العيار (بدون مصنعية)`,
+      sameH: `لماذا سعر الذهب في ${name} هو نفسه في كل مدن المملكة؟`,
+      same1: 'سعر الذهب الخام لا يرتبط بالمدينة. أساسه سعر الأونصة العالمي الفوري بالدولار (الآن',
+      same2: ` دولار)، يُحوَّل بسعر الصرف الثابت ${USD_SAR_PEG} ريال للدولار، ثم يُقسم على ${TROY_OUNCE_G} جرام (وزن الأونصة)، ويُضرب في نقاء العيار (عيار 21 = 21 ÷ 24 = 87.5%). لذلك يبدأ أي محل في ${name} وأي محل في مدينة أخرى من سعر الجرام نفسه.`,
+      same3: `ما يختلف بين محل وآخر هو المصنعية (أجرة الصنعة والتصميم والعلامة التجارية) وهامش المحل، ثم ضريبة القيمة المضافة ${vatPct}% على إجمالي فاتورة المشغولات والجنيهات. ولهذا يصلح الجدول أعلاه مرجعاً للمقارنة في أي محل في ${name}.`,
+      marketH: `سوق الذهب في ${name}`,
+      souksH: `أين تشتري الذهب في ${name}؟`,
+      makingH: `المصنعية في ${name}: كيف تدفع أقل؟`,
+      makingLead: 'فاوض على مصنعية الجرام لا على سعر الجرام: سعر الذهب الخام يحدده السوق العالمي وهو واحد في كل المحلات.',
+      checkH: 'قبل الدفع: قائمة الفاتورة والدمغة',
+      checklist: [
+        'اطلب أن تظهر المصنعية والضريبة منفصلتين في الفاتورة، بجانب وزن الذهب وعياره.',
+        'تأكد من ختم العيار على القطعة (مثل 875 لعيار 21، و916 لعيار 22، و750 لعيار 18).',
+        'اطلب وزن القطعة أمامك، واسأل عن وزن الفصوص والأحجار وهل يُخصم عند إعادة البيع.',
+        'قارن سعر الجرام الخام في الفاتورة بالسعر في هذه الصفحة في اليوم نفسه، واحتفظ بالفاتورة الضريبية.',
+      ],
+      faqH: `أسئلة شائعة عن سعر الذهب في ${name}`,
+      citiesH: 'سعر الذهب في مدن المملكة الأخرى',
+      cityLink: (n: string) => `سعر الذهب اليوم في ${n}`,
+      moreH: 'صفحات أسعار الذهب ذات الصلة',
+      moreNote: '',
+      more: [
+        { href: '/', text: 'أسعار الذهب اليوم في السعودية', note: 'جدول جميع الأعيرة والأونصة والتولة', ar: false },
+        { href: '/21-karat/', text: 'سعر الذهب عيار 21 اليوم', note: 'سعر الجرام والجنيه وأوزان عيار 21', ar: false },
+        { href: '/22-karat/', text: 'سعر الذهب عيار 22', note: 'الذهب الخليجي والهندي (916)', ar: false },
+        { href: '/18-karat/', text: 'سعر الذهب عيار 18', note: 'المجوهرات والمشغولات العصرية (750)', ar: false },
+        { href: '/bullion/', text: 'أسعار سبائك الذهب والجنيه الذهب', note: 'سبائك عيار 24 من 1 جرام إلى الكيلو', ar: false },
+        { href: '/used-gold/', text: 'سعر بيع الذهب المستعمل (الكسر)', note: 'كم تقبض عند بيع ذهبك للمحل', ar: false },
+        { href: '/zakat-calculator/', text: 'حاسبة زكاة الذهب بالريال', note: 'النصاب وقيمة الزكاة بسعر اليوم', ar: false },
+      ],
+      langLink: `This page in English: gold price in ${city.name.en} today`,
+      zakatH: 'هل بلغ ذهبك النصاب؟',
+      zakatCta: 'استخدم حاسبة الزكاة مجاناً',
+    };
+---
+
+<Layout
+  title={c.title}
+  description={c.description}
+  faq={c.faq}
+  breadcrumb={c.crumb}
+  lang={lang}
+  homeCrumb={isEn ? { name: 'Gold Rate in Saudi Arabia Today', href: '/en/' } : undefined}
+  pricesInHtml
+  speakable
+>
+  <Breadcrumb currentPage={c.crumb} lang={lang} />
+
+  <div class="max-w-content mx-auto px-4 pb-16">
+    <header class:list={['border-b border-line pb-8 mb-8', !isEn && 'text-right']}>
+      <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">{T.h1}</h1>
+
+      <LiveTimeBadge lang={lang} />
+
+      <!-- Direct answer (speakable): today's 21K + 24K gram buy price in this city -->
+      <p id="instant-answer" class="text-[0.9375rem] md:text-base text-ink leading-relaxed mb-4">
+        {T.ia1}
+        <time data-gold-day datetime={dayKey} class="whitespace-nowrap">{day}</time>:
+        {T.ia21} <strong class="font-semibold text-ink whitespace-nowrap"><Price k="21K.gram_buy" /> {T.unit}</strong>{isEn ? ' ' : '، '}
+        {T.ia24} <strong class="font-semibold text-ink whitespace-nowrap"><Price k="24K.gram_buy" /> {T.unit}</strong>{isEn ? ', ' : '، '}
+        {T.iaTime} <span data-gold-clock class="inline-block min-w-[4.5rem] tabular-nums">{clock}</span> {T.iaZone}
+        <span class="block text-xs md:text-sm text-muted mt-1">{T.iaNote}</span>
+      </p>
+
+      <HeroPrices lang={lang} />
+
+      <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">{c.intro}</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main class="lg:col-span-8 space-y-8 min-w-0">
+
+        <GoldRatesTable lang={lang} heading={T.tableHeading} />
+
+        <!-- Same raw price everywhere: the method, with the live ounce price -->
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><Icon name="scale" class="text-accent" /> {T.sameH}</h2>
+          <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
+            {T.same1}{isEn ? '' : ' '}<strong class="whitespace-nowrap font-semibold text-ink"><Price k="spot_usd_oz" /></strong>{T.same2}
+          </p>
+          <p class="text-sm md:text-base text-gray-600 leading-relaxed">{T.same3}</p>
+        </section>
+
+        <!-- City market character -->
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{T.marketH}</h2>
+          {c.character.map((p) => <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3 last:mb-0">{p}</p>)}
+
+          <h3 class="font-bold text-gray-800 mt-6 mb-3 flex items-center gap-2"><Icon name="shopping-bag" class="text-accent" /> {T.souksH}</h3>
+          <ul class="space-y-3 text-sm text-gray-600">
+            {c.souks.map((s) => (
+              <li class="leading-relaxed"><strong class="text-gray-900">{s.name}:</strong> {s.note}</li>
+            ))}
+          </ul>
+        </section>
+
+        <AdBanner />
+
+        <!-- Making charge guidance for this city + shared checklist -->
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2"><Icon name="receipt" class="text-accent" /> {T.makingH}</h2>
+          <p class="text-sm md:text-base text-ink font-medium leading-relaxed mb-4">{T.makingLead}</p>
+          <ul class="space-y-3 text-sm text-gray-600 mb-6">
+            {c.making.map((m) => (
+              <li class="leading-relaxed flex items-start gap-2"><Icon name="lightbulb" size={16} class="mt-0.5 shrink-0 text-accent" /><span>{m}</span></li>
+            ))}
+          </ul>
+          <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><Icon name="badge-check" class="text-accent" /> {T.checkH}</h3>
+          <ul class="space-y-2.5 text-sm text-gray-600">
+            {T.checklist.map((m) => (
+              <li class="leading-relaxed flex items-start gap-2"><Icon name="check" size={16} class="mt-0.5 shrink-0 text-accent" /><span>{m}</span></li>
+            ))}
+          </ul>
+        </section>
+
+        <BullionPoundsTable lang={lang} variant="mini" />
+
+        <!-- FAQ (same items as the FAQPage schema; no prices in the text) -->
+        <section>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">{T.faqH}</h2>
+          <div class="space-y-4">
+            {c.faq.map((f) => (
+              <details class="group bg-surface border border-line rounded-lg">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 text-gray-900">
+                  <span>{f.question}</span>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted"><Icon name="chevron-down" /></span>
+                </summary>
+                <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <!-- Other cities (same language) -->
+        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={T.citiesH}>
+          <h2 class="text-lg font-bold text-gray-900 mb-4">{T.citiesH}</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {others.map((o) => (
+              <li>
+                <a href={cityPath(o, lang)} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
+                  <span class="block font-semibold text-accent">{T.cityLink(o.name[lang])}</span>
+                  <span class="block text-xs text-gray-500 mt-0.5">{o[lang].linkNote}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- Karat / bullion / used gold / zakat / homepage -->
+        <nav class="bg-surface rounded-lg border border-line p-5 md:p-6" aria-label={T.moreH}>
+          <h2 class="text-lg font-bold text-gray-900 mb-1">{T.moreH}</h2>
+          {T.moreNote && <p class="text-xs text-gray-500 mb-4">{T.moreNote}</p>}
+          <ul class:list={['grid grid-cols-1 sm:grid-cols-2 gap-3', !T.moreNote && 'mt-3']}>
+            {T.more.map((l) => (
+              <li>
+                <a href={l.href} hreflang={l.ar ? 'ar' : undefined} class="block min-h-[44px] p-3 rounded-lg border border-gray-100 hover:border-accent/50 transition">
+                  <span class="block font-semibold text-accent">{l.text}</span>
+                  <span class="block text-xs text-gray-500 mt-0.5">{l.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="text-sm mt-4">
+            <a href={cityPath(city, otherLang)} hreflang={otherLang} lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'} class="font-semibold text-accent hover:underline">{T.langLink}</a>
+          </p>
+        </nav>
+
+      </main>
+
+      <aside class="lg:col-span-4 space-y-6 hidden lg:block">
+        <div class="sticky top-24">
+          <div class="bg-surface rounded-lg border border-line p-5 mb-6 text-center">
+            <h3 class="font-bold text-gray-900 mb-3 text-lg"><Icon name="scale" class="inline-block align-[-0.25em] me-1.5 text-accent" />{T.zakatH}</h3>
+            <a href="/zakat-calculator/" class="block w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 px-4 rounded-lg transition">{T.zakatCta}</a>
+          </div>
+          <AdBanner variant="vertical" />
+        </div>
+      </aside>
+    </div>
+  </div>
+  <StickyPriceBar lang={lang} />
+</Layout>

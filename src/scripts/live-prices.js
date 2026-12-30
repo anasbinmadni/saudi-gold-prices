@@ -4,12 +4,18 @@
 import { GOLD_API_URL, isValidPayload, priceText, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
 import { DAILY_ENDPOINT, changeView } from '../lib/daily.js';
 
-const FAIL_TEXT = {
-  ar: 'تعذّر تحميل الأسعار المباشرة الآن؛ الأرقام المعروضة هي آخر أسعار متاحة بالوقت المذكور.',
-  en: 'Live prices could not be loaded right now; the figures shown are the latest available prices at the time stated.',
-};
 // Date/time wording follows the page language (<html lang="en"> on /en/, Arabic elsewhere).
 const LANG = document.documentElement.lang === 'en' ? 'en' : 'ar';
+// Shown only when the live refresh fails. With a build/edge time on the page the
+// figures are those last loaded prices; with no time ('—') nothing was loaded at all.
+const FAIL_TEXT = {
+  ar: 'تعذّر تحديث الأسعار؛ المعروض آخر أسعار تم تحميلها في الوقت المذكور أعلاه.',
+  en: 'Refresh failed; showing the last prices loaded at the time above.',
+};
+const NONE_TEXT = {
+  ar: 'تعذّر تحميل الأسعار الآن. حاول تحديث الصفحة بعد قليل.',
+  en: 'Prices could not be loaded right now. Please reload the page shortly.',
+};
 
 async function refreshPrices() {
   if (!document.querySelector('[data-p], [data-gold-time], [data-gold-consumer]')) return;
@@ -41,34 +47,45 @@ async function refreshPrices() {
     window.dispatchEvent(new CustomEvent('gold:prices', { detail: data }));
   } catch (err) {
     console.error('Error fetching live gold rates:', err);
-    document.querySelectorAll('[data-gold-status]').forEach((el) => { el.textContent = FAIL_TEXT[LANG]; el.hidden = false; });
+    const t = document.querySelector('[data-gold-time]');
+    const loaded = !!t && t.textContent.trim() !== '—';
+    document.querySelectorAll('[data-gold-status]').forEach((el) => {
+      el.textContent = (loaded ? FAIL_TEXT : NONE_TEXT)[LANG];
+      el.hidden = false;
+    });
   }
 }
 
-// Today-vs-yesterday block: only updated on a valid "ok" reply. On any failure the
-// state already in the HTML (edge-filled, or the honest "unavailable" note) is kept.
+// Today vs yesterday: the change block and the 21K hero delta (each a [data-chg-block]).
+// Only updated on a valid "ok" reply. On any failure the state already in the HTML
+// (edge-filled, or the muted placeholder / "unavailable" note) is kept.
 async function refreshChange(data) {
-  const block = document.querySelector('[data-chg-block]');
-  if (!block) return;
+  const blocks = document.querySelectorAll('[data-chg-block]');
+  if (!blocks.length) return;
   try {
     const res = await fetch(DAILY_ENDPOINT, { cache: 'no-store' });
     if (!res.ok) return;
     const body = await res.json();
-    const view = body?.status === 'ok' ? changeView(data, body.yesterday) : null;
+    const view = body?.status === 'ok' ? changeView(data, body.yesterday, LANG) : null;
     if (!view) return;
-    const each = (attr, fn) => block.querySelectorAll(`[${attr}]`).forEach((el) => {
-      const r = view.rows[el.getAttribute(attr)];
-      if (r) fn(el, r);
+    blocks.forEach((block) => {
+      const each = (attr, fn) => block.querySelectorAll(`[${attr}]`).forEach((el) => {
+        const r = view.rows[el.getAttribute(attr)];
+        if (r) fn(el, r);
+      });
+      each('data-chg-row', (el, r) => { el.dataset.dir = r.dir; });
+      each('data-chg-abs', (el, r) => { el.textContent = r.abs; });
+      each('data-chg-pct', (el, r) => { el.textContent = r.pct; });
+      each('data-chg-yday', (el, r) => { el.textContent = r.yday; });
+      block.querySelectorAll('[data-chg-heading]').forEach((el) => { el.textContent = view.labels.heading; });
+      block.querySelectorAll('[data-chg-ylabel]').forEach((el) => { el.textContent = view.labels.card; });
+      block.querySelectorAll('[data-chg-nlabel]').forEach((el) => { el.textContent = view.labels.note; });
+      block.querySelectorAll('[data-chg-ydate]').forEach((el) => { el.textContent = view.ydateText; });
+      block.querySelectorAll('[data-chg-yclock]').forEach((el) => { el.textContent = view.yclock; });
+      block.querySelectorAll('[data-chg-note]').forEach((el) => { el.hidden = false; });
+      block.querySelectorAll('[data-chg-status]').forEach((el) => { el.hidden = true; });
+      block.dataset.state = 'ok';
     });
-    each('data-chg-row', (el, r) => { el.dataset.dir = r.dir; });
-    each('data-chg-abs', (el, r) => { el.textContent = r.abs; });
-    each('data-chg-pct', (el, r) => { el.textContent = r.pct; });
-    each('data-chg-yday', (el, r) => { el.textContent = r.yday; });
-    block.querySelectorAll('[data-chg-ydate]').forEach((el) => { el.textContent = view.ydateText; });
-    block.querySelectorAll('[data-chg-yclock]').forEach((el) => { el.textContent = view.yclock; });
-    block.querySelectorAll('[data-chg-note]').forEach((el) => { el.hidden = false; });
-    block.querySelectorAll('[data-chg-status]').forEach((el) => { el.hidden = true; });
-    block.dataset.state = 'ok';
   } catch (err) {
     console.warn('gold daily: comparison unavailable', err);
   }

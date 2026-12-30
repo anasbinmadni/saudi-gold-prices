@@ -1,46 +1,120 @@
 ---
 import Icon from './Icon.astro';
-// src/components/BullionPoundsTable.astro
-// Values come from the build-time snapshot and are refreshed in place by live-prices.js.
+// src/components/BullionPoundsTable.astro — one bullion table for the whole site.
+//   variant 'full' (default): 24K bars 1g … 1kg + Saudi gold pound (Arabic homepage,
+//     /bullion/, English homepage). ounce=true adds the troy-ounce row (/bullion/).
+//   variant 'mini': 10g, 100g bars + pound, with a link to /bullion/ (city pages).
+// Every figure is a <Price> cell (build snapshot -> edge rewrite -> browser refresh), buy
+// AND sell, on one basis: bars/kilo = 24K gram buy/sell x weight, ounce = 24K gram x
+// 31.1035, pound = 21K gram buy/sell x 8 (UNIT_KEYS) — never the Worker's midpoint
+// units.* values. VAT label per row from siteFacts: 24K bars >= 99% purity are
+// zero-rated; the 21K pound carries VAT on the full invoice.
 import Price from './Price.astro';
-// Homepage teaser only: three common items. The full bar/pound table lives on
-// /bullion/ (owner page for the bullion cluster), so the homepage does not compete with it.
-const bullions = [
-  { item: 'جنيه الذهب السعودي (8 جرام عيار 21)', k: 'units.pound_21k_sar', m: 1, tax: 'ضريبة 15% (عيار 21)' },
-  { item: 'سبيكة ذهب 10 جرام (عيار 24)', k: '24K.gram_buy', m: 10, tax: 'معفى (نقاء 99%)' },
-  { item: 'سبيكة ذهب 100 جرام (عيار 24)', k: '24K.gram_buy', m: 100, tax: 'معفى (نقاء 99%)' },
-];
+import BasisLine from './BasisLine.astro';
+import LangBadge from './LangBadge.astro';
+import { VAT_RATE } from '../lib/siteFacts.js';
+import { UNIT_KEYS } from '../lib/prices.js';
+
+export interface Props {
+  lang?: 'ar' | 'en';
+  variant?: 'full' | 'mini';
+  ounce?: boolean;      // add the troy-ounce row (bullion page)
+  link?: boolean;       // footer link to /bullion/ (off on /bullion/ itself)
+  heading?: string;
+}
+const { lang = 'ar', variant = 'full', ounce = false, link = true, heading } = Astro.props;
+const isEn = lang === 'en';
+const vatPct = Math.round(VAT_RATE * 100);
+type Cell = [string, number];
+
+const T = isEn
+  ? {
+      heading: variant === 'mini' ? 'Gold bar and gold pound prices today' : 'Gold bar and Saudi gold pound prices today',
+      badge: '24K bars: zero-rated VAT',
+      head: [['Item', 'Item / weight'], ['Buy', 'Buy from shop'], ['Sell', 'Sell to shop']],
+      unit: 'SAR',
+      bar: (g: string) => `${g} gold bar (24K)`,
+      kilo: '1 kilogram gold bar (24K)',
+      ounceItem: 'Gold ounce (31.1 grams, 24K)',
+      pound: 'Saudi gold pound (8 grams, 21K)',
+      p24: '99.9%',
+      p21: '21K (87.5%)',
+      vatBar: 'zero-rated VAT (purity 99% or more)',
+      vatPound: `${vatPct}% VAT on the full invoice`,
+      note: 'Prices are the raw gold value. Shops add a minting premium on top of the buy price, and smaller bars carry a higher premium per gram than larger ones; the premium is not refunded when you sell.',
+      linkLead: 'Bars of every weight, the ounce and the investment guide:',
+      linkText: 'Gold bar and gold pound prices in Saudi Arabia',
+    }
+  : {
+      heading: variant === 'mini' ? 'سعر الجنيه الذهب والسبائك اليوم' : 'أسعار سبائك الذهب والجنيه الذهب اليوم',
+      badge: 'السبائك عيار 24 معفاة من الضريبة',
+      head: [['الصنف', 'الوزن / الصنف'], ['شراء', 'سعر الشراء'], ['بيع', 'سعر البيع للمحل']],
+      unit: 'ر.س',
+      bar: (g: string) => `سبيكة ذهب ${g} (عيار 24)`,
+      kilo: 'سبيكة كيلو ذهب (1000 جرام، عيار 24)',
+      ounceItem: 'أونصة الذهب (31.1 جرام، عيار 24)',
+      pound: 'جنيه الذهب السعودي (8 جرام عيار 21)',
+      p24: '99.9%',
+      p21: 'عيار 21 (87.5%)',
+      vatBar: 'نسبة الصفر (نقاء 99% فأكثر)',
+      vatPound: `ضريبة ${vatPct}% على كامل الفاتورة`,
+      note: 'الأسعار هي قيمة الذهب الخام. يضيف المحل فوق سعر الشراء أجرة سك (مصنعية السبيكة)، وتكون أجرة السك للجرام في السبائك الصغيرة أعلى منها في السبائك الكبيرة، ولا تُسترد عند البيع.',
+      linkLead: 'جميع أوزان السبائك والأونصة ودليل الاستثمار:',
+      linkText: 'جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً',
+    };
+
+const grams = (g: number) => (isEn ? (g === 1 ? '1 gram' : `${g} grams`) : `${g} جرام`);
+const bar = (g: number) => ({ item: T.bar(grams(g)), buy: ['24K.gram_buy', g] as Cell, sell: ['24K.gram_sell', g] as Cell, purity: T.p24, vat: T.vatBar });
+const kilo = { item: T.kilo, buy: ['24K.gram_buy', 1000] as Cell, sell: ['24K.gram_sell', 1000] as Cell, purity: T.p24, vat: T.vatBar };
+const ounceRow = { item: T.ounceItem, buy: UNIT_KEYS.ounceBuy as Cell, sell: UNIT_KEYS.ounceSell as Cell, purity: T.p24, vat: T.vatBar, hl: true };
+const pound = { item: T.pound, buy: UNIT_KEYS.poundBuy as Cell, sell: UNIT_KEYS.poundSell as Cell, purity: T.p21, vat: T.vatPound, sep: true };
+
+const rows: any[] = variant === 'mini'
+  ? [bar(10), bar(100), pound]
+  : [bar(1), bar(5), bar(10), bar(20), ...(ounce ? [ounceRow] : []), bar(50), bar(100), bar(500), kilo, pound];
+const td = 'py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap';
 ---
 
-<section class="bg-surface rounded-lg border border-line overflow-hidden">
+<section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="bullion-heading">
   <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-    <h2 class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
-      <Icon name="coins" class="text-accent" /> لمحة: سعر الجنيه الذهب والسبائك اليوم
+    <h2 id="bullion-heading" class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
+      <Icon name="coins" class="text-accent" /> {heading ?? T.heading}
     </h2>
-    <span class="text-xs text-muted">السبائك عيار 24 معفاة من الضريبة</span>
+    <span class="text-xs text-muted">{T.badge}</span>
   </div>
   <div class="overflow-x-auto">
-    <table class="w-full text-right border-collapse tabular-nums">
+    <table class="w-full text-start border-collapse tabular-nums">
       <thead>
         <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold border-b border-line">
-          <th class="py-3 px-2 md:px-4 align-bottom">الوزن / الصنف</th>
-          <th class="py-3 px-2 md:px-4 align-bottom">السعر التقديري (SAR)</th>
-          <th class="py-3 px-2 md:px-4 align-bottom">الضريبة (VAT)</th>
+          {T.head.map(([short, full]) => (
+            <th scope="col" class="py-2.5 px-2 md:px-4 align-bottom text-start">
+              <span class="sm:hidden">{short}</span><span class="hidden sm:inline">{full}</span>
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody id="bullion-table-body" class="divide-y divide-line text-sm">
-        {bullions.map((b) => (
-          <tr class="border-b border-line hover:bg-canvas transition-colors">
-            <td class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900">{b.item}</td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-accent font-bold whitespace-nowrap"><Price k={b.k} m={b.m} /> <span class="text-xs text-muted">ر.س</span></td>
-            <td class="py-3 px-2 md:py-3.5 md:px-4 text-ink font-medium text-xs md:text-sm">{b.tax}</td>
+        {rows.map((b) => (
+          <tr class:list={['hover:bg-canvas transition-colors', b.hl && 'bg-accent-soft', b.sep && 'border-t-2 border-gray-200']}>
+            <th scope="row" class="py-3 px-2 md:py-3.5 md:px-4 text-start">
+              <span class="block font-bold text-gray-900">{b.item}</span>
+              <span class="block text-xs font-normal text-muted"><span dir="ltr">{b.purity}</span> · {b.vat}</span>
+            </th>
+            <td class={`${td} text-accent font-bold`}><Price k={b.buy[0]} m={b.buy[1]} /> <span class="hidden sm:inline text-xs text-muted">{T.unit}</span></td>
+            <td class={`${td} text-gray-800 font-semibold`}><Price k={b.sell[0]} m={b.sell[1]} /> <span class="hidden sm:inline text-xs text-muted">{T.unit}</span></td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
-  <div class="px-4 md:px-6 py-3 bg-gray-50 text-xs md:text-sm text-muted border-t border-gray-100">
-    سبائك 1 و5 و50 جرام والأونصة والكيلو:
-    <a href="/bullion/" class="inline-flex items-center gap-1 font-semibold text-accent hover:underline">جدول أسعار سبائك الذهب والجنيه الذهب في السعودية كاملاً <Icon name="arrow-left" size={16} /></a>
+  <div class="px-4 md:px-6 py-3 bg-gray-50 border-t border-gray-100 space-y-2">
+    <BasisLine lang={lang} />
+    <p class="text-xs text-muted leading-relaxed">* {T.note}</p>
+    {link && (
+      <p class="text-xs md:text-sm text-muted">
+        {T.linkLead}{' '}
+        <a href="/bullion/" hreflang={isEn ? 'ar' : undefined} class="inline-flex items-center gap-1 font-semibold text-accent hover:underline">{isEn ? <LangBadge text={T.linkText} /> : T.linkText} <Icon name={isEn ? 'arrow-right' : 'arrow-left'} size={16} /></a>
+      </p>
+    )}
   </div>
 </section>

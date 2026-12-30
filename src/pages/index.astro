@@ -2,11 +2,12 @@
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
-import { MAKING_RANGE_AR, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G } from '../lib/siteFacts.js';
+import { MAKING_RANGE_AR, PRICE_REFRESH_MIN, METHOD_AR, MARGIN_AR } from '../lib/siteFacts.js';
 import { NISAB_PURE_G, ZAKAT_RATE, nisabGramsText } from '../lib/zakat.js';
 import GoldCalculator from '../components/GoldCalculator.astro';
 import GoldRatesTable from '../components/GoldRatesTable.astro';
 import BullionPoundsTable from '../components/BullionPoundsTable.astro';
+import CityLinks from '../components/CityLinks.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -31,7 +32,7 @@ const faqData = [
   },
   {
     question: "كيف يُحسب سعر جرام الذهب بالريال السعودي؟",
-    answer: `سعر جرام الذهب = سعر الأونصة العالمي بالدولار × ${USD_SAR_PEG} (سعر صرف الريال الثابت) ÷ ${TROY_OUNCE_G} (جرامات الأونصة) × نقاء العيار (عيار 21 = 21 ÷ 24 = 87.5%، عيار 18 = 75%). سعرا الشراء والبيع المعروضان هامش تقديري نحو 0.5% حول هذا السعر الخام.`
+    answer: `${METHOD_AR} ${MARGIN_AR}`
   },
   {
     question: "كم مرة تُحدَّث أسعار الذهب في هذا الموقع؟",
@@ -55,9 +56,9 @@ const faqData = [
   <Breadcrumb currentPage="أسعار الذهب مباشر في السعودية" />
 
   <div class="max-w-content mx-auto px-4 pb-16">
-    <header class="border-b border-line pb-6 mb-6 text-right">
+    <header class="border-b border-line pb-5 mb-6 text-right">
 
-      <h1 class="text-2xl md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-3">
+      <h1 class="text-[1.375rem] leading-snug md:text-[2.25rem] md:leading-tight font-bold text-ink tracking-tight mb-2">
         أسعار الذهب اليوم في السعودية بيع وشراء عيار 21 والسبائك
       </h1>
 
@@ -69,11 +70,11 @@ const faqData = [
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      
+
       <!-- MAIN CONTENT (full width: data sections span the column; prose sections are capped at max-w-4xl for readable lines) -->
       <main class="lg:col-span-12 space-y-8 min-w-0">
-        
-        <!-- Journey: hero matrix (above) -> full rates table -> calculator -> daily change -> the rest -->
+
+        <!-- Journey (same on /en/): hero matrix (above) -> rates table -> calculator -> about these prices -> daily change -> bullion -> answers -> the rest -->
         <GoldRatesTable />
 
         <GoldCalculator />
@@ -81,7 +82,7 @@ const faqData = [
         <!-- About these prices: intro + source line (moved out of the header so hero -> table stays uninterrupted) -->
         <section class="bg-surface border border-line rounded-lg p-5 md:p-6 space-y-3 max-w-4xl mx-auto w-full">
           <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">
-            جدول التسعير المباشر لأسعار الذهب بالريال السعودي والدولار الأمريكي، يُحدَّث تلقائياً عند فتح الصفحة، وهو سعر استرشادي موحّد لأسواق المملكة في <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>. تشمل البيانات سعر الذهب الخام، وسعر البيع للأفراد، و<span class="font-semibold text-ink">سعر الشراء بالمصنعية والضريبة</span>.
+            أسعار الذهب بالريال السعودي والدولار، تُحدَّث تلقائياً عند فتح الصفحة، وتصلح مرجعاً لأسواق <span class="font-semibold text-ink">الرياض وجدة والدمام وبقية المدن</span>: سعر الشراء من المحل، وسعر البيع للمحل، و<span class="font-semibold text-ink">حاسبة السعر بالمصنعية والضريبة</span>.
           </p>
 
           <SourceLine />
@@ -97,13 +98,15 @@ const faqData = [
 
         <AdBanner />
 
-        <RelatedLinks current="/" heading="تفاصيل أسعار الذهب حسب العيار والنوع" />
+        <RelatedLinks current="/" heading="أسعار الذهب حسب العيار والنوع" cities={false} />
+
+        <CityLinks />
 
         <!-- TradingView Historical Gold Chart (UX & Engagement Boost) -->
         <section class="bg-surface rounded-lg border border-line overflow-hidden mt-8 p-1">
           <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
             <Icon name="chart-line" class="text-accent" />
-            <h2 class="text-lg md:text-xl font-bold text-ink">الرسم البياني المباشر لتاريخ أسعار الذهب (أونصة/دولار)</h2>
+            <h2 class="text-lg md:text-xl font-bold text-ink">الرسم البياني لسعر الذهب (أونصة/دولار)</h2>
           </div>
           <div class="tradingview-widget-container w-full h-[360px] md:h-[400px] overflow-hidden">
             <div id="tradingview_gold" class="w-full h-full"></div>
@@ -200,7 +203,7 @@ const faqData = [
 
         <!-- AEO Optimized FAQs -->
         <section class="mb-8 max-w-4xl mx-auto w-full">
-          <h2 class="text-lg md:text-xl font-bold text-ink mb-4">الأسئلة الشائعة حول أسعار الذهب في السعودية</h2>
+          <h2 class="text-lg md:text-xl font-bold text-ink mb-4">الأسئلة الشائعة عن سعر الذهب</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (
               <details class="group bg-surface border border-line rounded-lg">

@@ -1,52 +1,72 @@
 ---
 // Today vs yesterday (21k gram, 24k gram, ounce). Data route: src/lib/daily.js.
 // Static HTML: today's build-snapshot values + an honest "yesterday unavailable" state.
-// The edge middleware (when KV GOLD_HISTORY is bound) and live-prices.js fill the
-// yesterday / change cells in place and flip data-state to "ok"; on any failure the
-// unavailable state stays. Fixed card heights + shared note cell -> filling shifts nothing.
+// The edge middleware (when KV GOLD_HISTORY is bound, on / and /en/) and live-prices.js
+// fill the yesterday / change cells in place and flip data-state to "ok"; on any failure
+// the unavailable state stays. Fixed card heights + shared note cell -> filling shifts nothing.
+// Ounce = 24K gram buy x 31.1035 (CHANGE_ROWS), today and yesterday alike.
+// Direction colours/arrows: global .chg-card / .chg-line / .chg-arrow rules in Layout.astro.
 import Price from './Price.astro';
 import { getSnapshot } from '../lib/snapshot.js';
-import { formatRiyadhDay, riyadhDateKey } from '../lib/prices.js';
+import { formatRiyadhDay, riyadhDateKey, CHANGE_ROWS } from '../lib/prices.js';
+import { TROY_OUNCE_G } from '../lib/siteFacts.js';
+import { changeLabels } from '../lib/daily.js';
 
+export interface Props {
+  lang?: 'ar' | 'en';
+}
+const { lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
 const snap = await getSnapshot();
-const cards = [
-  { k: '21K.gram_buy', label: 'جرام عيار 21', unit: 'ر.س' },
-  { k: '24K.gram_buy', label: 'جرام عيار 24', unit: 'ر.س' },
-  { k: 'units.ounce_sar', label: 'أونصة الذهب', unit: 'ر.س', usd: true },
-];
+const T = isEn
+  ? {
+      today: 'Today:', unit: 'SAR',
+      labels: { '21K.gram_buy': '21K gram', '24K.gram_buy': '24K gram', ounce_buy: 'Gold ounce' },
+      noteA: '= the last price this site recorded on', noteB: 'at', noteC: `Riyadh time. Changes use the gram buy price (before making charge); ounce = 24K gram buy × ${TROY_OUNCE_G}.`,
+      status: "The comparison with yesterday appears once a previous day's price has been recorded.",
+    }
+  : {
+      today: 'اليوم:', unit: 'ر.س',
+      labels: { '21K.gram_buy': 'جرام عيار 21', '24K.gram_buy': 'جرام عيار 24', ounce_buy: 'أونصة الذهب' },
+      noteA: '= آخر سعر سجّله الموقع يوم', noteB: 'الساعة', noteC: `بتوقيت الرياض. التغيّر محسوب على سعر شراء الجرام (بدون مصنعية)، والأونصة = شراء جرام عيار 24 × ${TROY_OUNCE_G}.`,
+      status: 'تظهر المقارنة بسعر أمس بعد تسجيل سعر يوم سابق.',
+    };
+// Default wording = "yesterday"; edge + browser swap in the "previous price" wording
+// (data-chg-heading / -ylabel / -nlabel) when the latest record is older than yesterday.
+const L = changeLabels(lang).yesterday;
+const cards = Object.entries(CHANGE_ROWS).map(([id, [k, m]]) => ({ id, k, m, label: T.labels[id as keyof typeof T.labels] }));
 ---
 
 <section data-chg-block data-state="unavailable" aria-labelledby="chg-heading" class="bg-surface rounded-lg border border-line overflow-hidden">
   <div class="px-4 md:px-6 py-3 border-b border-gray-200 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
-    <h2 id="chg-heading" class="text-lg md:text-xl font-bold text-ink">سعر الذهب اليوم مقارنة بأمس</h2>
+    <h2 id="chg-heading" data-chg-heading class="text-lg md:text-xl font-bold text-ink">{L.heading}</h2>
     <p class="text-xs text-muted">
-      اليوم: <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt) : '—'}</time>
+      {T.today} <time data-gold-day datetime={snap ? riyadhDateKey(snap.fetchedAt) : undefined} class="font-semibold whitespace-nowrap">{snap ? formatRiyadhDay(snap.fetchedAt, lang) : '—'}</time>
     </p>
   </div>
 
-  <ul class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-line">
+  <ul class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-line">
     {cards.map((c) => (
-      <li data-chg-row={c.k} data-dir="none" class="chg-card px-4 py-3 min-h-[6.5rem]">
+      <li data-chg-row={c.id} data-dir="none" class="chg-card px-4 py-3 min-h-[6rem]">
         <p class="text-xs font-medium text-muted">{c.label}</p>
         <p class="text-xl md:text-2xl font-semibold text-ink tabular-nums leading-tight mt-1">
-          <Price k={c.k} /> <span class="text-sm font-normal text-muted">{c.unit}</span>
+          <Price k={c.k} m={c.m} /> <span class="text-sm font-normal text-muted">{T.unit}</span>
         </p>
-        {c.usd && <p class="text-xs text-muted tabular-nums text-right" dir="ltr">$<Price k="spot_usd_oz" /> / oz</p>}
         <p class="chg-line text-sm font-medium tabular-nums mt-1 whitespace-nowrap h-5 leading-5 overflow-hidden">
           <span class="chg-arrow" aria-hidden="true"></span>
-          <span data-chg-abs={c.k} dir="ltr" class="inline-block min-w-[4.75rem] text-center">—</span>
-          <span dir="ltr" class="inline-block min-w-[4.25rem] text-center">(<span data-chg-pct={c.k}>—</span>)</span>
+          <span data-chg-abs={c.id} dir="ltr" class="inline-block min-w-[4.75rem] text-center">—</span>
+          <span dir="ltr" class="inline-block min-w-[4.25rem] text-center">(<span data-chg-pct={c.id}>—</span>)</span>
         </p>
-        <p class="text-xs text-muted tabular-nums">أمس: <span data-chg-yday={c.k} dir="ltr">—</span></p>
+        <p class="text-xs text-muted tabular-nums"><span data-chg-ylabel>{L.card}</span>: <span data-chg-yday={c.id} dir="ltr">—</span></p>
       </li>
     ))}
   </ul>
 
   <div class="chg-notes grid px-4 md:px-6 py-2.5 bg-canvas border-t border-line text-xs text-muted leading-relaxed">
     <p data-chg-note hidden>
-      سعر أمس = آخر سعر سجّله الموقع يوم <span data-chg-ydate class="font-semibold">—</span> الساعة <span data-chg-yclock class="tabular-nums">—</span> بتوقيت الرياض. التغيّر محسوب على سعر شراء الجرام (بدون مصنعية) وسعر الأونصة بالريال.
+      <span data-chg-nlabel>{L.note}</span> {T.noteA} <span data-chg-ydate class="font-semibold">—</span> {T.noteB} <span data-chg-yclock class="tabular-nums">—</span> {T.noteC}
     </p>
-    <p data-chg-status>مقارنة سعر اليوم بسعر أمس غير متاحة في هذه النسخة من الصفحة. لا نعرض أرقاماً تقديرية بدلاً منها.</p>
+    <p data-chg-status>{T.status}</p>
   </div>
 </section>
 
@@ -55,14 +75,4 @@ const cards = [
      display), so swapping them never changes the block height. */
   .chg-notes > p { grid-area: 1 / 1; }
   .chg-notes > p[hidden] { display: block; visibility: hidden; }
-  /* Direction marker drawn in CSS (no glyphs). Muted success/danger for up/down only. */
-  .chg-arrow { display: inline-block; width: 0.9em; height: 0.5em; vertical-align: 0.1em; }
-  .chg-card[data-dir='up'] .chg-line { color: #3F6F52; }
-  .chg-card[data-dir='down'] .chg-line { color: #9F3A32; }
-  .chg-card[data-dir='flat'] .chg-line,
-  .chg-card[data-dir='none'] .chg-line { color: #57534E; }
-  .chg-card .chg-arrow::before { content: ''; display: block; margin-inline: auto; width: 0; height: 0; }
-  .chg-card[data-dir='up'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-bottom: 0.45em solid currentColor; }
-  .chg-card[data-dir='down'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-top: 0.45em solid currentColor; }
-  .chg-card[data-dir='flat'] .chg-arrow::before { width: 0.55em; height: 0.12em; margin-top: 0.2em; background: currentColor; }
 </style>

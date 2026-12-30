@@ -3,6 +3,8 @@ import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Price from '../components/Price.astro';
+import SourceLine from '../components/SourceLine.astro';
+import BasisLine from '../components/BasisLine.astro';
 
 // Naye SEO & UI Components
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -68,10 +70,7 @@ const usedGoldRates = [
       </p>
 
       <!-- Source Citation (E-E-A-T) -->
-      <p class="text-xs text-gray-500 flex items-center gap-1">
-        <Icon name="circle-check" size={16} class="mt-0.5 text-muted" />
-        <span>الأسعار استرشادية: تُحسب تلقائياً من سعر أونصة الذهب العالمي بالدولار، وتُحوَّل إلى الريال (3.75 ريال لكل دولار) حسب نقاء كل عيار. قد يختلف سعر المحل الفعلي.</span>
-      </p>
+      <SourceLine />
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -110,6 +109,7 @@ const usedGoldRates = [
             </table>
           </div>
           <div class="px-6 py-3 bg-gray-50 text-xs text-gray-500 border-t border-gray-100 leading-relaxed">
+            <BasisLine class="mb-1" units={false} />
             * تنبيه: السعر أعلاه يمثل قيمة الذهب الصافي فقط (سعر الشاشة). تفقد المشغولات الذهبية قيمة "المصنعية" (أجرة الصياغة) التي دُفعت عند شرائها جديدة، حيث يشتري التاجر الذهب كخام لصهرِهِ مجدداً.
           </div>
         </section>
