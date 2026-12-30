@@ -56,22 +56,29 @@ const rows = [
   { buy: UNIT_KEYS.ounceBuy as Cell, sell: UNIT_KEYS.ounceSell as Cell, usd: usdBuy('24K', TROY_OUNCE_G) as Cell, unitRow: true },
 ].map((r, i) => ({ ...r, label: T.rows[i] }));
 const td = 'py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap';
-const usdCol = 'hidden md:table-cell';
+const usdCol = 'col-usd hidden md:table-cell';
+const curPill = 'inline-flex items-center justify-center min-h-[48px] px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors';
 ---
 
-<section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="rates-heading">
+<section data-rates-table data-currency="sar" class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="rates-heading">
   <div class="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
     <h2 id="rates-heading" class="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
       <Icon name="table" class="text-accent" /> {heading ?? T.h}
     </h2>
-    <span class="text-xs text-muted">{T.cur}</span>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-muted" data-cur-label>{T.cur}</span>
+      <div class="flex gap-1.5" role="group" aria-label={isEn ? 'Table currency' : 'عملة الجدول'}>
+        <button type="button" data-cur-btn="sar" aria-pressed="true" class={`${curPill} border-accent/50 bg-accent-soft text-ink`}>SAR</button>
+        <button type="button" data-cur-btn="usd" aria-pressed="false" class={`${curPill} border-line bg-surface text-muted hover:text-ink`}>USD</button>
+      </div>
+    </div>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-start border-collapse">
       <thead>
         <tr class="bg-canvas text-muted text-xs md:text-sm font-semibold leading-tight border-b border-line">
           {T.head.map((label, i) => (
-            <th scope="col" class:list={['py-2.5 px-2 md:px-4 align-bottom text-start', i === 3 && usdCol]}>{label}</th>
+            <th scope="col" class:list={['py-2.5 px-2 md:px-4 align-bottom text-start', i === 2 && 'col-sell', i === 3 && usdCol]}>{label}</th>
           ))}
         </tr>
       </thead>
@@ -80,7 +87,7 @@ const usdCol = 'hidden md:table-cell';
           <tr class:list={['hover:bg-canvas transition-colors', r.hl && 'bg-accent-soft', r.unitRow && 'bg-gray-50']}>
             <th scope="row" class="py-3 px-2 md:py-3.5 md:px-4 font-bold text-gray-900 text-start">{r.label}</th>
             <td class={`${td} text-ink font-semibold`}><Price k={r.buy[0]} m={r.buy[1]} /> <span class="text-xs text-muted">{T.unit}</span></td>
-            <td class={`${td} text-gray-800 font-semibold`}><Price k={r.sell[0]} m={r.sell[1]} /> <span class="text-xs text-muted">{T.unit}</span></td>
+            <td class={`${td} col-sell text-gray-800 font-semibold`}><Price k={r.sell[0]} m={r.sell[1]} /> <span class="text-xs text-muted">{T.unit}</span></td>
             <td class={`${td} ${usdCol} text-gray-500 tabular-nums`}><span dir="ltr">$<Price k={r.usd[0]} m={r.usd[1]} /></span></td>
           </tr>
         ))}
@@ -92,3 +99,32 @@ const usdCol = 'hidden md:table-cell';
     <p class="text-xs text-muted leading-relaxed">{T.making}</p>
   </div>
 </section>
+
+<style>
+  /* Mobile USD toggle (round 11): below md the USD column is hidden by default;
+     USD mode shows it and hides the sell column so 360px fits without scroll.
+     Desktop always shows both; the toggle only updates the currency label. */
+  @media (max-width: 767.98px) {
+    section[data-currency='usd'] .col-usd { display: table-cell; }
+    section[data-currency='usd'] .col-sell { display: none; }
+  }
+</style>
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-rates-table]').forEach(function (sec) {
+      var btns = sec.querySelectorAll('[data-cur-btn]');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cur = b.getAttribute('data-cur-btn');
+          sec.setAttribute('data-currency', cur);
+          btns.forEach(function (o) {
+            var on = o === b;
+            o.setAttribute('aria-pressed', on ? 'true' : 'false');
+            ['border-accent/50', 'bg-accent-soft', 'text-ink'].forEach(function (c) { o.classList.toggle(c, on); });
+            ['border-line', 'bg-surface', 'text-muted'].forEach(function (c) { o.classList.toggle(c, !on); });
+          });
+        });
+      });
+    });
+  })();
+</script>

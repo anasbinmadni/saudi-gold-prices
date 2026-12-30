@@ -38,7 +38,7 @@ test('only CHANGE_PATHS pages render the comparison hooks', () => {
 });
 
 test('no fallback / placeholder copy for the comparison', () => {
-  for (const p of ['src/components/HeroPrices.astro', 'src/components/ChangeBlock.astro']) {
+  for (const p of ['src/components/HeroPrices.astro']) { // ChangeBlock deleted round 11 (folded into hero cards)
     const s = read(p).split('---').slice(2).join('---'); // template only
     assert.doesNotMatch(s, /—/, `${p}: placeholder dash in markup`);
     assert.doesNotMatch(s, /data-chg-status/, `${p}: status paragraph`);
@@ -171,7 +171,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -180,13 +180,14 @@ test('SAR labels: units beside every price hook, SAR in table headers, USD hidde
   const hero = read('src/components/HeroPrices.astro');
   assert.match(hero, /data-chg-abs=\{`\$\{c\.key\}\.gram_buy`\} dir="ltr"><\/span>\s*<span class="font-normal">\{T\.cur\}<\/span>/, 'hero delta unit');
   assert.match(hero, /gram_sell`\} \/><\/span> \{T\.cur\}/, 'hero sell unit');
-  const chg = read('src/components/ChangeBlock.astro');
-  assert.match(chg, /data-chg-abs=\{c\.id\} dir="ltr"><\/span>\s*<span class="text-xs font-normal">\{T\.unit\}<\/span>/, 'delta unit');
-  assert.match(chg, /data-chg-yday=\{c\.id\} dir="ltr"><\/span> \{T\.unit\}/, 'yesterday unit');
+  // Round 11: yesterday line folded into hero cards.
+  assert.match(hero, /data-chg-yday=\{`\$\{c\.key\}\.gram_buy`\} dir="ltr"><\/span> \{T\.cur\}/, 'yesterday unit in hero card');
+  assert.equal(existsSync(join(root, 'src/components/ChangeBlock.astro')), false, 'ChangeBlock deleted');
+  assert.equal(existsSync(join(root, 'src/components/InstantAnswer.astro')), false, 'InstantAnswer deleted');
   const rates = read('src/components/GoldRatesTable.astro');
   assert.match(rates, /'Buy from shop \(SAR\)', 'Sell to shop \(SAR\)', 'Buy price \(USD\)'/);
   assert.match(rates, /\(ر\.س\)', 'سعر البيع للمحل \(ر\.س\)'/);
-  assert.match(rates, /const usdCol = 'hidden md:table-cell'/);
+  assert.match(rates, /const usdCol = 'col-usd hidden md:table-cell'/);
   const bullion = read('src/components/BullionPoundsTable.astro');
   assert.doesNotMatch(bullion, /hidden sm:inline/, 'unit hidden on mobile');
   assert.match(bullion, /'Buy from shop \(SAR\)', 'Sell to shop \(SAR\)'/);
@@ -201,7 +202,8 @@ test('SAR labels: units beside every price hook, SAR in table headers, USD hidde
   assert.doesNotMatch(bar, /\{T\.cur\}/);
   const chart = read('src/components/GoldChart.astro');
   assert.match(chart, /USD_SAR_PEG/);
-  assert.match(chart, /symbol": "OANDA:XAUUSD"/, 'TradingView symbol unchanged');
+  assert.doesNotMatch(chart, /TradingView|OANDA/, 'round 11: no TradingView USD widget');
+  assert.match(chart, /data-chart-karat/, 'chart karat pills');
   for (const p of SRC) assert.doesNotMatch(read(p), /\(now \$|spot price <span[^>]*>\$/, `${p}: bare $ spot`);
 });
 
@@ -257,7 +259,9 @@ test('icons: one Lucide system at stroke 1.5, no ad-hoc SVG or emoji', () => {
   assert.match(icon, /stroke-width="1\.5"/);
   for (const name of ['menu', 'x']) assert.match(icon, new RegExp(`\\b${name}: '`));
   for (const p of SRC) {
-    if (/Icon\.astro|BrandMark\.astro/.test(p)) continue;
+    // Round 11 exemptions: chart plot SVG + delta-pill arrow SVG are data
+    // graphics, not icons; every other inline SVG still banned.
+    if (/Icon\.astro|BrandMark\.astro|GoldChart\.astro|HeroPrices\.astro/.test(p)) continue;
     const s = read(p);
     assert.doesNotMatch(s, /<svg/, `${p}: inline SVG outside Icon.astro`);
     assert.doesNotMatch(s, /\p{Extended_Pictographic}/u, `${p}: emoji`);
@@ -339,7 +343,7 @@ test('header: <=60px bar, logo + language switch + hamburger, all 48px', () => {
 
 test('rates table: USD th + td hidden below md (768px) via the same class pair', () => {
   const t = read('src/components/GoldRatesTable.astro');
-  assert.match(t, /const usdCol = 'hidden md:table-cell'/);
+  assert.match(t, /const usdCol = 'col-usd hidden md:table-cell'/);
   assert.match(t, /i === 3 && usdCol/, 'USD header cell');
   assert.match(t, /\$\{td\} \$\{usdCol\}/, 'USD body cells');
   // No other table on the site has a USD column.
@@ -371,10 +375,10 @@ test('Arabic typography: Plex Arabic everywhere, zero letter-spacing, normal fon
 });
 
 test('separators: no glued label+value in the DOM text (CSS-only colons / badges / links)', () => {
-  // ChangeBlock: "Yesterday: 375.75 SAR" colon is literal text, not ::after content.
-  const chg = read('src/components/ChangeBlock.astro');
-  assert.match(chg, /<span data-chg-ylabel>\{L\.card\}<\/span>: <span data-chg-yday=/);
-  assert.doesNotMatch(chg + read('src/layouts/Layout.astro'), /chg-colon/);
+  // Hero yesterday line: "Yesterday: 375.75 SAR" colon is literal text.
+  const hero = read('src/components/HeroPrices.astro');
+  assert.match(hero, /<span data-chg-ylabel><\/span>: <span data-chg-yday=/);
+  assert.doesNotMatch(hero + read('src/layouts/Layout.astro'), /chg-colon/);
   // LangBadge: visible "AR" is generated content, so DOM text reads "21K (Arabic)".
   const badge = read('src/components/LangBadge.astro');
   assert.match(badge, /<span class="lang-badge" data-badge="AR" aria-hidden="true"><\/span>/);
@@ -399,7 +403,45 @@ test('round-10: EN trust + bullion pages exist, chart SSR summary, tabular pills
     assert.ok(chart.includes(`<Price k="${k}"`), `chart summary hook ${k}`);
   }
   // Tabular figures on pill surfaces (delta pill, city pills) + root rule.
-  assert.match(read('src/components/HeroPrices.astro'), /chg-line font-medium tabular-nums/);
+  assert.match(read('src/components/HeroPrices.astro'), /chg-pill[^\"]*tabular-nums/);
   assert.match(read('src/components/CityPage.astro'), /rounded-full border text-sm font-medium tabular-nums/);
   assert.match(read('src/components/Price.astro'), /'tabular-nums'/);
+});
+
+test('round-11: SAR/g chart pills, USD toggle, jump links, no mobile ticker, methodology, guide cards', () => {
+  const chart = read('src/components/GoldChart.astro');
+  assert.match(chart, /const karats = \[21, 24, 22, 18\]/, '21K default first');
+  assert.match(chart, /aria-pressed=\{k === 21/, '21K pill pressed by default');
+  assert.match(chart, /const ranges = \[7, 30, 90\]/, 'range pills');
+  assert.match(chart, /min-h-\[48px\]/, '48px pills');
+  assert.match(chart, /\/api\/gold-daily/, 'history endpoint');
+  const rates = read('src/components/GoldRatesTable.astro');
+  assert.match(rates, /data-cur-btn="usd"/, 'USD toggle');
+  assert.match(rates, /data-currency='usd'\] \.col-usd/, 'mobile USD column rule');
+  const jump = read('src/components/JumpLinks.astro');
+  assert.match(jump, /sticky top-14/, 'sticky under header');
+  for (const href of ['#rates-heading', '#calculator', '#bullion-heading', '#chart', '#faq']) {
+    assert.ok(jump.includes(href), `jump link ${href}`);
+  }
+  for (const p of ['src/pages/index.astro', 'src/pages/en/index.astro', 'src/components/CityPage.astro']) {
+    assert.match(read(p), /<JumpLinks/, `${p} jump links`);
+    assert.doesNotMatch(code(p), /<InstantAnswer|<ChangeBlock/, `${p} recap/yesterday deleted`);
+  }
+  const bar = read('src/components/StickyPriceBar.astro');
+  assert.match(bar, /hidden sm:block lg:hidden/, 'no floating ticker on phones');
+  assert.match(read('src/components/LiveTimeBadge.astro'), /live-dot/, 'live dot');
+  assert.match(read('src/components/HeroPrices.astro'), /chg-svg/, 'delta SVG pill');
+  const meth = read('src/pages/en/methodology.astro');
+  assert.match(meth, /lang="en"/);
+  assert.ok(meth.match(/title="([^"]+)"/)[1].length <= 55, 'methodology title <=55');
+  assert.ok(meth.match(/description="([^"]+)"/)[1].length <= 140, 'methodology meta <=140');
+  assert.match(read('src/components/SiteFooter.astro'), /\/en\/methodology\//, 'footer methodology');
+  assert.match(read('src/components/SiteHeader.astro'), /\/en\/methodology\//, 'drawer methodology');
+  for (const p of ['src/pages/index.astro', 'src/pages/en/index.astro']) {
+    assert.match(read(p), /guide-card/, `${p} guide cards`);
+  }
+  // City H2 merge: same-price heading is H3, market/making/FAQ stay H2.
+  const city = read('src/components/CityPage.astro');
+  assert.match(city, /<h3[^>]*>.*\{T\.sameH\}/, 'same-price H3');
+  assert.doesNotMatch(city, /<h2[^>]*>.*\{T\.sameH\}/, 'same-price not H2');
 });

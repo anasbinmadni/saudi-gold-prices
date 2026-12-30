@@ -15,6 +15,7 @@ import GoldCalculator from './GoldCalculator.astro';
 import GoldChart from './GoldChart.astro';
 import BullionPoundsTable from './BullionPoundsTable.astro';
 import StickyPriceBar from './StickyPriceBar.astro';
+import JumpLinks from './JumpLinks.astro';
 import AdBanner from './AdBanner.astro';
 import LangBadge from './LangBadge.astro';
 import { getSnapshot } from '../lib/snapshot.js';
@@ -184,6 +185,8 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
       <p class="text-gray-600 text-sm md:text-base max-w-4xl leading-relaxed">{c.intro}</p>
     </header>
 
+    <JumpLinks lang={lang} />
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <main class="lg:col-span-8 space-y-8 min-w-0">
 
@@ -195,7 +198,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
 
         <!-- Same raw price everywhere: the method, with the live ounce price -->
         <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><Icon name="scale" class="text-accent" /> {T.sameH}</h2>
+          <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2"><Icon name="scale" class="text-accent" /> {T.sameH}</h3>
           <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
             {T.same1}{isEn ? '' : ' '}<strong class="whitespace-nowrap font-semibold text-ink"><Price k="spot_usd_oz" /></strong>{T.same2}
           </p>
@@ -239,7 +242,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
         <GoldChart lang={lang} />
 
         <!-- FAQ (same items as the FAQPage schema; no prices in the text) -->
-        <section>
+        <section id="faq">
           <h2 class="text-xl font-bold text-gray-900 mb-4">{T.faqH}</h2>
           <div class="space-y-4">
             {c.faq.map((f) => (

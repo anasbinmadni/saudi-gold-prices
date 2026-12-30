@@ -1,0 +1,42 @@
+---
+// English methodology page (round 11). Same facts/constants as /en/about/ and
+// siteFacts; no invented figures. EN-only (Arabic methodology is on /about/).
+import Layout from '../../layouts/Layout.astro';
+import { METHOD_EN, MARGIN_EN, UNITS_EN, VAT_RATE, MAKING_RANGE_EN, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G, PRICE_SOURCE_HOST } from '../../lib/siteFacts.js';
+const vatPct = Math.round(VAT_RATE * 100);
+const sections = [
+  { h: 'Where the price comes from', p: `The international spot gold price in US dollars per troy ounce is read automatically from ${PRICE_SOURCE_HOST} and refreshed every ${PRICE_REFRESH_MIN} minutes. Each price page shows the Riyadh time of its prices and refreshes them when the page is opened.` },
+  { h: 'How the gram price is calculated', p: `${METHOD_EN} The riyal is fixed at ${USD_SAR_PEG} SAR per US dollar, and one troy ounce is ${TROY_OUNCE_G} grams, so the only moving input is the spot price.` },
+  { h: 'Buy and sell prices', p: `${MARGIN_EN} The buy price is the raw-gold reference for buying from a shop; the sell price is the reference for selling gold back to a shop. ${UNITS_EN}` },
+  { h: 'What shop prices add', p: `Finished jewellery adds a making (workmanship) charge, usually ${MAKING_RANGE_EN} depending on design, brand and shop, then ${vatPct}% VAT on the whole invoice. Investment gold of 99% purity or more, such as 24K bars, is zero-rated for VAT; 21K gold pounds carry ${vatPct}% VAT. A private individual selling used gold to a shop is not charged VAT.` },
+  { h: 'Daily change and the chart', p: 'The site records the last observed gram prices of each Riyadh day. The change shown on the price cards compares today with that previous daily record (named "yesterday" only when it really is yesterday), and the chart plots those recorded daily gram prices in SAR per gram. Days with no record are left blank, never estimated.' },
+  { h: 'Limits of these prices', p: 'These are indicative raw-gold reference prices, not a shop quote and not financial advice. The shop sets its own making charge and margin, so always compare the gram price, making charge and VAT as separate lines on the invoice before you pay.' },
+];
+---
+<Layout
+  title="Gold Price Methodology | Saudi Gold Rates"
+  description="How Saudi gold prices here are calculated: spot price, 3.75 SAR peg, karat purity, buy/sell margin, VAT and daily records."
+  breadcrumb="Methodology"
+  lang="en"
+>
+  <div class="max-w-4xl mx-auto px-4 pt-6 md:pt-10 pb-16">
+    <header class="border-b border-gray-200 pb-8 mb-10">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">How our gold prices are calculated</h1>
+      <p class="text-gray-600 text-base md:text-lg max-w-2xl leading-relaxed">
+        One method for every karat, city and table on this site, stated in full so you can check any figure against a shop invoice.
+      </p>
+    </header>
+    <div class="space-y-6">
+      {sections.map((s, i) => (
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3"><span class="text-accent tabular-nums">{i + 1}.</span> {s.h}</h2>
+          <p class="text-gray-600 leading-relaxed">{s.p}</p>
+        </section>
+      ))}
+    </div>
+    <p class="mt-8 text-sm text-gray-600">
+      Who runs this site: <a href="/en/about/" class="tap-inline font-semibold text-accent hover:underline">about us and our data sources</a>.
+      See also the <a href="/en/disclaimer/" class="tap-inline font-semibold text-accent hover:underline">disclaimer</a>.
+    </p>
+  </div>
+</Layout>

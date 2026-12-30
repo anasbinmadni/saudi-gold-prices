@@ -24,7 +24,7 @@ export const AR_PAGES = [
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
   '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
 ];
-export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`)];
+export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/'];
 /** Every canonical HTML route (lowercase, trailing slash). */
 export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 

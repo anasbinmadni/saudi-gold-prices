@@ -11,9 +11,7 @@ import Layout from '../../layouts/Layout.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import GoldCalculator from '../../components/GoldCalculator.astro';
 import GoldRatesTable from '../../components/GoldRatesTable.astro';
-import ChangeBlock from '../../components/ChangeBlock.astro';
 import BullionPoundsTable from '../../components/BullionPoundsTable.astro';
-import InstantAnswer from '../../components/InstantAnswer.astro';
 import SourceLine from '../../components/SourceLine.astro';
 import LangBadge from '../../components/LangBadge.astro';
 import StickyPriceBar from '../../components/StickyPriceBar.astro';
@@ -21,6 +19,7 @@ import HeroPrices from '../../components/HeroPrices.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import CityLinks from '../../components/CityLinks.astro';
 import GoldChart from '../../components/GoldChart.astro';
+import JumpLinks from '../../components/JumpLinks.astro';
 import {
   MAKING_RANGE_EN, PRICE_REFRESH_MIN, VAT_RATE, METHOD_EN, MARGIN_EN,
 } from '../../lib/siteFacts.js';
@@ -68,7 +67,6 @@ const faqData = [
   breadcrumb={CRUMB}
   lang="en"
   pricesInHtml
-  speakable
 >
   <div class="max-w-content mx-auto px-4 pt-4 md:pt-6 pb-16">
     <header class="border-b border-line pb-5 mb-6">
@@ -76,9 +74,9 @@ const faqData = [
       <PageTitle lang="en">Gold Rate in Saudi Arabia Today: Price per Gram in SAR</PageTitle>
 
       <HeroPrices lang="en" />
-
-      <InstantAnswer lang="en" />
     </header>
+
+    <JumpLinks lang="en" />
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -98,8 +96,6 @@ const faqData = [
 
           <SourceLine lang="en" />
         </section>
-
-        <ChangeBlock lang="en" />
 
         <AdBanner />
 
@@ -122,6 +118,26 @@ const faqData = [
 
         <!-- TradingView XAU/USD chart (shared with the Arabic homepage and city pages) -->
         <GoldChart lang="en" />
+
+        <!-- Buyer's guide cards (round 11): same facts as the Arabic guide -->
+        <section aria-labelledby="guide-heading">
+          <h2 id="guide-heading" class="text-lg md:text-xl font-bold text-ink mb-4">Gold buyer's guide for the Saudi market</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            {[
+              { icon: 'gem', h: '24K: for saving', t: 'Pure gold (99.9%). The first choice for holding wealth, with no high making charge or VAT on bars.' },
+              { icon: 'gem', h: '21K: most popular', t: 'The most popular karat in Saudi Arabia, with a rich yellow colour and strength for jewellery and gold pounds.' },
+              { icon: 'gem', h: '18K: modern jewellery', t: 'Preferred for modern stone-set pieces; the added metals give it exceptional hardness.' },
+              { icon: 'badge-check', h: 'Official hallmark', t: 'Always check the karat stamp on the piece (for example 875 for 21K) and the maker mark.' },
+              { icon: 'receipt', h: 'VAT invoice', t: 'Ask for the tax invoice showing the net weight and the making charge separately, to protect your rights.' },
+              { icon: 'lightbulb', h: 'Stones and settings', t: 'Ask the seller whether the weight of stones will be deducted when you sell the piece back.' },
+            ].map((c) => (
+              <article class="guide-card p-5 bg-surface border border-line rounded-lg flex flex-col h-full">
+                <h3 class="text-base font-bold text-ink mb-2 flex items-center gap-2"><Icon name={c.icon as any} class="text-accent" /> {c.h}</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">{c.t}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <!-- How the total is worked out -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
@@ -147,7 +163,7 @@ const faqData = [
         </section>
 
         <!-- FAQ -->
-        <section class="mb-8 max-w-4xl mx-auto w-full">
+        <section id="faq" class="mb-8 max-w-4xl mx-auto w-full">
           <h2 class="text-lg md:text-xl font-bold text-ink mb-4">Gold rate FAQ</h2>
           <div class="space-y-4">
             {faqData.map((faq) => (

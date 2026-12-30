@@ -22,6 +22,7 @@ const snap = await getSnapshot();
 ---
 
 <p class="flex items-center gap-x-1.5 text-xs sm:text-sm text-muted whitespace-nowrap overflow-hidden min-h-[1.25rem] max-w-full">
+  <span class="live-dot shrink-0" aria-hidden="true"></span>
   <Icon name="clock" size={16} class="shrink-0 text-accent" />
   <span class="truncate min-w-0">{text}</span>
   {snap ? (

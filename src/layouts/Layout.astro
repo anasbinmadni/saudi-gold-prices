@@ -178,7 +178,7 @@ if (faq && faq.length > 0) {
     [data-p] { direction: ltr; unicode-bidi: isolate; }
     body { -webkit-text-size-adjust: 100%; }
     /* The header bar is sticky at every width: in-page anchors land below it. */
-    html { scroll-padding-top: 4rem; }
+    html { scroll-padding-top: 7.5rem; } /* header h-14 + sticky jump-links bar */
     /* Every number on the site uses tabular figures: set once at the root and inherited by
        all text (dates, percentages, purity, weights, phone, nisab, ranges). Form controls do
        not inherit font settings by default, so they get it explicitly. */
@@ -208,7 +208,7 @@ if (faq && faq.length > 0) {
       table th, table td { padding-left: 0.375rem !important; padding-right: 0.375rem !important; font-size: 0.8125rem; }
     }
     /* Room for the slim fixed price bar (shown below lg) so it never covers the last content. */
-    @media (max-width: 1023.98px) {
+    @media (min-width: 640px) and (max-width: 1023.98px) {
       body:has(#sticky-price-bar) { padding-bottom: calc(3.125rem + env(safe-area-inset-bottom)); }
     }
     /* Today-vs-yesterday direction (ChangeBlock cards + 21K hero delta). Muted success /
@@ -218,6 +218,17 @@ if (faq && faq.length > 0) {
     .chg-card[data-dir='down'] .chg-line { color: #9F3A32; }
     .chg-card[data-dir='flat'] .chg-line,
     .chg-card[data-dir='none'] .chg-line { color: #57534E; }
+    /* Round 11 delta SVG pills: tinted pill + inline SVG arrow (up triangle,
+       rotated for down, flattened for flat). */
+    .chg-pill { background: #F5F5F4; color: #57534E; }
+    .chg-card[data-dir='up'] .chg-pill { background: #E7F0EA; color: #3F6F52; }
+    .chg-card[data-dir='down'] .chg-pill { background: #F7E9E7; color: #9F3A32; }
+    .chg-card[data-dir='down'] .chg-svg { transform: rotate(180deg); }
+    .chg-card[data-dir='flat'] .chg-svg { transform: scaleY(0.25); }
+    /* Live dot beside the updated time. */
+    .live-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #3F6F52; animation: live-pulse 2s ease-in-out infinite; }
+    @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
     .chg-card .chg-arrow::before { content: ''; display: block; margin-inline: auto; width: 0; height: 0; }
     .chg-card[data-dir='up'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-bottom: 0.45em solid currentColor; }
     .chg-card[data-dir='down'] .chg-arrow::before { border-inline: 0.3em solid transparent; border-top: 0.45em solid currentColor; }

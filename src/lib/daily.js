@@ -166,3 +166,24 @@ export function changeView(data, yesterday, lang = 'ar', now = new Date()) {
     yclock: formatRiyadhTime(observed, lang),
   };
 }
+
+/**
+ * Stored daily records for the last `days` Riyadh dates INCLUDING today, ascending
+ * by date, for the SAR/g chart. Only real stored records (validated); missing days
+ * are simply absent — never invented or interpolated. Never throws.
+ */
+export async function readHistory(kv, days = 90, now = new Date()) {
+  try {
+    if (!kv) return [];
+    const dates = [riyadhDateKey(now), ...previousDateKeys(now, Math.max(0, days - 1))];
+    const recs = await Promise.all(dates.map((date) =>
+      kv.get(dayKey(date), { type: 'json', cacheTtl: 600 }).catch(() => null)));
+    return recs
+      .filter((rec, i) => isValidRecord(rec) && rec.date === dates[i])
+      .map((rec) => ({ date: rec.date, observedAt: rec.observedAt, values: rec.values }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  } catch (err) {
+    console.error('gold daily: history read failed', err);
+    return [];
+  }
+}

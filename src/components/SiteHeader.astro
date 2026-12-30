@@ -44,18 +44,21 @@ const nav: {
         { href: '/en/bullion/', text: 'Bullion' },
         { href: '/en/#calculator', text: 'Calculator' },
       ],
+      // Round 11 drawer trim: essentials only (all cities stay in footer + homepage).
       drawerLinks: [
         { href: '/en/', text: 'Gold rate today' },
-        ...CITIES.map((c) => ({ href: cityPath(c, 'en'), text: `Gold price in ${c.name.en}` })),
+        enCity('riyadh'),
+        enCity('jeddah'),
+        enCity('dammam'),
         { href: '/en/bullion/', text: 'Gold bars and gold pounds' },
         { href: '/en/#calculator', text: 'Gold price calculator' },
+        { href: '/en/methodology/', text: 'Methodology' },
+        { href: '/en/about/', text: 'About us' },
       ],
       arGroup: {
         heading: 'Arabic pages', headingAr: 'الصفحات العربية',
         links: [
           { href: '/21-karat/', text: '21K gold price' },
-          { href: '/22-karat/', text: '22K gold price' },
-          { href: '/18-karat/', text: '18K gold price' },
           { href: '/used-gold/', text: 'Used gold price' },
           { href: '/zakat-calculator/', text: 'Zakat calculator' },
         ],
@@ -77,8 +80,6 @@ const nav: {
       drawerLinks: [
         { href: '/', text: 'الرئيسية' },
         { href: '/21-karat/', text: 'عيار 21' },
-        { href: '/22-karat/', text: 'عيار 22' },
-        { href: '/18-karat/', text: 'عيار 18' },
         { href: '/bullion/', text: 'السبائك والجنيهات' },
         { href: '/used-gold/', text: 'سعر بيع المستعمل' },
         { href: '/zakat-calculator/', text: 'حاسبة الزكاة' },
