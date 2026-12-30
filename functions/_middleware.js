@@ -15,7 +15,7 @@ import {
   GOLD_API_URL, isValidPayload, priceText, readPrice, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey, langForPath,
   formatAmount,
 } from '../src/lib/prices.js';
-import { DAILY_BINDING, recordDay, readYesterday, changeView } from '../src/lib/daily.js';
+import { DAILY_BINDING, recordDay, readYesterday, changeView, readHistory, historyTableView } from '../src/lib/daily.js';
 import { ratesFromPayload, defaultCalcText } from '../src/lib/calculator.js';
 // Pages that carry the today-vs-yesterday hooks (change block and/or the 4 hero-card deltas;
 // row ids 21K/24K/22K/18K.gram_buy, filled generically from changeView().rows below):
@@ -72,9 +72,16 @@ export async function onRequest(context) {
     // Daily record + today-vs-previous-day (only when the KV namespace is bound).
     const kv = context.env?.[DAILY_BINDING];
     let chg = null;
+    let hist = null;
     if (kv) {
       context.waitUntil(recordDay(kv, data, now));
-      if (CHANGE_PATHS.has(pathname)) chg = changeView(data, await readYesterday(kv, now), lang, now);
+      if (CHANGE_PATHS.has(pathname)) {
+        chg = changeView(data, await readYesterday(kv, now), lang, now);
+        // Round 14 SSR: inject the verified last-30-days closing table (21K,
+        // stored records + today live) into the served HTML so it exists
+        // without JS; the browser re-renders it on karat toggle.
+        hist = historyTableView(await readHistory(kv, 30, now), lang, now, 21, readPrice(data, '21K.gram_buy'));
+      }
     }
 
     // JSON-LD dateModified -> the time of this edge fetch (the moment the prices now in
@@ -139,6 +146,16 @@ export async function onRequest(context) {
           if (text) el.setInnerContent(text);
         },
       });
+    if (hist) {
+      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const rowsHtml = hist.rows.map((r) =>
+        `<tr${r.now ? ' class="bg-accent-soft font-semibold"' : ''}><th scope="row" class="py-2.5 px-3 text-start font-medium text-ink tabular-nums">${esc(r.label)} <span class="block text-xs font-normal text-muted">${esc(r.sub)}</span></th><td class="py-2.5 px-3 text-end text-ink tabular-nums" dir="ltr">${esc(r.value)}</td></tr>`
+      ).join('');
+      rw = rw
+        .on('[data-hist-body]', { element(el) { el.setInnerContent(rowsHtml, { html: true }); } })
+        .on('[data-hist-summary]', { element(el) { el.setInnerContent(hist.summary); } })
+        .on('[data-hist-empty]', { element(el) { el.setAttribute('hidden', ''); } });
+    }
     if (chg) {
       const row = (attr, pick) => ({
         element(el) {

@@ -12,7 +12,9 @@ import { CITY_PATHS } from './cities.js';
 
 // Pages with an English and an Arabic version under the same slug (hreflang pairs, both
 // directions). City pages + homepages are paired in Layout via CITY_LANGUAGE_VERSIONS.
-export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion'];
+export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion',
+  // Round 14: English karat + used-gold pages paired with their Arabic versions.
+  '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold'];
 export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
   ...PAIRED_SLUGS.flatMap((s) => {
     const v = { ar: `/${s}/`, en: `/en/${s}/` };
@@ -23,7 +25,7 @@ export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
 ]);
 
 export const AR_PAGES = [
-  '/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
+  '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
   '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
 ];
 export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/', '/en/zakat/'];
@@ -34,8 +36,9 @@ export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 // calculator). Exactly the old _routes.json include list + the new /en/bullion/ price page;
 // trust pages, the 404 page and every asset pass through untouched.
 export const PRICE_PATHS = new Set([
-  '/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/en/', '/en/bullion/', '/en/zakat/', ...CITY_PATHS,
+  '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
+  '/en/', '/en/bullion/', '/en/zakat/',
+  '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', ...CITY_PATHS,
 ]);
 
 // public/_redirects aliases, keyed WITHOUT a trailing slash (both forms redirect the same).
@@ -44,12 +47,18 @@ const alias = (target, ...keys) => keys.map((k) => [k, target]);
 export const LEGACY_ALIASES = new Map([
   ['/sitemap.xml', '/sitemap-index.xml'],
   ...alias('/', '/gold-price', '/gold-rates', '/prices', '/gold-price-today', '/gold-price-in-saudi-arabia',
-    '/saudi-gold-price', '/saudi-gold-rates', '/asaar-aldhahab', '/saar-aldhahab-alyawm', '/24-karat', '/24k'),
+    '/saudi-gold-price', '/saudi-gold-rates', '/asaar-aldhahab', '/saar-aldhahab-alyawm'),
   ...alias('/en/', '/en/gold-price', '/en/gold-rates', '/en/gold-price-today', '/en/gold-price-in-saudi-arabia',
     '/en/saudi-gold-price'),
   ...alias('/21-karat/', '/21k', '/gold-21', '/21-karat-gold-price'),
   ...alias('/22-karat/', '/22k', '/gold-22'),
   ...alias('/18-karat/', '/18k', '/gold-18'),
+  ...alias('/24-karat/', '/24k', '/gold-24'),
+  ...alias('/en/21-karat/', '/en/21k'),
+  ...alias('/en/22-karat/', '/en/22k'),
+  ...alias('/en/18-karat/', '/en/18k'),
+  ...alias('/en/24-karat/', '/en/24k'),
+  ...alias('/en/used-gold/', '/en/used-gold-price', '/en/scrap-gold'),
   ...alias('/bullion/', '/gold-bullion', '/gold-bars', '/gold-pound'),
   ...alias('/used-gold/', '/used-gold-price', '/scrap-gold'),
   ...alias('/zakat-calculator/', '/zakat', '/gold-zakat-calculator'),

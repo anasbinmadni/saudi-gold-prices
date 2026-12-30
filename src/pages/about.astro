@@ -1,7 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import { METHOD_AR, MARGIN_AR, UNITS_AR } from '../lib/siteFacts.js';
+import { METHOD_AR, MARGIN_AR, UNITS_AR, PRICE_SOURCE_HOST, TROY_OUNCE_G, USD_SAR_PEG } from '../lib/siteFacts.js';
 ---
 
 <Layout 
@@ -45,7 +45,7 @@ import { METHOD_AR, MARGIN_AR, UNITS_AR } from '../lib/siteFacts.js';
             <div>
               <h3 class="text-lg font-bold text-gray-900 mb-2">السعر العالمي المباشر (Spot Price)</h3>
               <p class="text-sm text-gray-600 leading-relaxed">
-                نجلب سعر أونصة الذهب العالمي بالدولار الأمريكي تلقائياً عبر واجهة برمجية (API)، ويُحدَّث السعر في الصفحة عند كل فتح لها.
+                مزود السعر الفوري: Gold API (<span dir="ltr">{PRICE_SOURCE_HOST}</span>). نجلب سعر أونصة الذهب العالمي بالدولار الأمريكي تلقائياً من Gold API، ويُحدَّث السعر في الصفحة عند كل فتح لها. المعادلة: سعر الجرام الخام = السعر الفوري × {USD_SAR_PEG} ÷ {TROY_OUNCE_G} جرام × نقاء العيار (العيار ÷ 24).
               </p>
             </div>
           </div>

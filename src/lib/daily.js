@@ -236,3 +236,75 @@ export async function readIntraday(kv, now = new Date()) {
     return [];
   }
 }
+
+// Round 14: honest chart-range gating. A range pill is only enabled once enough
+// real daily closes are stored to draw it without implying history we do not
+// have: 30D needs >= 20 recorded days, 1Y needs >= 180. 1D/7D always enabled.
+export const RANGE_MIN_RECORDS = { 1: 0, 7: 0, 30: 20, 365: 180 };
+export function rangeEnabled(range, recordedDays) {
+  const min = RANGE_MIN_RECORDS[range];
+  return min === undefined ? false : recordedDays >= min;
+}
+/** Longest enabled range (the chart default): 365 > 30 > 7. */
+export function defaultRange(recordedDays) {
+  if (rangeEnabled(365, recordedDays)) return 365;
+  if (rangeEnabled(30, recordedDays)) return 30;
+  return 7;
+}
+
+const HIST_LABELS = {
+  en: { today: 'Today (live)', recorded: 'recorded', close: 'close', high: 'Period high', low: 'Period low', unit: 'SAR/g',
+    count: (n) => `${n} of the last 30 days recorded` },
+  ar: { today: 'اليوم (مباشر)', recorded: 'سُجّل', close: 'إغلاق', high: 'أعلى سعر في الفترة', low: 'أدنى سعر في الفترة', unit: 'ر.س/جرام',
+    count: (n) => `سُجّل ${n} من آخر 30 يوماً` },
+};
+
+/**
+ * Round 14 SSR view of the verified last-30-days closing table (21K default):
+ * stored daily records only + today's live value labelled live (never a close).
+ * Shared by the edge middleware (rows injected into the served HTML, so the
+ * table exists without JS) and unit tests; the browser re-renders the same
+ * markup on karat toggle from /api/gold-daily. Returns null when no rows.
+ * All values are validated numbers / ISO dates, safe to inject as text.
+ */
+export function historyTableView(history, lang = 'ar', now = new Date(), karat = 21, liveValue = null) {
+  if (!Array.isArray(history)) return null;
+  const L = HIST_LABELS[lang === 'en' ? 'en' : 'ar'];
+  const cutoff = now.getTime() - 30 * 86400000;
+  const pts = [];
+  for (const rec of history) {
+    if (!isValidRecord(rec)) continue;
+    const t = Date.parse(`${rec.date}T12:00:00+03:00`);
+    let v = rec.values[`${karat}K.gram_buy`];
+    if (!Number.isFinite(v) || v <= 0) {
+      const base = rec.values['24K.gram_buy'];
+      v = Number.isFinite(base) && base > 0 ? base * karat / 24 : null;
+    }
+    if (t >= cutoff && v !== null && Number.isFinite(v) && v > 0) {
+      pts.push({ date: rec.date, v, observedAt: rec.observedAt, close: rec.close === true });
+    }
+  }
+  pts.sort((a, b) => a.date.localeCompare(b.date));
+  const recorded = pts.length;
+  const todayKey = riyadhDateKey(now);
+  let rows = pts.filter((p) => p.date !== todayKey);
+  if (Number.isFinite(liveValue) && liveValue > 0) rows = [...rows, { date: todayKey, v: liveValue, now: true }];
+  else rows = pts;
+  if (!rows.length) return null;
+  const clock = (iso) => new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(iso));
+  const label = (p) => (p.now ? L.today : p.date);
+  const hi = rows.reduce((a, p) => (p.v > a.v ? p : a), rows[0]);
+  const lo = rows.reduce((a, p) => (p.v < a.v ? p : a), rows[0]);
+  return {
+    recorded,
+    summary: `${L.high}: ${formatAmount(hi.v)} ${L.unit} (${label(hi)}) · ${L.low}: ${formatAmount(lo.v)} ${L.unit} (${label(lo)}) · ${L.count(recorded)}`,
+    rows: rows.slice().reverse().map((p) => ({
+      label: label(p),
+      sub: p.now ? p.date : `${L.recorded} ${clock(p.observedAt)}${p.close ? ` · ${L.close}` : ''}`,
+      value: formatAmount(p.v),
+      now: p.now === true,
+    })),
+  };
+}
