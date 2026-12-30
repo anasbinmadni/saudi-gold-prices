@@ -1,18 +1,21 @@
 ---
 // src/components/AdBanner.astro
-// Ad slot placeholder. AdSense is not live yet, so this renders a hidden, zero-size
-// div: no blank gaps between sections and no empty sidebar column.
-// When AdSense is live: return the sized slot here again (vertical = min-h-[600px],
-// horizontal = min-h-[90px]) with the <ins class="adsbygoogle"> unit inside it.
+// Round 12: non-intrusive ad slot with FIXED reserved height (horizontal 90px,
+// vertical 600px in the desktop aside) so an ad loading later causes no layout
+// shift (CLS). Labelled Advertisement/إعلان; no fake ad unit or slot id is
+// emitted — when AdSense units are created, the <ins> goes inside this box.
 export interface Props {
   variant?: 'horizontal' | 'vertical';
+  lang?: 'ar' | 'en';
   className?: string;
 }
-
-const { variant = 'horizontal', className = '' } = Astro.props;
+const { variant = 'horizontal', lang = 'ar', className = '' } = Astro.props;
+const label = lang === 'en' ? 'Advertisement' : 'إعلان';
+const box = variant === 'vertical'
+  ? 'h-[600px] w-full max-w-[300px] mx-auto'
+  : 'h-[90px] w-full';
 ---
-
-<div hidden class={`hidden ${className}`} data-ad-slot={variant} aria-hidden="true">
-  <!-- مستقبلاً: سيتم وضع كود إعلانات جوجل أدسنس هنا -->
-  <!-- Future: Google AdSense Code goes here -->
+<div class={`flex items-center justify-center rounded-lg border border-dashed border-line bg-canvas ${box} ${className}`}
+  data-ad-slot={variant} role="complementary" aria-label={label}>
+  <span class="text-[11px] font-medium text-muted">{label}</span>
 </div>

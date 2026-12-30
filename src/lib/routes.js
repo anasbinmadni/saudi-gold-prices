@@ -13,18 +13,20 @@ import { CITY_PATHS } from './cities.js';
 // Pages with an English and an Arabic version under the same slug (hreflang pairs, both
 // directions). City pages + homepages are paired in Layout via CITY_LANGUAGE_VERSIONS.
 export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion'];
-export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries(
-  PAIRED_SLUGS.flatMap((s) => {
+export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
+  ...PAIRED_SLUGS.flatMap((s) => {
     const v = { ar: `/${s}/`, en: `/en/${s}/` };
     return [[v.ar, v], [v.en, v]];
-  })
-);
+  }),
+  // Zakat pair with different slugs (round 12): AR /zakat-calculator/ <-> EN /en/zakat/.
+  ...(() => { const v = { ar: '/zakat-calculator/', en: '/en/zakat/' }; return [[v.ar, v], [v.en, v]]; })(),
+]);
 
 export const AR_PAGES = [
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
   '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
 ];
-export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/'];
+export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/', '/en/zakat/'];
 /** Every canonical HTML route (lowercase, trailing slash). */
 export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 
@@ -33,7 +35,7 @@ export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);
 // trust pages, the 404 page and every asset pass through untouched.
 export const PRICE_PATHS = new Set([
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/en/', '/en/bullion/', ...CITY_PATHS,
+  '/en/', '/en/bullion/', '/en/zakat/', ...CITY_PATHS,
 ]);
 
 // public/_redirects aliases, keyed WITHOUT a trailing slash (both forms redirect the same).

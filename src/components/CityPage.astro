@@ -75,7 +75,7 @@ const T = isEn
         { href: '/18-karat/', text: '18K' },
         { href: '/en/bullion/', text: 'Bullion', en: true },
         { href: '/used-gold/', text: 'Used gold' },
-        { href: '/zakat-calculator/', text: 'Zakat' },
+        { href: '/en/zakat/', text: 'Zakat', en: true },
       ],
       langLink: `هذه الصفحة بالعربية: سعر الذهب اليوم في ${city.name.ar}`,
     }
@@ -192,6 +192,8 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
 
         <GoldRatesTable lang={lang} heading={T.tableHeading} />
 
+        <AdBanner lang={lang} />
+
         <!-- Same calculator as the homepages: data-gold-rates / data-calc hooks are filled by
              the edge rewrite (city routes are in _routes.json) and the live gold:prices event. -->
         <GoldCalculator lang={lang} />
@@ -218,7 +220,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
           </ul>
         </section>
 
-        <AdBanner />
+        <AdBanner lang={lang} />
 
         <!-- Making charge guidance for this city + shared checklist -->
         <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
@@ -284,7 +286,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
            (visible at every width; the aside is lg-only), so one link, not two. -->
       <aside class="lg:col-span-4 space-y-6 hidden lg:block">
         <div class="sticky top-24">
-          <AdBanner variant="vertical" />
+          <AdBanner variant="vertical" lang={lang} />
         </div>
       </aside>
     </div>

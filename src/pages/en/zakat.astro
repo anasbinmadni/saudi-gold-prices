@@ -1,0 +1,247 @@
+---
+// English gold zakat calculator (round 12). Same logic and facts as the Arabic
+// /zakat-calculator/: src/lib/zakat.js (nisab 85 g pure, 2.5%, karat/24 purity),
+// live SAR nisab inline via the 24K.gram_buy Price hook x NISAB (edge-rewritten,
+// /en/zakat/ is in PRICE_PATHS). No ruling here that the Arabic page does not state.
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import Price from '../../components/Price.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import { getSnapshot } from '../../lib/snapshot.js';
+import { readPrice } from '../../lib/prices.js';
+import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../../lib/zakat.js';
+
+const snap = await getSnapshot();
+const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
+const NISAB = NISAB_PURE_G;
+const RATE_PCT = ZAKAT_RATE * 100;
+const below21 = (nisabGramsFor(21) - 0.01).toFixed(2);
+const below21Pure = (parseFloat(below21) * purity(21)).toFixed(4);
+const nisabRows = ZAKAT_KARATS.map((k) => ({ k, pct: (purity(k) * 100).toFixed(1).replace(/\.0$/, ''), grams: nisabGramsText(k) }));
+
+const faqData = [
+  {
+    question: 'Is zakat due on gold jewellery that is worn?',
+    answer: 'Scholars differ on zakat for women\'s jewellery kept for use and adornment. The safer course is to pay its zakat when it reaches the nisab and a lunar year (hawl) has passed, to leave the disagreement and follow the general evidence.',
+  },
+  {
+    question: 'Are stones and gems counted in gold zakat?',
+    answer: 'No. Zakat is due on the weight of the gold itself only. Stones, diamonds and gems set in gold carry no zakat unless they are trade goods held for sale.',
+  },
+  {
+    question: 'How is the nisab worked out for 21K and 18K?',
+    answer: `Multiply the karat weight by its purity (21K x 0.875, 18K x 0.750) to convert it to pure 24K-equivalent gold, then compare the total with the nisab of ${NISAB} grams of pure gold. So 21K alone reaches the nisab at ${nisabGramsText(21)} grams, and 18K at ${nisabGramsText(18)} grams.`,
+  },
+  {
+    question: 'When is gold zakat due?',
+    answer: `When a full lunar year (hawl) has passed owning gold that reaches the nisab. Zakat is ${RATE_PCT}% of its market value on the day it is paid, not the price it was bought at.`,
+  },
+  {
+    question: 'Does this calculator cover bars and gold pounds?',
+    answer: 'Yes. Enter bar weights in the 24K field, gold pounds and jewellery in the 21K field, and other pieces in their karat field. The calculator converts every weight to pure gold and compares the total with the nisab.',
+  },
+];
+---
+
+<Layout
+  title="Gold Zakat Calculator in SAR | Nisab Today"
+  description="Gold zakat calculator at today's Saudi price: enter 24K, 22K, 21K and 18K weights to check the nisab and 2.5% zakat due in SAR."
+  faq={faqData}
+  breadcrumb="Gold zakat calculator"
+  lang="en"
+  pricesInHtml
+>
+  <div class="max-w-4xl mx-auto px-4 pt-4 md:pt-6 pb-16">
+    <header class="border-b border-gray-200 pb-6 mb-8">
+      <PageTitle lang="en" timeText="Gold price used in this calculation:">Gold Zakat Calculator in Saudi Riyals</PageTitle>
+
+      <p class="text-gray-700 text-sm md:text-base leading-relaxed mb-3">
+        The nisab for gold is <strong class="text-gray-900">{NISAB} grams of pure (24K) gold</strong>, about
+        <strong class="text-gray-900 whitespace-nowrap">{nisabGramsText(21)} grams of 21K</strong>.
+        Today's nisab in Saudi riyals (at today's 24K gram buy price) is
+        <strong class="text-ink whitespace-nowrap"><Price k="24K.gram_buy" m={NISAB} /> SAR</strong>
+        (<span class="whitespace-nowrap"><Price k="24K.gram_buy" /> SAR</span> per gram x {NISAB}).
+        If your gold reaches the nisab and a lunar year has passed, zakat is {RATE_PCT}% of its value.
+      </p>
+
+      <p class="text-xs text-gray-500 leading-relaxed">
+        This calculator uses the indicative 24K gram buy price worked out from the international spot ounce price (3.75 SAR per US dollar), and converts each karat to pure gold by its purity (karat / 24).
+      </p>
+    </header>
+
+    <div class="space-y-10">
+        <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="zakat-calc-h">
+          <div class="bg-gray-50 border-b border-gray-200 p-5 md:p-6 text-center">
+             <h2 id="zakat-calc-h" class="text-lg md:text-xl font-bold text-gray-800">Enter your gold weights (grams)</h2>
+             <p class="text-xs text-gray-500 mt-1">Leave a field empty if you own no gold of that karat</p>
+          </div>
+
+          <div class="p-5 md:p-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { k: 24, label: '24K (pure gold bars)' },
+                { k: 21, label: '21K (jewellery and gold pounds)' },
+                { k: 18, label: '18K (modern jewellery)' },
+                { k: 22, label: '22K (Gulf / Indian gold)' },
+              ].map((f) => (
+                <div>
+                  <label for={`weight${f.k}`} class="block text-sm font-bold text-gray-700 mb-2">{f.label}</label>
+                  <div class="relative">
+                    <input type="number" id={`weight${f.k}`} data-karat={f.k} min="0" step="any" inputmode="decimal" placeholder="0" class="block w-full min-h-[48px] rounded-lg border border-gray-300 bg-gray-50 ps-4 pe-16 py-3 text-base text-gray-900 tabular-nums focus:bg-white focus:border-accent focus:ring-2 focus:ring-accent/30 transition" dir="ltr" />
+                    <div class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
+                      <span class="text-gray-400 text-sm font-medium">grams</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-100">
+              <div id="zakat-result-container" data-gold-consumer data-rate24={rate24 ?? ''} data-state="empty" class="rounded-lg p-5 md:p-6 bg-gray-50 border border-gray-200 text-center transition-colors duration-300" aria-live="polite">
+                <p class="text-gray-500 text-sm font-medium mb-1">Nisab status</p>
+                <p id="nisab-status" class="text-lg md:text-xl font-bold text-gray-800 mb-1">Enter your weights to see the result</p>
+                <p class="text-xs text-gray-500">Nisab: {NISAB} g pure gold · Your pure weight: <span id="pure-grams" class="tabular-nums font-semibold text-gray-700">0.00</span> grams</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+                  <div class="bg-white p-4 rounded-lg border border-gray-100">
+                    <p class="text-xs text-gray-500 mb-1">Total gold value (indicative)</p>
+                    <p class="text-xl font-bold text-gray-900 tabular-nums"><span id="total-value">0.00</span> <span class="text-sm font-normal text-gray-500">SAR</span></p>
+                  </div>
+                  <div class="bg-white p-4 rounded-lg border border-line">
+                    <p class="text-xs text-gray-500 mb-1">Zakat due ({RATE_PCT}%)</p>
+                    <p class="text-2xl font-bold text-ink tabular-nums"><span id="zakat-due">0.00</span> <span class="text-sm font-bold text-ink">SAR</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line overflow-hidden" aria-labelledby="nisab-table-h">
+          <div class="px-4 md:px-6 py-4 border-b border-gray-200">
+            <h2 id="nisab-table-h" class="font-bold text-base md:text-lg text-gray-900">Gold zakat nisab by karat</h2>
+          </div>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-gray-50 text-gray-600 text-xs font-semibold border-b border-gray-200">
+                <th scope="col" class="py-2.5 px-3 md:px-6">Karat</th>
+                <th scope="col" class="py-2.5 px-3 md:px-6">Purity</th>
+                <th scope="col" class="py-2.5 px-3 md:px-6">Minimum weight reaching nisab</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              {nisabRows.map((r) => (
+                <tr class={r.k === 21 ? 'bg-accent-soft' : ''}>
+                  <th scope="row" class="py-3 px-3 md:px-6 font-bold text-gray-900">{r.k}K</th>
+                  <td class="py-3 px-3 md:px-6 text-gray-700 tabular-nums">{r.pct}%</td>
+                  <td class="py-3 px-3 md:px-6 font-semibold text-gray-900 tabular-nums whitespace-nowrap">{r.grams} grams</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="px-4 md:px-6 py-3 bg-gray-50 border-t border-gray-100 text-xs text-gray-600 leading-relaxed">
+            Weight = {NISAB} / purity, rounded up so it truly reaches the nisab (for example {below21} g of 21K = {below21Pure} g pure, below the nisab). The calculator above uses the same basis and adds different karats together after converting them to pure gold.
+          </p>
+        </section>
+
+        <section class="bg-surface rounded-lg border border-line p-5 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-6">Rules and conditions of gold zakat</h2>
+          <ol class="space-y-6">
+            <li>
+              <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                <span class="step-num" aria-hidden="true">1</span> Reaching the nisab
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Zakat is not due on gold until it reaches the nisab: <strong class="text-gray-900">{NISAB} grams of pure (24K) gold</strong>. For other karats (such as 21K or 18K), the pure weight is worked out first by multiplying by the purity, so 21K reaches the nisab at <span class="whitespace-nowrap">{nisabGramsText(21)} grams</span>. The calculator does this for you; today's gram prices are on the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">gold rate in Saudi Arabia today</a> page.
+              </p>
+            </li>
+            <li>
+              <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                <span class="step-num" aria-hidden="true">2</span> A full lunar year (hawl)
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Zakat becomes due after <strong class="text-gray-900">one full lunar year</strong> of owning gold at or above the nisab. If the gold falls below the nisab during the year through sale or need, the year is interrupted and a new year starts from the day it reaches the nisab again.
+              </p>
+            </li>
+            <li>
+              <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                <span class="step-num" aria-hidden="true">3</span> How much to pay
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                The amount due is <strong class="text-gray-900">one fortieth ({RATE_PCT}%)</strong> of the gold's total value at the current market price when zakat is paid, not the price it was bought at. Bar and gold pound prices are on the <a href="/en/bullion/" class="tap-inline font-semibold text-accent hover:underline">gold bar and gold pound prices</a> page.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Gold zakat questions</h2>
+          <div class="space-y-4">
+            {faqData.map((faq) => (
+              <details class="group bg-surface border border-line rounded-lg">
+                <summary class="flex justify-between items-center gap-3 font-semibold cursor-pointer list-none p-4 min-h-[48px] text-gray-900">
+                  <span>{faq.question}</span>
+                  <span class="shrink-0 transition group-open:rotate-180 text-muted">
+                    <Icon name="chevron-down" />
+                  </span>
+                </summary>
+                <p class="text-sm text-gray-600 leading-relaxed px-4 pb-4 mt-2 border-t border-gray-100 pt-3">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+    </div>
+  </div>
+
+  <style>
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: #FAFAF9; color: #B45309; border: 1px solid #E7E5E4; font-size: 0.8rem; font-weight: 800; }
+    #zakat-result-container[data-state='reached'] { background: #FBF6EF; border-color: rgba(180, 83, 9, 0.35); }
+    #zakat-result-container[data-state='reached'] #nisab-status { color: #92400E; }
+    #zakat-result-container[data-state='below'] { background: #FAFAF9; border-color: #E7E5E4; }
+    #zakat-result-container[data-state='below'] #nisab-status { color: #57534E; }
+  </style>
+
+  <script>
+    // All maths in src/lib/zakat.js — identical basis to the Arabic calculator.
+    import { assessZakat, ZAKAT_KARATS } from '../../lib/zakat.js';
+    import { formatAmount } from '../../lib/prices.js';
+
+    const box = document.getElementById('zakat-result-container');
+    let rate24 = parseFloat(box?.dataset.rate24 || '') || 0;
+    const inputs = ZAKAT_KARATS.map((k) => document.getElementById(`weight${k}`));
+    const statusEl = document.getElementById('nisab-status');
+    const pureEl = document.getElementById('pure-grams');
+    const totalEl = document.getElementById('total-value');
+    const dueEl = document.getElementById('zakat-due');
+
+    function calculateZakat() {
+      if (!box) return;
+      const weights = {};
+      inputs.forEach((el) => { if (el) weights[el.dataset.karat] = parseFloat(el.value); });
+      const r = assessZakat(weights, rate24);
+      pureEl.textContent = formatAmount(r.pure);
+      totalEl.textContent = r.value === null ? '—' : formatAmount(r.value);
+      dueEl.textContent = formatAmount(r.due);
+      if (r.pure === 0) {
+        box.dataset.state = 'empty';
+        statusEl.textContent = 'Enter your weights to see the result';
+      } else if (r.reached) {
+        box.dataset.state = 'reached';
+        statusEl.textContent = 'Your gold reaches the nisab';
+      } else {
+        box.dataset.state = 'below';
+        statusEl.textContent = 'Your gold is below the nisab';
+      }
+    }
+
+    function useLiveRate(data) {
+      const live = parseFloat(data?.rates?.['24K']?.gram_buy);
+      if (live > 0) { rate24 = live; calculateZakat(); }
+    }
+    window.addEventListener('gold:prices', (e) => useLiveRate(e.detail));
+    inputs.forEach((el) => el?.addEventListener('input', calculateZakat));
+    if (window.goldData) useLiveRate(window.goldData); else calculateZakat();
+  </script>
+</Layout>
