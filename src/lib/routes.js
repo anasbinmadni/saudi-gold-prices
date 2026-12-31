@@ -14,7 +14,9 @@ import { CITY_PATHS } from './cities.js';
 // directions). City pages + homepages are paired in Layout via CITY_LANGUAGE_VERSIONS.
 export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer', 'bullion',
   // Round 14: English karat + used-gold pages paired with their Arabic versions.
-  '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold', 'gold-calculator'];
+  '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold', 'gold-calculator',
+  // 2026-12-30: Arabic methodology page added (parity with /en/methodology/).
+  'methodology'];
 export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
   ...PAIRED_SLUGS.flatMap((s) => {
     const v = { ar: `/${s}/`, en: `/en/${s}/` };
@@ -26,10 +28,10 @@ export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
 
 export const AR_PAGES = [
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/gold-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/',
+  '/gold-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/methodology/',
 ];
 // 14K is English-only (no Arabic counterpart): per-gram URL matching its query.
-export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/methodology/', '/en/zakat/',
+export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/zakat/',
   '/en/14k-gold-price-per-gram/'];
 /** Every canonical HTML route (lowercase, trailing slash). */
 export const KNOWN_ROUTES = new Set([...AR_PAGES, ...EN_PAGES, ...CITY_PATHS]);

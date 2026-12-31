@@ -4,6 +4,8 @@ import Layout from '../layouts/Layout.astro';
 import Price from '../components/Price.astro';
 import SourceLine from '../components/SourceLine.astro';
 import BasisLine from '../components/BasisLine.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { karatGuide } from '../lib/guides.js';
 import { TOLA_G, TROY_OUNCE_G } from '../lib/siteFacts.js';
 
 // SEO & UI Components
@@ -134,6 +136,9 @@ const rows22k = [
 
         <AdBanner />
 
+
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={karatGuide(22, 'ar')} />
 
         <!-- FAQs -->
         <section class="mb-8">

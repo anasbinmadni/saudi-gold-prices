@@ -1,6 +1,7 @@
 ---
 // English methodology page (round 11). Same facts/constants as /en/about/ and
-// siteFacts; no invented figures. EN-only (Arabic methodology is on /about/).
+// siteFacts; no invented figures. Arabic counterpart: /methodology/ (2026-12-30,
+// hreflang pair via routes.js PAIRED_SLUGS).
 import Layout from '../../layouts/Layout.astro';
 import { METHOD_EN, MARGIN_EN, UNITS_EN, VAT_RATE, MAKING_RANGE_EN, PRICE_REFRESH_MIN, USD_SAR_PEG, TROY_OUNCE_G, PRICE_SOURCE_HOST } from '../../lib/siteFacts.js';
 const vatPct = Math.round(VAT_RATE * 100);
@@ -40,6 +41,9 @@ const sections = [
       Who runs this site: <a href="/en/about/" class="tap-inline font-semibold text-accent hover:underline">about us and our data sources</a>.
       See also the <a href="/en/disclaimer/" class="tap-inline font-semibold text-accent hover:underline">disclaimer</a>.
       Tools using this method: the <a href="/en/gold-calculator/" class="tap-inline font-semibold text-accent hover:underline">gold calculator</a> and the <a href="/en/14k-gold-price-per-gram/" class="tap-inline font-semibold text-accent hover:underline">14K gold price per gram</a> page.
+    </p>
+    <p class="text-sm">
+      <a href="/methodology/" hreflang="ar" lang="ar" dir="rtl" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">هذه الصفحة بالعربية: كيف نحسب أسعار الذهب</a>
     </p>
   </div>
 </Layout>

@@ -5,6 +5,10 @@ import { TROY_OUNCE_G, TOLA_G, POUND_21K_G, USD_SAR_PEG } from './siteFacts.js';
 
 export const GOLD_API_URL = 'https://saudi-gold-api.2019ag138.workers.dev';
 
+// Neutral "no value" glyph for a price, date or result cell when nothing could be loaded.
+// An en dash (U+2013): the site's content rules ban the em dash in anything visible.
+export const NO_VALUE = '\u2013';
+
 // ONE pricing basis. Every ounce / tola / pound / bar / USD figure is a [key, multiplier]
 // pair on the displayed gram buy or sell price (data-p + data-m), so the build snapshot,
 // the edge rewrite and the browser refresh all compute it the same way. The Worker's

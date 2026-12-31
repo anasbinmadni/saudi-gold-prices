@@ -4,6 +4,8 @@ import Layout from '../layouts/Layout.astro';
 import Price from '../components/Price.astro';
 import SourceLine from '../components/SourceLine.astro';
 import BasisLine from '../components/BasisLine.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { USED_GUIDE } from '../lib/guides.js';
 
 // Naye SEO & UI Components
 import PageTitle from '../components/PageTitle.astro';
@@ -144,6 +146,9 @@ const usedGoldRates = [
           </ol>
         </section>
 
+
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={USED_GUIDE.ar} />
 
         <!-- Specific FAQ for Used Gold -->
         <section class="mb-8">

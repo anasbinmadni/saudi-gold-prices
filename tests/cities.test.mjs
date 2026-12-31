@@ -51,13 +51,29 @@ test('no price-like figures in city titles, descriptions or FAQ', () => {
       for (const s of [t.title, t.description, ...t.faq.flatMap((f) => [f.question, f.answer])]) {
         assert.ok(!PRICE_LIKE.test(s), `${c.slug}/${lang}: price-like figure in "${s.slice(0, 80)}…"`);
       }
-      assert.ok(t.faq.length >= 3 && t.faq.length <= 4, `${c.slug}/${lang}: 3–4 FAQs`);
+      // 2026-12-30 content update: 4 market FAQs + 2 city-specific FAQs per city and language.
+      assert.ok(t.faq.length >= 3 && t.faq.length <= 6, `${c.slug}/${lang}: 3–6 FAQs`);
+      // Unique city section: heading, 2-3 paragraphs, one contextual link (same language).
+      assert.ok(t.local && t.local.h && t.local.p.length >= 2 && t.local.p.length <= 3, `${c.slug}/${lang}: local section`);
+      for (const s of [t.local.h, ...t.local.p]) {
+        assert.ok(!PRICE_LIKE.test(s), `${c.slug}/${lang}: price-like figure in local "${s.slice(0, 80)}…"`);
+        assert.doesNotMatch(s, /—/, `${c.slug}/${lang}: em dash in local section`);
+      }
+      assert.ok(lang === 'en' ? t.local.link.href.startsWith('/en/') : !t.local.link.href.startsWith('/en/'), `${c.slug}/${lang}: local link language`);
     }
+  }
+});
+
+test('no em dash anywhere in city copy', () => {
+  for (const c of CITIES) {
+    for (const lang of ['ar', 'en']) assert.doesNotMatch(JSON.stringify(c[lang]), /—/, `${c.slug}/${lang}`);
   }
 });
 
 test('city content is not a find-and-replace clone', () => {
   for (const lang of ['ar', 'en']) {
+    const locals = new Set(CITIES.flatMap((c) => [c[lang].local.h, ...c[lang].local.p]));
+    assert.equal(locals.size, CITIES.reduce((n, c) => n + 1 + c[lang].local.p.length, 0), `${lang}: duplicated local copy`);
     const intros = new Set(CITIES.map((c) => c[lang].intro));
     const faqs = new Set(CITIES.flatMap((c) => c[lang].faq.map((f) => f.answer)));
     assert.equal(intros.size, CITIES.length);

@@ -19,7 +19,7 @@ import JumpLinks from './JumpLinks.astro';
 import AdBanner from './AdBanner.astro';
 import LangBadge from './LangBadge.astro';
 import { getSnapshot } from '../lib/snapshot.js';
-import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
+import { formatRiyadhDay, formatRiyadhTime, riyadhDateKey, NO_VALUE } from '../lib/prices.js';
 import { USD_SAR_PEG, TROY_OUNCE_G, VAT_RATE, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 import { CITIES, cityPath } from '../lib/cities.js';
 
@@ -34,9 +34,9 @@ const name = city.name[lang];
 const vatPct = Math.round(VAT_RATE * 100);
 
 const snap = await getSnapshot();
-const day = snap ? formatRiyadhDay(snap.fetchedAt, lang) : '—';
+const day = snap ? formatRiyadhDay(snap.fetchedAt, lang) : NO_VALUE;
 const dayKey = snap ? riyadhDateKey(snap.fetchedAt) : undefined;
-const clock = snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—';
+const clock = snap ? formatRiyadhTime(snap.fetchedAt, lang) : NO_VALUE;
 
 const otherLang = isEn ? 'ar' : 'en';
 
@@ -225,6 +225,17 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
           </ul>
         </section>
 
+        <!-- What is specific about buying gold in this city (cities.js `local`): its role in the
+             Kingdom (capital, Red Sea port, Eastern Province, holy cities) and the buyer advice
+             that follows from it. General, true context only: no prices, no invented shop facts. -->
+        <section class="bg-surface rounded-lg border border-line p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><Icon name="info" class="text-accent" /> {c.local.h}</h2>
+          {c.local.p.map((p) => <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">{p}</p>)}
+          <p class="text-sm md:text-base text-gray-600 leading-relaxed">
+            {c.local.link.before}<a href={c.local.link.href} class="tap-inline font-semibold text-accent hover:underline">{c.local.link.text}</a>{c.local.link.after}
+          </p>
+        </section>
+
         <AdBanner lang={lang} />
 
         <!-- Making charge guidance for this city + shared checklist -->
@@ -272,7 +283,7 @@ const pill = 'inline-flex items-center min-h-[48px] px-3.5 rounded-full border t
         <nav aria-label={T.pillsAria} class:list={['space-y-3 border-t border-line pt-6', !isEn && 'text-right']}>
           <div>
             <p id={`pills-pages-${lang}`} class="text-xs font-semibold text-muted mb-1.5">
-              {T.pagesLabel}{T.pagesLabelAr && <> — <span lang="ar" dir="rtl">{T.pagesLabelAr}</span></>}
+              {T.pagesLabel}{T.pagesLabelAr && <>: <span lang="ar" dir="rtl">{T.pagesLabelAr}</span></>}
             </p>
             <ul class="flex flex-wrap gap-2" aria-labelledby={`pills-pages-${lang}`}>
               {T.pages.map((l) => (

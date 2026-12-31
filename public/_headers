@@ -30,6 +30,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /disclaimer/
   Cache-Control: public, max-age=0, must-revalidate
+/methodology/
+  Cache-Control: public, max-age=0, must-revalidate
 # English versions of the trust pages + bullion (src/lib/routes.js PAIRED_SLUGS).
 /en/about/
   Cache-Control: public, max-age=0, must-revalidate

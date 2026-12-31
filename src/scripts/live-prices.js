@@ -1,13 +1,13 @@
 // The only client-side rates fetch on the site. Fills every [data-p] cell in place
 // (same element, same row -> no table re-render / layout shift), stamps the Riyadh
 // time of this fetch, and broadcasts the payload for the calculators.
-import { GOLD_API_URL, isValidPayload, priceText, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
+import { GOLD_API_URL, NO_VALUE, isValidPayload, priceText, formatRiyadh, formatRiyadhDay, formatRiyadhTime, riyadhDateKey } from '../lib/prices.js';
 import { DAILY_ENDPOINT, changeView } from '../lib/daily.js';
 
 // Date/time wording follows the page language (<html lang="en"> on /en/, Arabic elsewhere).
 const LANG = document.documentElement.lang === 'en' ? 'en' : 'ar';
 // Shown only when the live refresh fails. With a build/edge time on the page the
-// figures are those last loaded prices; with no time ('—') nothing was loaded at all.
+// figures are those last loaded prices; with no time (NO_VALUE) nothing was loaded at all.
 const FAIL_TEXT = {
   ar: 'تعذّر تحديث الأسعار؛ المعروض آخر أسعار تم تحميلها في الوقت المذكور أعلاه.',
   en: 'Refresh failed; showing the last prices loaded at the time above.',
@@ -49,7 +49,7 @@ async function refreshPrices() {
     console.error('Error fetching live gold rates:', err);
     const t = document.querySelector('[data-gold-time]');
     const shown = t ? t.textContent.trim() : '';
-    const loaded = shown !== '' && shown !== '—';
+    const loaded = shown !== '' && shown !== NO_VALUE;
     document.querySelectorAll('[data-gold-status]').forEach((el) => {
       el.textContent = (loaded ? FAIL_TEXT : NONE_TEXT)[LANG];
       el.hidden = false;

@@ -9,6 +9,8 @@ import SourceLine from './SourceLine.astro';
 import BasisLine from './BasisLine.astro';
 import PageTitle from './PageTitle.astro';
 import AdBanner from './AdBanner.astro';
+import GuideBlock from './GuideBlock.astro';
+import { karatGuide } from '../lib/guides.js';
 import { MAKING_RANGE_EN, TOLA_G, TROY_OUNCE_G, USD_SAR_PEG, PRICE_SOURCE_HOST, VAT_RATE } from '../lib/siteFacts.js';
 import { UNIT_KEYS } from '../lib/prices.js';
 
@@ -124,6 +126,9 @@ const others = [24, 22, 21, 18].filter((k) => k !== karat);
           {' · '}<a href="/en/zakat/" class="tap-inline font-semibold text-accent hover:underline">zakat calculator</a>
         </p>
       </section>
+
+      <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+      <GuideBlock guide={karatGuide(karat, 'en')} lang="en" />
 
       <p class="text-sm">
         <a href={`/${karat}-karat/`} hreflang="ar" lang="ar" dir="rtl" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">هذه الصفحة بالعربية: سعر الذهب عيار {karat} اليوم في السعودية</a>

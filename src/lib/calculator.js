@@ -6,7 +6,7 @@
 // karat, rounded to 2 decimals), so the calculator's gram price is the one in the table.
 // Every shown component is rounded to 2 decimals and the total is the sum of the rounded
 // components, so the numbers on screen always add up.
-import { readPrice, UNIT_KEYS } from './prices.js';
+import { readPrice, UNIT_KEYS, NO_VALUE } from './prices.js';
 import { VAT_RATE, VAT_ON_FULL_INVOICE } from './siteFacts.js';
 
 export const CALC_KARATS = ['24', '22', '21', '18', '14'];
@@ -88,10 +88,10 @@ export const CALC_DEFAULTS = Object.freeze({ mode: 'buy', karat: '21', weight: 1
 /**
  * Formatted no-JS default results { gold, making, tax, total } for CALC_DEFAULTS, keyed
  * like the [data-calc] result cells. Used at build time (GoldCalculator.astro) and by the
- * edge rewrite (functions/_middleware.js); '—' everywhere when no rate is available.
+ * edge rewrite (functions/_middleware.js); NO_VALUE everywhere when no rate is available.
  */
 export function defaultCalcText(rates, format) {
   const r = calculate({ rates, ...CALC_DEFAULTS });
-  if (!r) return { gold: '—', making: '—', tax: '—', total: '—' };
+  if (!r) return { gold: NO_VALUE, making: NO_VALUE, tax: NO_VALUE, total: NO_VALUE };
   return { gold: format(r.gold), making: format(r.making), tax: format(r.vat), total: format(r.total) };
 }

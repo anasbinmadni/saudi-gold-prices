@@ -3,6 +3,8 @@ import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import BullionPoundsTable from '../components/BullionPoundsTable.astro';
 import SourceLine from '../components/SourceLine.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { BULLION_GUIDE_AR } from '../lib/guides.js';
 
 // Naye SEO & UI Components
 import PageTitle from '../components/PageTitle.astro';
@@ -137,6 +139,9 @@ const faqData = [
           </div>
         </section>
 
+
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={BULLION_GUIDE_AR} />
 
         <!-- Specific FAQ for Bullions -->
         <section class="mb-8">

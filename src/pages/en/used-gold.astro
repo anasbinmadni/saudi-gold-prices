@@ -6,6 +6,8 @@ import SourceLine from '../../components/SourceLine.astro';
 import BasisLine from '../../components/BasisLine.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import AdBanner from '../../components/AdBanner.astro';
+import GuideBlock from '../../components/GuideBlock.astro';
+import { USED_GUIDE } from '../../lib/guides.js';
 import { PRICE_SOURCE_HOST, USD_SAR_PEG, TROY_OUNCE_G } from '../../lib/siteFacts.js';
 
 // Round 14 English used-gold page: what a shop pays you is the gram SELL price
@@ -92,6 +94,9 @@ const faqData = [
           <p><strong class="text-ink">Compare two or three shops</strong> on the same day, using the live sell price here as your reference, and bring the original invoice if you have it. Check the <a href="/en/21-karat/" class="tap-inline font-semibold text-accent hover:underline">21K gold price</a> and the <a href="/en/" class="tap-inline font-semibold text-accent hover:underline">live gold rate in Saudi Arabia</a> before you go.</p>
         </div>
       </section>
+
+      <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+      <GuideBlock guide={USED_GUIDE.en} lang="en" />
 
       <section class="mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-4">Used gold questions, answered</h2>

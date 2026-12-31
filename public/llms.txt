@@ -26,8 +26,8 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [Smart Zakat Calculator](https://saudigoldrates.com/zakat-calculator/) / [English](https://saudigoldrates.com/en/zakat/)
 
 ## Transparency & E-E-A-T
-- [About Us & Methodology](https://saudigoldrates.com/about/) / [English](https://saudigoldrates.com/en/about/)
+- [About Us](https://saudigoldrates.com/about/) / [English](https://saudigoldrates.com/en/about/)
 - [Contact & Support](https://saudigoldrates.com/contact/) / [English](https://saudigoldrates.com/en/contact/)
 - [Privacy Policy](https://saudigoldrates.com/privacy-policy/) / [English](https://saudigoldrates.com/en/privacy-policy/)
 - [Disclaimer](https://saudigoldrates.com/disclaimer/) / [English](https://saudigoldrates.com/en/disclaimer/)
-- [Methodology (English)](https://saudigoldrates.com/en/methodology/)
+- [Methodology (Arabic)](https://saudigoldrates.com/methodology/) / [English](https://saudigoldrates.com/en/methodology/)
