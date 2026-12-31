@@ -11,7 +11,7 @@
 import Price from './Price.astro';
 import Icon from './Icon.astro';
 import { getSnapshot } from '../lib/snapshot.js';
-import { formatRiyadhTime } from '../lib/prices.js';
+import { formatRiyadhTime, NO_VALUE } from '../lib/prices.js';
 
 export interface Props {
   lang?: 'ar' | 'en';
@@ -40,7 +40,7 @@ const T = isEn
       </span>
       <span class="flex items-center gap-1 text-[11px] text-muted">
         <Icon name="clock" size={14} />
-        <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt, lang) : '—'}</span>
+        <span data-gold-clock>{snap ? formatRiyadhTime(snap.fetchedAt, lang) : NO_VALUE}</span>
       </span>
     </span>
   </a>

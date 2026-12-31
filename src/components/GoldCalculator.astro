@@ -36,7 +36,7 @@ const T = lang === 'en' ? {
   cur: 'SAR',
   shareWa: 'Share this quote on WhatsApp',
   alertH: '21K browser-only reminder (not a server alert)',
-  alertIntro: 'Browser-only reminder: save a target for the 21K gram buy price in this browser only. There is no server alert and no message is sent to you — the reminder is checked only when you open this page, and a notice appears here if 21K has crossed your target. You can also send the reminder to yourself on WhatsApp.',
+  alertIntro: 'Browser-only reminder: save a target for the 21K gram buy price in this browser only. There is no server alert and no message is sent to you. The reminder is checked only when you open this page, and a notice appears here if 21K has crossed your target. You can also send the reminder to yourself on WhatsApp.',
   alertTarget: 'Target 21K price (SAR/g)', alertDir: 'Remind me on this page when 21K is', alertAbove: 'At or above target', alertBelow: 'At or below target',
   alertSave: 'Save browser-only reminder', alertClear: 'Remove reminder', alertWa: 'Send to myself on WhatsApp',
   alertNotify: 'Enable browser notifications',
@@ -56,7 +56,7 @@ const T = lang === 'en' ? {
   cur: 'ر.س',
   shareWa: 'مشاركة هذا السعر عبر واتساب',
   alertH: 'تذكير عيار 21 في المتصفح فقط (ليس تنبيهاً من الخادم)',
-  alertIntro: 'تذكير في المتصفح فقط: احفظ سعراً مستهدفاً لشراء جرام عيار 21 في متصفحك فقط. لا يوجد تنبيه من الخادم ولا تُرسل إليك أي رسالة — يُفحص التذكير عند فتح هذه الصفحة فقط، ويظهر إشعار هنا إذا تجاوز عيار 21 هدفك. يمكنك أيضاً إرسال التذكير لنفسك عبر واتساب.',
+  alertIntro: 'تذكير في المتصفح فقط: احفظ سعراً مستهدفاً لشراء جرام عيار 21 في متصفحك فقط. لا يوجد تنبيه من الخادم ولا تُرسل إليك أي رسالة. يُفحص التذكير عند فتح هذه الصفحة فقط، ويظهر إشعار هنا إذا تجاوز عيار 21 هدفك. يمكنك أيضاً إرسال التذكير لنفسك عبر واتساب.',
   alertTarget: 'السعر المستهدف لعيار 21 (ر.س/جرام)', alertDir: 'ذكّرني في هذه الصفحة عندما يكون عيار 21', alertAbove: 'عند الهدف أو أعلى', alertBelow: 'عند الهدف أو أدنى',
   alertSave: 'حفظ التذكير في المتصفح فقط', alertClear: 'حذف التذكير', alertWa: 'إرساله لنفسي عبر واتساب',
   alertNotify: 'تفعيل إشعارات المتصفح',
@@ -187,7 +187,7 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
 
 <script>
   import { calculate, parseRates, ratesFromPayload } from '../lib/calculator.js';
-  import { formatAmount } from '../lib/prices.js';
+  import { formatAmount, NO_VALUE } from '../lib/prices.js';
 
   const root = document.getElementById('calculator');
   if (root) {
@@ -209,7 +209,7 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
       out('res-total-label', mode === 'sell' ? L.totalSell : L.total);
       if (!r) {
         // No price yet: never compute with a made-up rate.
-        ['res-gold-val', 'res-making-val', 'res-tax-val', 'res-total-val'].forEach((id) => out(id, '—'));
+        ['res-gold-val', 'res-making-val', 'res-tax-val', 'res-total-val'].forEach((id) => out(id, NO_VALUE));
         return;
       }
       out('res-gold-val', formatAmount(r.gold));
@@ -248,7 +248,7 @@ const btn = 'min-h-[48px] min-w-[5.5rem] px-4 text-sm font-semibold rounded-md t
     };
     const alertText = (a: { target: number; dir: string }) => {
       const now21 = rates?.['21']?.buy;
-      return `${L.alertNow}: ${now21 ? formatAmount(now21) : '—'} ${L.cur}/g · ${L.alertTargetWord}: ${formatAmount(a.target)} ${L.cur}/g (${a.dir === 'above' ? L.alertAboveWord : L.alertBelowWord})`;
+      return `${L.alertNow}: ${now21 ? formatAmount(now21) : NO_VALUE} ${L.cur}/g · ${L.alertTargetWord}: ${formatAmount(a.target)} ${L.cur}/g (${a.dir === 'above' ? L.alertAboveWord : L.alertBelowWord})`;
     };
     const paintAlertWa = () => {
       const wa = document.getElementById('alert-wa') as HTMLAnchorElement | null;

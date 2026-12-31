@@ -181,7 +181,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', '/gold-calculator/', '/en/gold-calculator/', '/en/14k-gold-price-per-gram/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', '/gold-calculator/', '/en/gold-calculator/', '/en/14k-gold-price-per-gram/', '/methodology/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -340,7 +340,7 @@ test('tap targets: no 44px leftovers; inline sentence links get the 48px tap-inl
   }
   const css = read('src/layouts/Layout.astro');
   assert.match(css, /a\.tap-inline \{ padding-block: calc\(24px - 0\.5em\); \}/);
-  assert.match(read('src/components/SourceLine.astro'), /href=\{isEn \? '\/en\/methodology\/' : '\/about\/'\} class="tap-inline [^"]*">\{isEn \? 'Calculation method'/, 'EN calculation method -> EN methodology, no AR badge');
+  assert.match(read('src/components/SourceLine.astro'), /href=\{isEn \? '\/en\/methodology\/' : '\/methodology\/'\} class="tap-inline [^"]*">\{isEn \? 'Calculation method'/, 'calculation method -> same-language methodology page, no AR badge');
   for (const city of ['riyadh', 'jeddah', 'dammam']) {
     assert.match(read('src/pages/en/index.astro'), new RegExp(`href="/en/gold-price-in-${city}/" class="tap-inline `));
   }
@@ -577,6 +577,40 @@ test('round-15: EN karat ad label + Arabic link, provider everywhere, alerts hon
   assert.match(calc, /Server web-push assessed round 15 and NOT built/, 'push blockers documented');
   assert.match(calc, /browser-only reminder \(not a server alert\)/, 'reminder still honestly labelled');
   assert.doesNotMatch(calc, /serviceWorker|PushManager/, 'no half-built push code');
+});
+
+test('content 2026-12-30: no em dash in rendered / executed source (comments exempt), llms.txt included', () => {
+  for (const p of SRC) assert.doesNotMatch(code(p), /\u2014/, `${p}: em dash outside a comment`);
+  assert.doesNotMatch(read('public/llms.txt'), /\u2014/, 'llms.txt em dash');
+  // The no-value placeholder is one shared en dash constant.
+  assert.match(read('src/lib/prices.js'), /export const NO_VALUE = '\\u2013';/);
+});
+
+test('content 2026-12-30: Arabic methodology page paired with the English one', async () => {
+  const { PAGE_LANGUAGE_VERSIONS } = await import('../src/lib/routes.js');
+  assert.deepEqual(PAGE_LANGUAGE_VERSIONS['/methodology/'], { ar: '/methodology/', en: '/en/methodology/' });
+  const ar = read('src/pages/methodology.astro');
+  const t = ar.match(/title="([^"]+)"/)[1];
+  const d = ar.match(/description="([^"]+)"/)[1];
+  assert.ok(t.length <= 55, `AR methodology title ${t.length}`);
+  assert.ok(d.length <= 140, `AR methodology meta ${d.length}`);
+  assert.match(ar, /PRICE_SOURCE_HOST/);
+  assert.match(ar, /TROY_OUNCE_G/);
+  assert.match(ar, /href="\/en\/methodology\/" hreflang="en"/);
+  assert.match(read('src/pages/en/methodology.astro'), /href="\/methodology\/" hreflang="ar"/);
+  assert.match(read('src/components/SiteFooter.astro'), /href: '\/methodology\/'/);
+  // Same number of sections as the English page (parity).
+  const n = (s) => (s.match(/\{ h: /g) || []).length;
+  assert.equal(n(ar), n(read('src/pages/en/methodology.astro')));
+});
+
+test('content 2026-12-30: owner pages render the question guide block', () => {
+  for (const p of ['src/pages/18-karat.astro', 'src/pages/21-karat.astro', 'src/pages/22-karat.astro', 'src/pages/24-karat.astro',
+    'src/components/EnKaratPage.astro', 'src/pages/used-gold.astro', 'src/pages/en/used-gold.astro',
+    'src/pages/zakat-calculator.astro', 'src/pages/en/zakat.astro', 'src/pages/bullion.astro']) {
+    assert.match(code(p), /<GuideBlock guide=\{/, `${p}: guide block`);
+  }
+  assert.match(code('src/components/CityPage.astro'), /\{c\.local\.h\}/, 'city-specific section rendered');
 });
 
 test('round-16: sitemap hreflang, publisher, peg/spread stated, AR karat parity, chart fallback', () => {

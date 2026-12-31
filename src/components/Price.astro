@@ -1,8 +1,8 @@
 ---
-// One price cell. Rendered at build time from the snapshot (or "—" if none),
+// One price cell. Rendered at build time from the snapshot (or NO_VALUE if none),
 // then refreshed in place by src/scripts/live-prices.js via data-p / data-m.
 // <bdi dir="ltr"> isolates the number so RTL bidi order never flips a price.
-import { priceText } from '../lib/prices.js';
+import { priceText, NO_VALUE } from '../lib/prices.js';
 import { getSnapshot } from '../lib/snapshot.js';
 
 interface Props {
@@ -14,4 +14,4 @@ const { k, m = 1, class: className } = Astro.props;
 const snap = await getSnapshot();
 const text = snap ? priceText(snap.data, k, m) : null;
 ---
-<bdi class:list={['tabular-nums', className]} data-p={k} data-m={m !== 1 ? String(m) : undefined} dir="ltr">{text ?? '—'}</bdi>
+<bdi class:list={['tabular-nums', className]} data-p={k} data-m={m !== 1 ? String(m) : undefined} dir="ltr">{text ?? NO_VALUE}</bdi>

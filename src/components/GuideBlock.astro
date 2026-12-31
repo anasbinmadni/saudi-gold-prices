@@ -1,0 +1,72 @@
+---
+// One "questions + worked example" block for the owner pages (karat, used gold, zakat,
+// bullion). Content lives in src/lib/guides.js; this file only renders it.
+// - Each question is an H3 (answer-first paragraph, then detail), visible text only:
+//   these are NOT added to the FAQPage schema, because their answers carry live prices.
+// - Every price is a <Price> data-p cell (build snapshot, edge rewrite, browser refresh),
+//   so the worked example always shows today's figures; estimates are labelled in the copy.
+import Price from './Price.astro';
+import Icon from './Icon.astro';
+
+type Seg = string | number | { href: string; text: string } | { k: string; m?: number };
+interface Row { label: string; price?: [string, number]; plus?: string; text?: string; total?: boolean }
+interface Guide {
+  h2: string;
+  intro?: string;
+  qa: { q: string; a: Seg[][] }[];
+  example?: { h3: string; lead: string; rows: Row[]; note: string };
+}
+export interface Props { guide: Guide; lang?: 'ar' | 'en' }
+const { guide, lang = 'ar' } = Astro.props;
+const isEn = lang === 'en';
+const unit = isEn ? 'SAR' : 'ر.س';
+const isLink = (s: Seg): s is { href: string; text: string } => typeof s === 'object' && 'href' in s;
+const isPrice = (s: Seg): s is { k: string; m?: number } => typeof s === 'object' && 'k' in s;
+---
+<section class:list={['bg-surface rounded-lg border border-line p-6 md:p-8', !isEn && 'text-right']}>
+  <h2 class="text-xl font-bold text-gray-900 mb-4">{guide.h2}</h2>
+  {guide.intro && <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-5">{guide.intro}</p>}
+
+  <div class="space-y-6">
+    {guide.qa.map((item) => (
+      <div>
+        <h3 class="font-bold text-gray-800 mb-2">{item.q}</h3>
+        {item.a.map((par) => (
+          <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-2 last:mb-0">
+            {par.map((s) => isLink(s)
+              ? <a href={s.href} class="tap-inline font-semibold text-accent hover:underline">{s.text}</a>
+              : isPrice(s)
+                ? <strong class="font-semibold text-ink whitespace-nowrap"><Price k={s.k} m={s.m ?? 1} /></strong>
+                : s)}
+          </p>
+        ))}
+      </div>
+    ))}
+  </div>
+
+  {guide.example && (
+    <div class="mt-8 rounded-lg border border-line bg-canvas overflow-hidden">
+      <div class="px-4 md:px-5 pt-4">
+        <h3 class="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="calculator" class="text-accent" /> {guide.example.h3}</h3>
+        <p class="text-sm text-gray-600 leading-relaxed mb-3">{guide.example.lead}</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class:list={['w-full border-collapse text-sm', isEn ? 'text-left' : 'text-right']}>
+          <tbody class="divide-y divide-gray-200">
+            {guide.example.rows.map((r) => (
+              <tr class:list={[r.total && 'bg-accent-soft']}>
+                <th scope="row" class="py-3 px-4 md:px-5 font-medium text-gray-800 align-top">{r.label}</th>
+                <td class="py-3 px-4 md:px-5 font-semibold text-ink tabular-nums align-top">
+                  {r.price && <span class="whitespace-nowrap"><Price k={r.price[0]} m={r.price[1]} /> {unit}</span>}
+                  {r.price && r.plus && <span class="whitespace-nowrap"> + {r.plus}</span>}
+                  {!r.price && r.text}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="px-4 md:px-5 py-3 text-xs text-gray-600 leading-relaxed border-t border-gray-200">{guide.example.note}</p>
+    </div>
+  )}
+</section>

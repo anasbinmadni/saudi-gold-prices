@@ -6,6 +6,8 @@ import SourceLine from '../components/SourceLine.astro';
 import BasisLine from '../components/BasisLine.astro';
 import PageTitle from '../components/PageTitle.astro';
 import AdBanner from '../components/AdBanner.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { karatGuide } from '../lib/guides.js';
 import { MAKING_RANGE_AR, TOLA_G, TROY_OUNCE_G, USD_SAR_PEG, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 
 // Round 14: Arabic 24K page (hreflang pair of /en/24-karat/). Same live
@@ -96,6 +98,9 @@ const faqData = [
           و<a href="/zakat-calculator/" class="tap-inline font-semibold text-accent hover:underline">حاسبة زكاة الذهب</a>.
         </p>
       </section>
+
+      <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+      <GuideBlock guide={karatGuide(24, 'ar')} />
 
       <section class="mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة وإجابات سريعة حول عيار 24</h2>

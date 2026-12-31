@@ -9,6 +9,8 @@ const rate24 = snap ? readPrice(snap.data, '24K.gram_buy') : null;
 
 // Naye SEO & UI Components
 import PageTitle from '../components/PageTitle.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { ZAKAT_GUIDE } from '../lib/guides.js';
 import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../lib/zakat.js';
 import { USD_SAR_PEG, TROY_OUNCE_G, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 
@@ -185,6 +187,9 @@ const faqData = [
           </ol>
         </section>
 
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={ZAKAT_GUIDE.ar} />
+
         <!-- FAQ Section for Zakat (Rendered from array) -->
         <section class="mb-8">
           <h2 class="text-xl font-bold text-gray-900 mb-4">أسئلة شائعة حول زكاة الذهب</h2>
@@ -219,7 +224,7 @@ const faqData = [
   <script>
     // All maths in src/lib/zakat.js (same basis as the page text; boundary test in tests/).
     import { assessZakat, ZAKAT_KARATS } from '../lib/zakat.js';
-    import { formatAmount } from '../lib/prices.js';
+    import { formatAmount, NO_VALUE } from '../lib/prices.js';
 
     // 24K gram price: build-time snapshot first, replaced by live data (gold:prices event).
     const box = document.getElementById('zakat-result-container');
@@ -236,7 +241,7 @@ const faqData = [
       inputs.forEach((el) => { if (el) weights[el.dataset.karat] = parseFloat(el.value); });
       const r = assessZakat(weights, rate24);
       pureEl.textContent = formatAmount(r.pure);
-      totalEl.textContent = r.value === null ? '—' : formatAmount(r.value);
+      totalEl.textContent = r.value === null ? NO_VALUE : formatAmount(r.value);
       dueEl.textContent = formatAmount(r.due);
       if (r.pure === 0) {
         box.dataset.state = 'empty';

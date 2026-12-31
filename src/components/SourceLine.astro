@@ -6,7 +6,8 @@ import Icon from './Icon.astro';
 // Round 15: the spot provider is named here (Gold API, siteFacts PRICE_SOURCE_HOST)
 // so every price page states the same provider + formula (spot x 3.75 / 31.1035
 // x karat/24 via METHOD_AR/METHOD_EN), not only methodology/about.
-// Round 12: EN link goes to the English methodology page (no AR badge); AR to /about/.
+// Round 12: EN link goes to the English methodology page (no AR badge).
+// 2026-12-30: AR link goes to the new Arabic methodology page /methodology/ (was /about/).
 import { METHOD_AR, METHOD_EN, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
 export interface Props {
   lang?: 'ar' | 'en';
@@ -19,6 +20,6 @@ const isEn = lang === 'en';
   <Icon name="circle-check" size={16} class="mt-0.5 shrink-0 text-muted" />
   <span>
     {isEn ? `Source and method: spot price provider Gold API (${PRICE_SOURCE_HOST}).` : `المصدر وطريقة الحساب: مزود السعر الفوري Gold API (${PRICE_SOURCE_HOST}).`} {isEn ? METHOD_EN : METHOD_AR}
-    <a href={isEn ? '/en/methodology/' : '/about/'} class="tap-inline font-semibold text-accent hover:underline">{isEn ? 'Calculation method' : 'طريقة الحساب'}</a>
+    <a href={isEn ? '/en/methodology/' : '/methodology/'} class="tap-inline font-semibold text-accent hover:underline">{isEn ? 'Calculation method' : 'طريقة الحساب'}</a>
   </span>
 </p>

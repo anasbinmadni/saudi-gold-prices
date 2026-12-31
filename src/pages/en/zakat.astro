@@ -7,6 +7,8 @@ import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
 import Price from '../../components/Price.astro';
 import PageTitle from '../../components/PageTitle.astro';
+import GuideBlock from '../../components/GuideBlock.astro';
+import { ZAKAT_GUIDE } from '../../lib/guides.js';
 import { getSnapshot } from '../../lib/snapshot.js';
 import { readPrice } from '../../lib/prices.js';
 import { NISAB_PURE_G, ZAKAT_RATE, ZAKAT_KARATS, purity, nisabGramsFor, nisabGramsText } from '../../lib/zakat.js';
@@ -175,6 +177,9 @@ const faqData = [
           </ol>
         </section>
 
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={ZAKAT_GUIDE.en} lang="en" />
+
         <section class="mb-8">
           <h2 class="text-xl font-bold text-gray-900 mb-4">Gold zakat questions</h2>
           <div class="space-y-4">
@@ -207,7 +212,7 @@ const faqData = [
   <script>
     // All maths in src/lib/zakat.js — identical basis to the Arabic calculator.
     import { assessZakat, ZAKAT_KARATS } from '../../lib/zakat.js';
-    import { formatAmount } from '../../lib/prices.js';
+    import { formatAmount, NO_VALUE } from '../../lib/prices.js';
 
     const box = document.getElementById('zakat-result-container');
     let rate24 = parseFloat(box?.dataset.rate24 || '') || 0;
@@ -223,7 +228,7 @@ const faqData = [
       inputs.forEach((el) => { if (el) weights[el.dataset.karat] = parseFloat(el.value); });
       const r = assessZakat(weights, rate24);
       pureEl.textContent = formatAmount(r.pure);
-      totalEl.textContent = r.value === null ? '—' : formatAmount(r.value);
+      totalEl.textContent = r.value === null ? NO_VALUE : formatAmount(r.value);
       dueEl.textContent = formatAmount(r.due);
       if (r.pure === 0) {
         box.dataset.state = 'empty';

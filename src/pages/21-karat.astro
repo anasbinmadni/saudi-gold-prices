@@ -6,6 +6,8 @@ import { UNIT_KEYS } from '../lib/prices.js';
 import Price from '../components/Price.astro';
 import SourceLine from '../components/SourceLine.astro';
 import BasisLine from '../components/BasisLine.astro';
+import GuideBlock from '../components/GuideBlock.astro';
+import { karatGuide } from '../lib/guides.js';
 
 // Naye SEO & UI Components
 import PageTitle from '../components/PageTitle.astro';
@@ -181,6 +183,9 @@ const rows21k = [
           </p>
         </section>
 
+
+        <!-- Question H3s + worked example at today's price (src/lib/guides.js) -->
+        <GuideBlock guide={karatGuide(21, 'ar')} />
 
         <!-- Specific FAQ for 21 Karat -->
         <section class="mb-8">
