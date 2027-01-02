@@ -1,0 +1,75 @@
+---
+// Arabic terms of use (/terms/), hreflang pair of /en/terms/ (routes.js PAIRED_SLUGS).
+// Same terms as the English page. Facts come from siteFacts only (price provider, VAT
+// rate, making-charge range); no figure here that the methodology page does not state.
+import Layout from '../layouts/Layout.astro';
+import { VAT_RATE, MAKING_RANGE_AR, PRICE_SOURCE_HOST } from '../lib/siteFacts.js';
+const vatPct = Math.round(VAT_RATE * 100);
+---
+
+<Layout
+  title="شروط الاستخدام | أسعار الذهب السعودية"
+  description="شروط استخدام موقع أسعار الذهب السعودية: أسعار استرشادية للمعلومات فقط، وتقديرات المصنعية والضريبة، وما تتحقق منه قبل البيع أو الشراء."
+  breadcrumb="شروط الاستخدام"
+  modifiedDate="2027-01-02"
+>
+  <main class="max-w-4xl mx-auto px-4 py-16">
+    <div class="bg-surface rounded-lg border border-line p-8 md:p-12">
+      <h1 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-4">شروط الاستخدام</h1>
+
+      <div class="space-y-6 text-gray-700 leading-relaxed">
+        <p>
+          توضح هذه الشروط كيف تستخدم موقع <strong>أسعار الذهب السعودية</strong>، وما الذي تخبرك به أسعارنا وما لا تخبرك به. باستخدامك للموقع فإنك توافق عليها.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">معلومات فقط، وليست نصيحة مالية</h2>
+        <p>
+          أسعار الذهب السعودية موقع معلومات يقدّم صفحات أسعار الذهب وحاسبات مجانية. لا نبيع الذهب ولا نشتريه، ولا يُعدّ أي محتوى في الموقع نصيحة مالية أو استثمارية أو تجارية.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">أسعار مرجعية، وليست أسعار المحلات</h2>
+        <p>
+          أسعارنا أسعار مرجعية محسوبة من سعر الذهب الفوري العالمي الذي يقدّمه مزود Gold API ({PRICE_SOURCE_HOST})، بالمعادلة المنشورة في <a href="/methodology/" class="tap-inline font-semibold text-accent hover:underline">صفحة المنهجية</a>. وقد يختلف سعر المحل عن هذه الأسعار المرجعية.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">المصنعية والضريبة أرقام تقديرية</h2>
+        <p>
+          مبالغ المصنعية وضريبة القيمة المضافة في الحاسبات والأدلة تقديرية. تظهر المصنعية نطاقاً معتاداً ({MAKING_RANGE_AR})، وتطبيق ضريبة {vatPct}% يعتمد على ما تشتريه: المشغولات والجنيهات تخضع لها، والذهب الاستثماري بنقاء 99% فأكثر خاضع لنسبة الصفر. والرقم النهائي هو ما في فاتورة المحل.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">تحقّق قبل الشراء أو البيع</h2>
+        <p>
+          تأكد دائماً من سعر الجرام والمصنعية والضريبة مع المحل قبل أن تدفع أو تبيع. وراجع وقت «آخر تحديث» في كل صفحة أسعار، خاصة قبل الشراء الكبير.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">حدود مسؤوليتنا</h2>
+        <p>
+          نحرص على دقة كل سعر وكل صفحة، لكننا لا نضمن أن تكون كل المعلومات صحيحة أو محدّثة في كل لحظة. لا يتحمل موقع أسعار الذهب السعودية ولا القائمون عليه مسؤولية أي خسارة أو قرار يُتخذ بناءً على معلومات الموقع، واستخدامك لها على مسؤوليتك. التفاصيل في <a href="/disclaimer/" class="tap-inline font-semibold text-accent hover:underline">إخلاء المسؤولية</a>.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">الاستخدام المقبول</h2>
+        <p>
+          يمكنك استخدام الموقع لمعرفتك الشخصية. ونرجو ألا تستخدمه في أي غرض مخالف للأنظمة، وألا تحاول تعطيل الموقع أو خدمة الأسعار فيه، وألا تنسخ محتواه أو بياناته بكميات كبيرة لإعادة نشرها دون إذن منا.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">تصحيح الأخطاء</h2>
+        <p>
+          إذا لاحظت سعراً أو نصاً غير صحيح في الموقع، فأخبرنا من <a href="/contact/" class="tap-inline font-semibold text-accent hover:underline">صفحة التواصل</a>. نراجع كل بلاغ، ونصحّح في الصفحة كل خطأ يثبت.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">تعديل هذه الشروط</h2>
+        <p>
+          قد نحدّث هذه الشروط عندما يتغير الموقع. النسخة الحالية موجودة دائماً في هذه الصفحة، واستمرارك في استخدام الموقع بعد التعديل يعني موافقتك على الشروط المحدّثة. آخر تحديث: 2 يناير 2027.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">التواصل</h2>
+        <p>
+          أسئلتك عن هذه الشروط مرحّب بها في <a href="/contact/" class="tap-inline font-semibold text-accent hover:underline">صفحة التواصل</a>. وطريقة تعاملنا مع ملفات تعريف الارتباط والإعلانات موضحة في <a href="/privacy-policy/" class="tap-inline font-semibold text-accent hover:underline">سياسة الخصوصية</a>.
+        </p>
+      </div>
+    </div>
+    <p class="text-sm mt-6 text-right">
+      <a href="/en/terms/" hreflang="en" lang="en" dir="ltr" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">This page in English: terms of use</a>
+    </p>
+  </main>
+</Layout>

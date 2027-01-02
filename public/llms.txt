@@ -31,3 +31,4 @@ Saudi Gold Rates is an independent Arabic website, operated by Abraaj Growth Lab
 - [Privacy Policy](https://saudigoldrates.com/privacy-policy/) / [English](https://saudigoldrates.com/en/privacy-policy/)
 - [Disclaimer](https://saudigoldrates.com/disclaimer/) / [English](https://saudigoldrates.com/en/disclaimer/)
 - [Methodology (Arabic)](https://saudigoldrates.com/methodology/) / [English](https://saudigoldrates.com/en/methodology/)
+- [Terms of Use (Arabic)](https://saudigoldrates.com/terms/) / [English](https://saudigoldrates.com/en/terms/)

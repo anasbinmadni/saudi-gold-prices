@@ -32,6 +32,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /methodology/
   Cache-Control: public, max-age=0, must-revalidate
+/terms/
+  Cache-Control: public, max-age=0, must-revalidate
 # English versions of the trust pages + bullion (src/lib/routes.js PAIRED_SLUGS).
 /en/about/
   Cache-Control: public, max-age=0, must-revalidate
@@ -44,6 +46,8 @@
 /en/bullion/
   Cache-Control: public, max-age=0, must-revalidate
 /en/methodology/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/terms/
   Cache-Control: public, max-age=0, must-revalidate
 /en/zakat/
   Cache-Control: public, max-age=0, must-revalidate

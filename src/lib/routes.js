@@ -16,7 +16,9 @@ export const PAIRED_SLUGS = ['about', 'contact', 'privacy-policy', 'disclaimer',
   // Round 14: English karat + used-gold pages paired with their Arabic versions.
   '21-karat', '22-karat', '18-karat', '24-karat', 'used-gold', 'gold-calculator',
   // 2026-12-30: Arabic methodology page added (parity with /en/methodology/).
-  'methodology'];
+  'methodology',
+  // 2027-01-02: terms of use pair (trust pack: terms + corrections note).
+  'terms'];
 export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
   ...PAIRED_SLUGS.flatMap((s) => {
     const v = { ar: `/${s}/`, en: `/en/${s}/` };
@@ -28,7 +30,7 @@ export const PAGE_LANGUAGE_VERSIONS = Object.fromEntries([
 
 export const AR_PAGES = [
   '/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/',
-  '/gold-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/methodology/',
+  '/gold-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/methodology/', '/terms/',
 ];
 // 14K is English-only (no Arabic counterpart): per-gram URL matching its query.
 export const EN_PAGES = ['/en/', ...PAIRED_SLUGS.map((s) => `/en/${s}/`), '/en/zakat/',

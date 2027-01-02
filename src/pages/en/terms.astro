@@ -1,0 +1,76 @@
+---
+// English terms of use (/en/terms/), hreflang pair of /terms/ (routes.js PAIRED_SLUGS).
+// Same terms as the Arabic page. Facts come from siteFacts only (price provider, VAT
+// rate, making-charge range); no figure here that the methodology page does not state.
+import Layout from '../../layouts/Layout.astro';
+import { VAT_RATE, MAKING_RANGE_EN, PRICE_SOURCE_HOST } from '../../lib/siteFacts.js';
+const vatPct = Math.round(VAT_RATE * 100);
+---
+
+<Layout
+  title="Terms of Use | Saudi Gold Rates"
+  description="Terms of use for Saudi Gold Rates: reference gold prices for information only, estimates explained, checks before you buy or sell."
+  breadcrumb="Terms of use"
+  lang="en"
+  modifiedDate="2027-01-02"
+>
+  <main class="max-w-4xl mx-auto px-4 py-16">
+    <div class="bg-surface rounded-lg border border-line p-8 md:p-12">
+      <h1 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-4 tracking-tight">Terms of use</h1>
+
+      <div class="space-y-6 text-gray-700 leading-relaxed">
+        <p>
+          These terms explain how you may use <strong>Saudi Gold Rates</strong> and what our prices can and cannot tell you. By using the website, you agree to them.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Information only, not financial advice</h2>
+        <p>
+          Saudi Gold Rates is an information website with free gold price pages and calculators. We do not buy or sell gold, and nothing on the website is financial, investment or trading advice.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Reference prices, not shop prices</h2>
+        <p>
+          Our prices are reference rates calculated from the international spot gold price supplied by Gold API ({PRICE_SOURCE_HOST}), using the formula on our <a href="/en/methodology/" class="tap-inline font-semibold text-accent hover:underline">methodology page</a>. A shop's price can differ from these reference rates.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Making charges and VAT are estimates</h2>
+        <p>
+          Making charges and VAT amounts in our calculators and guides are estimates. The making charge is shown as a typical range ({MAKING_RANGE_EN}), and whether {vatPct}% VAT applies depends on what you buy: jewellery and gold pounds carry it, while investment gold of 99% purity or more is zero-rated. The shop's invoice is the final figure.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Check before you buy or sell</h2>
+        <p>
+          Always confirm the gram price, the making charge and the VAT with the shop before you pay or sell. Check the "Updated" time on each price page, especially before a large purchase.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Our responsibility</h2>
+        <p>
+          We work to keep every price and every page accurate, but we cannot guarantee that all information is correct or current at every moment. Saudi Gold Rates and its operator are not liable for any loss or decision based on information from this website. You use the information at your own risk. More detail is in our <a href="/en/disclaimer/" class="tap-inline font-semibold text-accent hover:underline">disclaimer</a>.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Acceptable use</h2>
+        <p>
+          You may use the website for your own information. Please do not use it for anything unlawful, do not try to disrupt the website or its price service, and do not copy its content or data at scale to republish elsewhere without our permission.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Corrections</h2>
+        <p>
+          If a rate or a piece of text on the website looks wrong, please tell us through the <a href="/en/contact/" class="tap-inline font-semibold text-accent hover:underline">contact page</a>. We check every report and correct confirmed mistakes on the page.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Changes to these terms</h2>
+        <p>
+          We may update these terms when the website changes. The current version is always on this page, and using the website after a change means you accept the updated terms. Last updated: 2 January 2027.
+        </p>
+
+        <h2 class="text-xl font-bold text-gray-900 mt-8 mb-3">Contact</h2>
+        <p>
+          Questions about these terms are welcome on our <a href="/en/contact/" class="tap-inline font-semibold text-accent hover:underline">contact page</a>. How we handle cookies and ads is explained in our <a href="/en/privacy-policy/" class="tap-inline font-semibold text-accent hover:underline">privacy policy</a>.
+        </p>
+      </div>
+    </div>
+    <p class="text-sm mt-6">
+      <a href="/terms/" hreflang="ar" lang="ar" dir="rtl" class="inline-flex items-center min-h-[48px] font-semibold text-accent hover:underline">هذه الصفحة بالعربية: شروط الاستخدام</a>
+    </p>
+  </main>
+</Layout>

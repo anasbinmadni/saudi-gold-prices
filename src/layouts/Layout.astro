@@ -27,6 +27,9 @@ interface Props {
   speakable?: boolean;
   // Calculator tool pages only: adds a WebApplication node (free tool) to the graph.
   webApp?: { name: string; description: string };
+  // false = the AdSense loader is not rendered at all (no adsbygoogle.js request). Only the
+  // 404 page passes it: no ad code on error / dead-end screens. GA4 still loads.
+  ads?: boolean;
 }
 
 const {
@@ -41,6 +44,7 @@ const {
   speakable = false,
   homeCrumb,
   webApp,
+  ads = true,
 } = Astro.props;
 const isEn = lang === 'en';
 const fontHref = isEn
@@ -319,12 +323,8 @@ if (faq && faq.length > 0) {
       gaScript.async = true;
       document.head.appendChild(gaScript);
 
-      // 2. Load Google AdSense
-      const adsScript = document.createElement('script');
-      adsScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7795085851692471';
-      adsScript.async = true;
-      adsScript.crossOrigin = 'anonymous';
-      document.head.appendChild(adsScript);
+      // 2. Load Google AdSense (defined below only on pages rendered with ads)
+      if (typeof window.loadAdSense === 'function') window.loadAdSense();
     }
 
     // Trigger on first human interaction or after 5s idle window
@@ -333,6 +333,17 @@ if (faq && faq.length > 0) {
     });
     setTimeout(loadThirdPartyScripts, 5000);
   </script>
+  {ads && (
+    <script is:inline>
+      window.loadAdSense = function () {
+        const adsScript = document.createElement('script');
+        adsScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7795085851692471';
+        adsScript.async = true;
+        adsScript.crossOrigin = 'anonymous';
+        document.head.appendChild(adsScript);
+      };
+    </script>
+  )}
 
   <!-- Structured Data JSON-LD (Dynamically Injected) -->
   {!noindex && <script type="application/ld+json" set:html={JSON.stringify({
