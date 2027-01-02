@@ -158,7 +158,7 @@ test('/en/ navigation: desktop bar English-only; Arabic pages grouped + labelled
   assert.match(enCol1, /'\/en\/zakat\/'/, 'EN footer zakat -> English zakat page');
   assert.match(enCol1, /'\/en\/bullion\/'/, 'EN footer bullion -> English bullion page');
   assert.match(f, /col2: 'Arabic pages',/);
-  for (const href of ['/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/']) {
+  for (const href of ['/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/terms/']) {
     assert.match(f, new RegExp(`href: '${href}', text: '[^']+' \}`), `EN footer ${href} English, unbadged`);
   }
 });
@@ -181,7 +181,7 @@ test('one body link block per page: no duplicate karat/city link blocks', () => 
 
 test('no orphan pages: every page is linked from nav/drawer/footer', () => {
   const chrome = read('src/components/SiteHeader.astro') + read('src/components/SiteFooter.astro');
-  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', '/gold-calculator/', '/en/gold-calculator/', '/en/14k-gold-price-per-gram/', '/methodology/']) {
+  for (const href of ['/', '/en/', '/21-karat/', '/22-karat/', '/18-karat/', '/24-karat/', '/bullion/', '/used-gold/', '/zakat-calculator/', '/about/', '/contact/', '/privacy-policy/', '/disclaimer/', '/en/about/', '/en/contact/', '/en/privacy-policy/', '/en/disclaimer/', '/en/bullion/', '/en/methodology/', '/en/zakat/', '/en/21-karat/', '/en/22-karat/', '/en/18-karat/', '/en/24-karat/', '/en/used-gold/', '/gold-calculator/', '/en/gold-calculator/', '/en/14k-gold-price-per-gram/', '/methodology/', '/terms/', '/en/terms/']) {
     assert.ok(chrome.includes(`'${href}'`), `${href} not linked from the site chrome`);
   }
 });
@@ -648,4 +648,74 @@ test('round-16: sitemap hreflang, publisher, peg/spread stated, AR karat parity,
   assert.match(chart, /data-chart-status[^>]*>\{T\.building\}/, 'SSR chart status text, not blank');
   assert.match(chart, /role="group" aria-label=\{T\.rangeAria\}/, 'range tabs labelled group');
   assert.match(chart, /aria-pressed=\{d === 7/, 'range tab pressed state');
+});
+
+test('adsense 2027-01-02: ads.txt newline, privacy disclosures, terms pair, no ad script on 404', async () => {
+  // ads.txt: the single publisher line, unchanged, now ending with a newline.
+  assert.equal(read('public/ads.txt'), 'google.com, pub-7795085851692471, DIRECT, f08c47fec0942fa0\n');
+
+  // Privacy AR + EN: Google-required disclosures present, old DART wording gone, external
+  // links only to the two official opt-out pages.
+  const OPT_OUT = ['https://adssettings.google.com/', 'https://www.aboutads.info/choices/'];
+  const privacy = {
+    'src/pages/en/privacy-policy.astro': [
+      /Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites/,
+      /Google's use of advertising cookies enables it and its partners to serve personalised ads/,
+      /opt out of personalised advertising in <a href="https:\/\/adssettings\.google\.com\/"/,
+      /Other third-party vendors or ad networks may also serve ads on this website/,
+    ],
+    'src/pages/privacy-policy.astro': [
+      /تستخدم جهات خارجية، ومنها Google، ملفات تعريف الارتباط لعرض إعلانات مبنية على زياراتك السابقة/,
+      /يتيح استخدام Google لملفات تعريف الارتباط الإعلانية لها ولشركائها عرض إعلانات مخصّصة/,
+      /إيقاف الإعلانات المخصّصة من <a href="https:\/\/adssettings\.google\.com\/"/,
+      /شبكات إعلانية أخرى إعلانات على هذا الموقع/,
+    ],
+  };
+  for (const [p, must] of Object.entries(privacy)) {
+    const s = code(p);
+    assert.doesNotMatch(s, /DART/, `${p}: DART wording`);
+    for (const re of must) assert.match(s, re, `${p}: ${re}`);
+    const ext = [...s.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(ext, OPT_OUT, `${p}: external links`);
+  }
+
+  // Terms pair: routes, hreflang, meta lengths, one H1, links, provider constant, no em dash.
+  const { PAGE_LANGUAGE_VERSIONS, KNOWN_ROUTES } = await import('../src/lib/routes.js');
+  assert.deepEqual(PAGE_LANGUAGE_VERSIONS['/terms/'], { ar: '/terms/', en: '/en/terms/' });
+  assert.ok(KNOWN_ROUTES.has('/terms/') && KNOWN_ROUTES.has('/en/terms/'));
+  const terms = {
+    'src/pages/terms.astro': { other: 'href="/en/terms/" hreflang="en"', contact: 'href="/contact/"', method: 'href="/methodology/"' },
+    'src/pages/en/terms.astro': { other: 'href="/terms/" hreflang="ar"', contact: 'href="/en/contact/"', method: 'href="/en/methodology/"' },
+  };
+  for (const [p, t] of Object.entries(terms)) {
+    const s = code(p);
+    const title = s.match(/title="([^"]+)"/)[1];
+    const desc = s.match(/description="([^"]+)"/)[1];
+    assert.ok(title.length <= 55, `${p}: title ${title.length} > 55`);
+    assert.ok(desc.length <= 140, `${p}: description ${desc.length} > 140`);
+    assert.equal(s.match(/<h1\b/g).length, 1, `${p}: one H1`);
+    for (const href of [t.other, t.contact, t.method]) assert.ok(s.includes(href), `${p}: ${href}`);
+    assert.match(s, /\{PRICE_SOURCE_HOST\}/, `${p}: named price source`);
+    assert.doesNotMatch(s, /—/, `${p}: em dash`);
+    assert.doesNotMatch(s, /\b(cheap|basic|standard|buy now|buy-now)\b/i, `${p}: banned word`);
+  }
+  assert.match(code('src/pages/terms.astro'), /تصحيح الأخطاء/, 'AR corrections section');
+  assert.match(code('src/pages/en/terms.astro'), />Corrections</, 'EN corrections section');
+  const footer = read('src/components/SiteFooter.astro');
+  assert.match(footer, /\{ href: '\/terms\/', text: 'شروط الاستخدام' \}/, 'AR footer terms link');
+  assert.match(footer, /\{ href: '\/en\/terms\/', text: 'Terms of use' \}/, 'EN footer terms link');
+  assert.match(read('public/llms.txt'), /\(https:\/\/saudigoldrates\.com\/terms\/\) \/ \[English\]\(https:\/\/saudigoldrates\.com\/en\/terms\/\)/);
+  // Short corrections line on both methodology pages, pointing to contact + terms.
+  assert.match(code('src/pages/methodology.astro'), /href="\/contact\/"[\s\S]*href="\/terms\/"/);
+  assert.match(code('src/pages/en/methodology.astro'), /href="\/en\/contact\/"[\s\S]*href="\/en\/terms\/"/);
+
+  // 404: the AdSense loader is behind the Layout `ads` prop; only the 404 page turns it off.
+  const layout = code('src/layouts/Layout.astro');
+  assert.equal(layout.match(/adsbygoogle\.js/g).length, 1, 'one AdSense script URL');
+  assert.ok(layout.indexOf('{ads && (') > 0 && layout.indexOf('{ads && (') < layout.indexOf('adsbygoogle.js'), 'AdSense loader rendered only when ads is true');
+  assert.match(layout, /ads = true,/, 'ads default on');
+  assert.match(code('src/pages/404.astro'), /ads=\{false\}/, '404 opts out of ads');
+  for (const p of SRC) {
+    if (p !== 'src/pages/404.astro') assert.doesNotMatch(code(p), /ads=\{false\}/, `${p}: ads turned off outside the 404 page`);
+  }
 });
